@@ -7,7 +7,7 @@ test:
 	cd backend && uv run pytest -q
 
 lint:
-	cd backend && uv run ruff check .
+	cd backend && uv run ruff check . ../scripts
 
 types:
 	cd backend && uv run mypy app app_eval

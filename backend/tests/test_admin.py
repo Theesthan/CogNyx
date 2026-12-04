@@ -211,12 +211,13 @@ def test_trace_has_timeline_watermark_and_leaks_nothing(app_and_client: Any) -> 
         assert leak not in blob
 
 
-def test_legacy_u0_scope_remains_readable_by_its_own_token_only(app_and_client: Any) -> None:
-    """chat.py (U0) writes scope key:<first 8 chars of the token>. Until Track A's chat.py
-    adopts auth.py, the token holder must still see their own rows. Another key must not."""
+def test_a_scope_no_key_maps_to_is_readable_by_nobody(app_and_client: Any) -> None:
+    """The U0 bridge that let `key:<first 8 chars>` rows through is gone (chat.py now stamps
+    principal.tenant_scope). A row under any scope no live key derives is visible to no one,
+    which is the fail-closed direction: an orphaned row never falls to the wrong tenant."""
     app, client, _ = app_and_client
     app.state.ledger.write_attempt(row(f"key:{ACME[:8]}", aid="l1", rid="req_legacy"))
-    assert len(client.get("/api/traces/req_legacy", headers=auth(ACME)).json()["attempts"]) == 1
+    assert client.get("/api/traces/req_legacy", headers=auth(ACME)).json()["attempts"] == []
     assert client.get("/api/traces/req_legacy", headers=auth(BETA)).json()["attempts"] == []
 
 

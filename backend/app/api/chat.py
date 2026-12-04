@@ -43,7 +43,6 @@ sends `Cache-Control: no-cache` or `no-store` bypasses it. Cache hits return `us
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import logging
 import re
@@ -58,6 +57,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
+from app.auth import SCOPE_CHAT, authenticate_request
 from app.cache.guard import validate_output
 from app.cache.keys import canonical_json
 from app.cache.serving import ServedLookup
@@ -201,20 +201,15 @@ def classify_validation_error(exc: ValidationError, payload: dict[str, object]) 
 def authorize(request: Request) -> JSONResponse | str:
     """Returns the tenant scope, or an error response.
 
-    With no keys configured the gateway is loopback-only and every caller is the local
-    tenant. Once keys exist, a bad key never reaches a provider (PRD J06).
+    Delegates to `app.auth`, so the request path and the operator endpoints derive the SAME
+    scope from the same key: otherwise a caller cannot read its own traces. app.auth keys off
+    a digest of the whole token (a prefix would merge keys like sk-live-... into one tenant),
+    derives the scope from the key record rather than from key material, and enforces the
+    key's scopes. With no keys configured the gateway is loopback-only and every caller is
+    the local tenant. Once keys exist, a bad key never reaches a provider (PRD J06).
     """
-    settings = request.app.state.settings
-    header = request.headers.get("authorization", "")
-    token = header.removeprefix("Bearer ").strip() if header.startswith("Bearer ") else ""
-    if not settings.api_keys:
-        return "local"
-    if not token:
-        return error_response("unauthorized", "a bearer API key is required")
-    if token not in settings.api_keys:
-        return error_response("unauthorized", "unknown API key")
-    # A digest of the WHOLE token: a prefix would merge keys like sk-live-... into one tenant.
-    return "key:" + hashlib.sha256(token.encode("utf-8")).hexdigest()[:32]
+    got = authenticate_request(request, SCOPE_CHAT)
+    return got if isinstance(got, JSONResponse) else got.tenant_scope
 
 
 # --- ledger ------------------------------------------------------------------

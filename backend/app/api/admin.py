@@ -23,7 +23,6 @@ from app.analytics.metrics import Metrics
 from app.analytics.reports import cost_reports_by_mode
 from app.analytics.summary import inspect_request, summarize_ledger
 from app.auth import (
-    LOOPBACK_TENANT,
     SCOPE_ADMIN,
     SCOPE_METRICS,
     SCOPE_TRACES,
@@ -45,18 +44,13 @@ def _authenticate(request: Request, scope: str) -> Principal | JSONResponse:
 
 
 def _visible_scopes(request: Request, principal: Principal) -> set[str]:
-    """The tenant scopes this caller may read.
+    """The tenant scopes this caller may read: exactly its own.
 
-    U0's chat.py still writes `key:<first 8 chars of the token>`. Until Track A's chat.py
-    adopts app.auth, the holder of that token keeps access to their own rows. The scope is
-    derived from the caller's OWN token, so another tenant can never match it.
-    TODO(merge): delete the legacy branch once chat.py stamps principal.tenant_scope.
+    `chat.py` now stamps `principal.tenant_scope` through the same `app.auth` store, so no
+    bridge is needed. The scope is derived from the key record, never from key material.
     """
-    scopes = {principal.tenant_scope}
-    header = request.headers.get("authorization", "")
-    if header.startswith("Bearer ") and principal.tenant_scope != LOOPBACK_TENANT:
-        scopes.add(f"key:{header[len('Bearer ') :].strip()[:8]}")
-    return scopes
+    del request  # the caller's own scope is the whole answer
+    return {principal.tenant_scope}
 
 
 def _rows_for(request: Request, principal: Principal, *, all_tenants: bool) -> list[AttemptRecord]:

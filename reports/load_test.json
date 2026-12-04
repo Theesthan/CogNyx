@@ -1,6 +1,6 @@
 {
   "mode": "replay",
-  "auth_scope_scheme": "as shipped: chat.authorize() scope is key:<first 8 chars of the token>",
+  "auth_scope_scheme": "app.auth: the scope comes from the key record, keyed by a digest of the WHOLE token. chat.py and the operator endpoints share one KeyStore, so a scope in a ledger row leaks nothing about the secret and no two keys share a scope.",
   "what_this_measures": "gateway overhead only, in-process via the ASGI transport, replay provider with zero provider latency. Not model latency, TTFT or live end-to-end latency.",
   "hardware": {
     "stated": {
@@ -32,15 +32,15 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 6.630299845710397,
-        "p95": 9.015199961140752,
-        "p99": 12.426600093021989,
+        "p50": 2.409999957308173,
+        "p95": 3.6964998580515385,
+        "p99": 4.3177001643925905,
         "p99_descriptive_only": true
       },
-      "rps": 144.3620397836483,
-      "wall_s": 2.7708115000277758,
-      "peak_working_set_mb_so_far": 65.159168,
-      "isolation_leaks": 1,
+      "rps": 390.5899078576136,
+      "wall_s": 1.0240920002106577,
+      "peak_working_set_mb_so_far": 65.609728,
+      "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
       "peak_queue_depth_so_far": 1,
@@ -55,15 +55,15 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 6.702400045469403,
-        "p95": 13.622000114992261,
-        "p99": 18.96309992298484,
+        "p50": 1.9435000140219927,
+        "p95": 2.8965999372303486,
+        "p99": 3.3819000236690044,
         "p99_descriptive_only": true
       },
-      "rps": 132.54776690684434,
-      "wall_s": 3.0177799998782575,
-      "peak_working_set_mb_so_far": 65.343488,
-      "isolation_leaks": 1,
+      "rps": 475.41029394781145,
+      "wall_s": 0.8413784999866039,
+      "peak_working_set_mb_so_far": 65.609728,
+      "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
       "peak_queue_depth_so_far": 1,
@@ -78,15 +78,15 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 6.730400025844574,
-        "p95": 9.39629995264113,
-        "p99": 12.996000004932284,
+        "p50": 3.418899839743972,
+        "p95": 6.834999890998006,
+        "p99": 10.336699895560741,
         "p99_descriptive_only": true
       },
-      "rps": 141.77970319825667,
-      "wall_s": 2.821278299903497,
-      "peak_working_set_mb_so_far": 65.417216,
-      "isolation_leaks": 1,
+      "rps": 252.73905954633503,
+      "wall_s": 1.5826600000727922,
+      "peak_working_set_mb_so_far": 65.609728,
+      "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
       "peak_queue_depth_so_far": 1,
@@ -101,15 +101,15 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 6.341900210827589,
-        "p95": 8.474300149828196,
-        "p99": 11.09689986333251,
+        "p50": 2.914300188422203,
+        "p95": 6.586899980902672,
+        "p99": 7.731799967586994,
         "p99_descriptive_only": true
       },
-      "rps": 151.84667766882887,
-      "wall_s": 2.634236100129783,
-      "peak_working_set_mb_so_far": 65.4336,
-      "isolation_leaks": 1,
+      "rps": 296.73685159064223,
+      "wall_s": 1.3479957000818104,
+      "peak_working_set_mb_so_far": 65.609728,
+      "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
       "peak_queue_depth_so_far": 1,
@@ -119,7 +119,7 @@
   "caveats": [
     "p99 on fewer than 1000 samples is descriptive only.",
     "peak memory is the whole harness process (client + app), monotonic across levels.",
-    "concurrency interleaves at awaits on one event loop; the replay provider never blocks."
+    "concurrency interleaves at awaits on one event loop; replay never blocks."
   ],
-  "generated_at": "2026-12-04T10:49:04Z"
+  "generated_at": "2026-12-04T18:34:02Z"
 }

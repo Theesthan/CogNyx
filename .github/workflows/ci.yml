@@ -23,7 +23,7 @@ jobs:
           enable-cache: true
       - run: uv sync --extra dev --extra cache
       - name: lint
-        run: uv run ruff check .
+        run: uv run ruff check . ../scripts
       - name: types
         run: uv run mypy app app_eval
       - name: tests

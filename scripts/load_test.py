@@ -87,25 +87,6 @@ def peak_working_set_bytes() -> int | None:
         return None
 
 
-def use_auth_py_scopes() -> None:
-    """Project the merged state: route chat.py's authorize() through app.auth. This patches
-    the module attribute at runtime in this harness only; chat.py itself is untouched."""
-    from app.api import chat
-    from app.auth import AuthError, KeyStore
-
-    store = KeyStore()
-    for i, key in enumerate(KEYS):
-        store.add(key, tenant=f"load{i}", scopes={"chat", "traces", "metrics"})
-
-    def authorize(request: Any) -> Any:
-        try:
-            return store.authenticate(request.headers.get("authorization"), "chat").tenant_scope
-        except AuthError as exc:
-            return exc.to_response()
-
-    chat.authorize = authorize
-
-
 def build_app(total_requests: int) -> tuple[Any, GuardedProvider]:
     settings = Settings(execution_mode="replay", api_keys=KEYS)
     app = create_app(settings)
@@ -205,9 +186,7 @@ def isolation_leaks(app: Any, sent: dict[str, int]) -> tuple[int, int]:
     return leaks, missing
 
 
-async def main_async(n_per_level: int, auth: str) -> dict[str, Any]:
-    if auth == "auth_py":
-        use_auth_py_scopes()
+async def main_async(n_per_level: int) -> dict[str, Any]:
     total = WARMUP + n_per_level * len(LEVELS)
     app, guarded = build_app(total)
     transport = httpx.ASGITransport(app=app)
@@ -233,9 +212,9 @@ async def main_async(n_per_level: int, auth: str) -> dict[str, Any]:
     return {
         "mode": "replay",
         "auth_scope_scheme": (
-            "app.auth tenant scopes (projection of the merged state)"
-            if auth == "auth_py"
-            else "as shipped: chat.authorize() scope is key:<first 8 chars of the token>"
+            "app.auth: the scope comes from the key record, keyed by a digest of the WHOLE "
+            "token. chat.py and the operator endpoints share one KeyStore, so a scope in a "
+            "ledger row leaks nothing about the secret and no two keys share a scope."
         ),
         "what_this_measures": (
             "gateway overhead only, in-process via the ASGI transport, replay provider with "
@@ -273,9 +252,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--requests", type=int, default=400, help="requests per concurrency level")
     p.add_argument("--out", default=str(REPO / "reports" / "load_test.json"))
-    p.add_argument("--auth", choices=("u0", "auth_py"), default="u0")
     args = p.parse_args(argv)
-    result = asyncio.run(main_async(args.requests, args.auth))
+    result = asyncio.run(main_async(args.requests))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")
