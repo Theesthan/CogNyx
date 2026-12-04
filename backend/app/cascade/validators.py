@@ -93,7 +93,10 @@ class Constraints:
         if unknown:
             msg = f"unsupported constraint(s): {', '.join(unknown)}"
             raise UnsupportedConstraint(msg)
-        return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in spec.items()})
+        kwargs: dict[str, Any] = {
+            k: tuple(v) if isinstance(v, list) else v for k, v in spec.items()
+        }
+        return cls(**kwargs)
 
     @property
     def needs_json(self) -> bool:
