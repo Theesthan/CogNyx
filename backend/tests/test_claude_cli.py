@@ -189,3 +189,50 @@ async def test_a_call_inside_the_deadline_still_succeeds() -> None:
     adapter = ClaudeCliAdapter(runner=fake_runner(REAL_ENVELOPE))
     result = await adapter.generate(REQ, Deadline.after(seconds=30))
     assert result.text == "527"
+
+
+# --- temp directory cleanup must never cost a paid result --------------------
+#
+# Measured on Windows: the CLI can still hold its working directory when the
+# context manager exits, so TemporaryDirectory raised PermissionError
+# (WinError 32 / WinError 5) AFTER the model had already answered and been
+# billed. U0 did the cleanup before parsing, so the answer was discarded, and
+# PermissionError is not a ProviderError so it killed the whole sweep. Track B
+# lost 5 calls to this and a 40-item pilot died after 4 items.
+
+
+async def test_a_cleanup_failure_does_not_discard_a_paid_result(monkeypatch) -> None:
+    import shutil
+
+    from app.providers import claude_cli as mod
+
+    def boom(*args: object, **kwargs: object) -> None:
+        raise PermissionError(32, "The process cannot access the file")
+
+    monkeypatch.setattr(shutil, "rmtree", boom)
+    monkeypatch.setattr(mod.shutil, "rmtree", boom, raising=False)
+
+    adapter = mod.ClaudeCliAdapter(runner=fake_runner(REAL_ENVELOPE))
+    result = await adapter.generate(REQ, Deadline.after(seconds=30))
+    # The call was billed, so the answer must survive a failure to delete a directory.
+    assert result.text == "527"
+    assert result.cost_usd == pytest.approx(0.0039289)
+
+
+async def test_a_cleanup_failure_still_populates_the_disk_cache(monkeypatch, tmp_path) -> None:
+    import shutil
+
+    from app.providers import claude_cli as mod
+
+    def boom(*args: object, **kwargs: object) -> None:
+        raise PermissionError(5, "Access is denied")
+
+    monkeypatch.setattr(shutil, "rmtree", boom)
+    monkeypatch.setattr(mod.shutil, "rmtree", boom, raising=False)
+
+    runner = fake_runner(REAL_ENVELOPE)
+    adapter = mod.ClaudeCliAdapter(runner=runner, cache_dir=tmp_path)
+    await adapter.generate(REQ, Deadline.after(seconds=30))
+    await adapter.generate(REQ, Deadline.after(seconds=30))
+    # Without caching the first result, every rerun pays again for the same answer.
+    assert len(runner.calls) == 1  # type: ignore[attr-defined]

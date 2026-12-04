@@ -328,3 +328,29 @@ def test_summary_separates_timeouts_from_other_failures(tmp_path: Path) -> None:
     assert doc["status_counts"] == {"ok": 1, "timeout": 1, "error": 1}
     # The caveat must be in the report, not only in someone's memory.
     assert "timeout" in doc["caveats"][0].lower()
+
+
+async def test_an_unexpected_exception_does_not_kill_the_whole_sweep() -> None:
+    """A PermissionError from temp-directory cleanup aborted a 40-item pilot after 4
+    items because run_one only caught ProviderError. One bad item must cost one row."""
+    from app_eval.runner import run_items
+
+    class Erratic(ScriptedProvider):
+        async def generate(self, request, deadline):  # type: ignore[no-untyped-def]
+            if request.messages[-1]["content"] == "What is 2*3?":
+                raise PermissionError(32, "The process cannot access the file")
+            return await super().generate(request, deadline)
+
+    rows = await run_items(
+        ITEMS,
+        Erratic({"Symbol for gold?": "Au"}),
+        model_id="m",
+        model_revision="r",
+        concurrency=1,
+    )
+    by_id = {r["id"]: r for r in rows}
+    assert len(rows) == 2, "the sibling item must still be scored"
+    assert by_id["math-1"]["status"] == "crashed"
+    assert by_id["math-1"]["score"] == 0.0
+    assert "PermissionError" in str(by_id["math-1"]["detail"])
+    assert by_id["qa-1"]["score"] == 1.0

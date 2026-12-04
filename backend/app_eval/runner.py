@@ -126,6 +126,25 @@ async def run_one(
             "execution_mode": "live",
             "latency_ms": (time.monotonic() - started) * 1000.0,
         }
+    except Exception as exc:  # noqa: BLE001
+        # One bad item costs one row, never the sweep. A PermissionError from temp
+        # directory cleanup aborted a 40-item pilot after 4 items because only
+        # ProviderError was caught. CancelledError is a BaseException and still
+        # propagates, so a real cancellation is not swallowed here.
+        return {
+            **base,
+            "score": 0.0,
+            "status": "crashed",
+            "detail": f"{type(exc).__name__}: {exc}"[:300],
+            "answer": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "harness_overhead_tokens": 0,
+            "cost_usd": None,
+            "usage_source": "unknown",
+            "execution_mode": "live",
+            "latency_ms": (time.monotonic() - started) * 1000.0,
+        }
     check = run_check(result.text, dict(entry["check"]))
     return {
         **base,

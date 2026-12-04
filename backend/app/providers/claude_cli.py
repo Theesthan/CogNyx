@@ -17,6 +17,7 @@ import asyncio
 import contextlib
 import json
 import os
+import shutil
 import tempfile
 from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
@@ -187,21 +188,41 @@ class ClaudeCliAdapter:
 
         # An empty working directory: the CLI would otherwise load project context.
         #
+        # Deliberately mkdtemp plus a suppressed cleanup in `finally`, NOT a
+        # TemporaryDirectory context manager. Measured on Windows: plugin SessionStart
+        # hooks write a .remember directory into this cwd and still hold it when the CLI
+        # exits, so the context manager raised PermissionError (WinError 32 / WinError 5)
+        # after the model had already answered and been billed. Cleaning up before
+        # parsing threw that paid answer away, and PermissionError is not a ProviderError
+        # so it killed the whole sweep. Failing to delete a temp directory must never
+        # cost a result, and must never abort a run.
+        #
         # The deadline is enforced HERE, around the call, not merely checked before it.
-        # A CLI invocation that never returns would otherwise hang the caller forever,
-        # which is precisely how a 40-item pilot stalled with no process left running.
         remaining = deadline.remaining()
-        with tempfile.TemporaryDirectory(prefix="cognyx-cli-") as cwd:
-            try:
-                code, stdout, stderr = await asyncio.wait_for(
-                    self._runner(self._argv(request), cwd, env), timeout=remaining
-                )
-            except TimeoutError as exc:
-                msg = (
-                    f"deadline exceeded after {remaining:.1f}s waiting on the claude CLI "
-                    f"for model={request.model_id}"
-                )
-                raise ProviderError(msg) from exc
+        cwd = tempfile.mkdtemp(prefix="cognyx-cli-")
+        try:
+            return await self._invoke(request, env, cwd, remaining)
+        finally:
+            with contextlib.suppress(OSError):
+                shutil.rmtree(cwd)
+
+    async def _invoke(
+        self,
+        request: ProviderRequest,
+        env: dict[str, str],
+        cwd: str,
+        remaining: float,
+    ) -> CompletionResult:
+        try:
+            code, stdout, stderr = await asyncio.wait_for(
+                self._runner(self._argv(request), cwd, env), timeout=remaining
+            )
+        except TimeoutError as exc:
+            msg = (
+                f"deadline exceeded after {remaining:.1f}s waiting on the claude CLI "
+                f"for model={request.model_id}"
+            )
+            raise ProviderError(msg) from exc
 
         if code != 0:
             msg = f"claude CLI exited {code}: {stderr.strip()[:300]}"
