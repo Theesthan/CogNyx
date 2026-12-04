@@ -45,6 +45,9 @@ _STATUS_FOR_CODE: dict[str, int] = {
     "rate_limited": 429,
     "budget_exhausted": 429,
     "provider_unavailable": 503,
+    "provider_error": 502,
+    "deadline_exceeded": 504,
+    "replay_miss": 502,
 }
 
 
