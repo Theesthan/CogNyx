@@ -64,6 +64,7 @@ from app.cache.guard import validate_output
 from app.cache.keys import canonical_json
 from app.cache.serving import ServedLookup
 from app.cascade import CascadeOutcome
+from app.cascade.engine import CascadeError
 from app.policies import Reservation, conservative_token_estimate, estimate_reservation_usd
 from app.providers.base import CompletionResult, Deadline, ProviderError, ProviderRequest
 from app.providers.replay import ReplayMissError
@@ -588,10 +589,20 @@ async def _run_cascade(app_state: object, plan: Plan) -> tuple[CascadeOutcome, C
     except TimeoutError as exc:
         _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "timeout")
         raise ChatError("deadline_exceeded", "the request deadline was exceeded") from exc
+    except CascadeError as exc:
+        # The cascade's own failure is already typed, and it carries every attempt precisely
+        # so discarded spend is not lost. Letting it escape produced an untyped 500 AND an
+        # empty ledger for a request that had already paid for a draft.
+        status = "timeout" if exc.code == "deadline_exceeded" else "error"
+        _record(
+            app_state, plan.request_id, plan.scope, plan.model_id, plan.started,
+            cast("AttemptStatus", status), tuple(getattr(exc, "attempts", ())),
+        )  # fmt: skip
+        raise ChatError(exc.code, exc.message) from exc
     except ProviderError as exc:
         err = _map_provider_error(exc)
-        status: AttemptStatus = "timeout" if err.code == "deadline_exceeded" else "error"
-        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, status)
+        status_p: AttemptStatus = "timeout" if err.code == "deadline_exceeded" else "error"
+        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, status_p)
         raise err from exc
     try:
         result = await _final_checks(plan, outcome)

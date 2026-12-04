@@ -44,6 +44,7 @@ from app.providers.base import (
     ProviderError,
     ProviderRequest,
 )
+from app.providers.replay import ReplayMissError
 from app.schemas import (
     AttemptRole,
     AttemptStatus,
@@ -55,6 +56,7 @@ from app.schemas import (
 ConstraintsResolver = Callable[[ChatCompletionRequest], Constraints]
 Sleep = Callable[[float], Awaitable[None]]
 _USABLE_FINISH = frozenset({"stop", "length"})
+_REPLAY_MISS = "ReplayMissError"
 
 
 @dataclass(frozen=True)
@@ -258,6 +260,12 @@ class VerifiedCascade:
         if result is None:
             if deadline.expired() or trace.failures[-1].status == "timeout":
                 raise CascadeError("deadline_exceeded", "deadline exceeded", trace)
+            if trace.failures and trace.failures[-1].error == _REPLAY_MISS:
+                # A missing replay entry is its own typed error, never a provider outage and
+                # never a synthesized answer (PRD section 4).
+                raise CascadeError(
+                    "replay_miss", "no recorded replay entry for this request", trace
+                )
             if rejected_draft:
                 raise CascadeError(
                     "no_valid_response", "the draft was rejected and the strong model failed", trace
@@ -300,6 +308,8 @@ class VerifiedCascade:
                 return None
             except (ProviderError, OSError) as exc:
                 self._fail(trace, role, req, "error", type(exc).__name__, t0)
+                if isinstance(exc, ReplayMissError):
+                    return None  # a missing fixture is not a transport fault: do not retry
                 if retries <= 0 or deadline.remaining() < self._cfg.min_retry_budget_s:
                     return None
                 retries -= 1

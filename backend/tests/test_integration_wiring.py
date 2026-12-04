@@ -396,3 +396,74 @@ def test_a_sane_client_request_id_is_still_honoured() -> None:
     )
     assert resp.headers["x-request-id"] == rid
     assert app.state.ledger.attempts_for(rid)
+
+
+# --- the cascade's own failure must be typed, and its spend must be recorded --
+
+
+def test_a_cascade_failure_is_a_typed_error_not_a_500() -> None:
+    """Measured against the running gateway: VerifiedCascade raises CascadeError, which
+    chat.py did not catch, so a failed cascade escaped as an untyped 500 with a traceback.
+    The gateway returns a typed error for every failure (PRD section 4)."""
+    from app.cascade.engine import CascadeError
+
+    _, client = wired(FakeCascade(raises=CascadeError("provider_error", "the strong model failed")))
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 502, resp.text
+    assert resp.json()["error"]["code"] == "provider_error"
+    assert "Traceback" not in resp.text
+
+
+def test_a_cascade_failure_still_records_the_attempts_it_paid_for() -> None:
+    """CascadeError carries every attempt precisely so discarded spend is not lost. Before
+    the fix the exception escaped and the ledger held nothing at all."""
+    from app.cascade.engine import CascadeError
+    from app.providers.base import CompletionResult, Timings
+
+    draft = CompletionResult(
+        model_id="claude-haiku-5-5",
+        model_revision="rev",
+        text="not json",
+        finish_reason="stop",
+        input_tokens=7,
+        output_tokens=3,
+        harness_overhead_tokens=19_000,
+        cost_usd=0.004,
+        usage_source="provider",
+        execution_mode="replay",
+        timings=Timings(),
+    )
+    err = CascadeError("provider_error", "the strong model failed")
+    err.attempts = (draft,)  # type: ignore[attr-defined]
+    err.attempt_roles = ("small_draft",)  # type: ignore[attr-defined]
+
+    app, client = wired(FakeCascade(raises=err))
+    client.post(
+        "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": "rid_casc"}
+    )
+    rows = app.state.ledger.attempts_for("rid_casc")
+    assert rows, "a draft that was paid for and discarded is still spend"
+    assert rows[0].model_id == "claude-haiku-5-5"
+    assert rows[0].cost_usd == 0.004
+
+
+def test_a_missing_replay_entry_is_reported_as_replay_miss_not_provider_error() -> None:
+    """Prime directive 3: a missing replay entry is an explicit error, never a synthesized
+    answer. It was explicit, but the cascade flattened it to provider_error, hiding the
+    dedicated code and making a missing fixture look like a provider outage."""
+    from app.cascade.engine import CascadeConfig, VerifiedCascade
+    from app.cascade.judge import DeterministicJudge
+    from app.providers.replay import ReplayAdapter
+
+    s = replace(Settings(), api_keys=KEYS, execution_mode="replay")
+    app = create_app(s)
+    empty = ReplayAdapter()  # nothing recorded at all
+    app.state.cascade = VerifiedCascade(
+        small=empty,
+        strong=empty,
+        judge=DeterministicJudge(),
+        config=CascadeConfig(small_model_id=s.small_model, strong_model_id=s.strong_model),
+    )
+    resp = TestClient(app).post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.json()["error"]["code"] == "replay_miss", resp.text
+    assert resp.status_code == 502
