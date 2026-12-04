@@ -1,0 +1,173 @@
+"""Run the held-out evaluation set against a provider and write a provenanced report.
+
+What this module refuses to do is as important as what it does: it never drops a failed
+item, never infers a cost it was not given, and never writes a report without the
+execution mode, the eval set hash and the sample count attached.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import platform
+import time
+from pathlib import Path
+from typing import Any
+
+from app.providers.base import Deadline, ProviderAdapter, ProviderError, ProviderRequest
+from app_eval.checks import run_check
+from app_eval.scoring import aggregate
+
+ROOT = Path(__file__).resolve().parents[2]
+EVALSET = ROOT / "data" / "evalset" / "evalset.jsonl"
+REPORTS = ROOT / "reports" / "eval_runs"
+
+# Recorded so a number can never be read against the wrong machine (PRD section 6).
+HARDWARE = {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": platform.platform(),
+    "python": platform.python_version(),
+}
+
+
+def load_evalset(path: Path = EVALSET) -> list[dict[str, Any]]:
+    with path.open(encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def evalset_sha256(path: Path = EVALSET) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+async def run_one(
+    entry: dict[str, Any],
+    provider: ProviderAdapter,
+    model_id: str,
+    model_revision: str,
+    deadline_s: float,
+) -> dict[str, Any]:
+    request = ProviderRequest(
+        model_id=model_id,
+        model_revision=model_revision,
+        messages=[dict(m) for m in entry["messages"]],
+        temperature=0.0,
+        top_p=1.0,
+        max_output_tokens=int(entry["max_output_tokens"]),
+        stop=None,
+        response_format=({"type": "json_object"} if entry["task"] == "json" else None),
+    )
+    started = time.monotonic()
+    base = {
+        "id": entry["id"],
+        "task": entry["task"],
+        "group": entry["group"],
+        "model_id": model_id,
+    }
+    try:
+        result = await provider.generate(request, Deadline.after(deadline_s))
+    except ProviderError as exc:
+        # The attempt still happened. Its cost is unknown, which is not the same as zero.
+        return {
+            **base,
+            "score": 0.0,
+            "status": "error",
+            "detail": str(exc)[:300],
+            "answer": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "harness_overhead_tokens": 0,
+            "cost_usd": None,
+            "usage_source": "unknown",
+            "execution_mode": "live",
+            "latency_ms": (time.monotonic() - started) * 1000.0,
+        }
+    check = run_check(result.text, dict(entry["check"]))
+    return {
+        **base,
+        "score": check.score,
+        "status": "ok",
+        "detail": check.detail,
+        "answer": result.text[:2000],
+        "input_tokens": result.input_tokens,
+        "output_tokens": result.output_tokens,
+        "harness_overhead_tokens": result.harness_overhead_tokens,
+        "cost_usd": result.cost_usd,
+        "usage_source": result.usage_source,
+        "execution_mode": result.execution_mode,
+        "latency_ms": (time.monotonic() - started) * 1000.0,
+    }
+
+
+async def run_items(
+    entries: list[dict[str, Any]],
+    provider: ProviderAdapter,
+    model_id: str,
+    model_revision: str,
+    concurrency: int = 4,
+    deadline_s: float = 180.0,
+) -> list[dict[str, Any]]:
+    """Run every item. Concurrency is bounded because the provider is a subprocess."""
+    semaphore = asyncio.Semaphore(max(1, concurrency))
+
+    async def guarded(entry: dict[str, Any]) -> dict[str, Any]:
+        async with semaphore:
+            return await run_one(entry, provider, model_id, model_revision, deadline_s)
+
+    return list(await asyncio.gather(*(guarded(e) for e in entries)))
+
+
+def write_report(
+    rows: list[dict[str, Any]],
+    target: str,
+    model_id: str,
+    execution_mode: str,
+    evalset_sha256: str,
+    out_dir: Path = REPORTS,
+) -> Path:
+    known = [r for r in rows if r.get("cost_usd") is not None]
+    unknown = len(rows) - len(known)
+    latencies = sorted(float(r["latency_ms"]) for r in rows if r.get("latency_ms") is not None)
+    doc = {
+        "target": target,
+        "model_id": model_id,
+        "execution_mode": execution_mode,
+        "evalset_sha256": evalset_sha256,
+        "created": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "hardware": HARDWARE,
+        "summary": aggregate(rows),
+        "cost": {
+            "total_usd": round(sum(float(r["cost_usd"]) for r in known), 6),
+            "rows_with_known_cost": len(known),
+            "rows_with_unknown_cost": unknown,
+            # A partial total is labeled partial so it cannot be quoted as the total.
+            "total_is_partial": unknown > 0,
+            "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+            "note": (
+                "Harness preamble is included here. The modeled per-token column with the "
+                "preamble excluded lives in the cost report, per docs/adr/0001."
+            ),
+        },
+        "latency_ms": (
+            {
+                "p50": latencies[len(latencies) // 2],
+                "p95": latencies[min(len(latencies) - 1, int(0.95 * len(latencies)))],
+                "n": len(latencies),
+                "note": (
+                    "Live mode is dominated by CLI process boot and is not gateway latency "
+                    "(docs/adr/0001)."
+                ),
+            }
+            if latencies
+            else None
+        ),
+        "rows": rows,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    path = out_dir / f"{target}-{stamp}.json"
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, indent=2, ensure_ascii=False)
+    return path

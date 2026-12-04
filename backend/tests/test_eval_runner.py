@@ -1,0 +1,188 @@
+"""The evaluation runner. Driven by a fake provider so these tests spend no tokens."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.providers.base import CompletionResult, Deadline, HealthStatus, ProviderRequest, Timings
+
+
+class ScriptedProvider:
+    """Answers from a lookup keyed by the user prompt. Unknown prompts raise, so a
+    silent wrong answer cannot masquerade as a model failure."""
+
+    name = "scripted"
+
+    def __init__(self, answers: dict[str, str], fail_on: set[str] | None = None) -> None:
+        self._answers = answers
+        self._fail_on = fail_on or set()
+        self.calls = 0
+
+    async def generate(self, request: ProviderRequest, deadline: Deadline) -> CompletionResult:
+        self.calls += 1
+        prompt = request.messages[-1]["content"]
+        if prompt in self._fail_on:
+            from app.providers.base import ProviderError
+
+            msg = "scripted failure"
+            raise ProviderError(msg)
+        return CompletionResult(
+            model_id=request.model_id,
+            model_revision=request.model_revision,
+            text=self._answers.get(prompt, ""),
+            finish_reason="stop",
+            input_tokens=10,
+            output_tokens=4,
+            harness_overhead_tokens=19636,
+            cost_usd=0.0039,
+            usage_source="provider",
+            execution_mode="live",
+            timings=Timings(provider_ms=1700.0, total_ms=21000.0),
+        )
+
+    async def stream(self, request: ProviderRequest, deadline: Deadline):  # pragma: no cover
+        raise NotImplementedError
+
+    async def health(self) -> HealthStatus:
+        return HealthStatus(ok=True, detail="scripted", execution_mode="live")
+
+    def estimate_cost(self, input_tokens: int, output_tokens: int) -> float | None:
+        return None
+
+
+ITEMS = [
+    {
+        "id": "math-1",
+        "task": "math",
+        "group": "math/arith",
+        "source": "authored-in-repo",
+        "license": "CC0-1.0",
+        "messages": [{"role": "user", "content": "What is 2*3?"}],
+        "check": {"kind": "numeric", "expected": 6, "tolerance": 0},
+        "max_output_tokens": 32,
+    },
+    {
+        "id": "qa-1",
+        "task": "qa",
+        "group": "qa/chem",
+        "source": "authored-in-repo",
+        "license": "CC0-1.0",
+        "messages": [{"role": "user", "content": "Symbol for gold?"}],
+        "check": {
+            "kind": "exact_match",
+            "expected": "Au",
+            "also_accept": [],
+            "normalize": ["lower", "strip", "punct"],
+        },
+        "max_output_tokens": 32,
+    },
+]
+
+
+async def test_scores_each_item_and_records_cost() -> None:
+    from app_eval.runner import run_items
+
+    provider = ScriptedProvider({"What is 2*3?": "6", "Symbol for gold?": "Au"})
+    rows = await run_items(ITEMS, provider, model_id="m", model_revision="r", concurrency=2)
+
+    assert {r["id"] for r in rows} == {"math-1", "qa-1"}
+    assert all(r["score"] == 1.0 for r in rows)
+    assert all(r["status"] == "ok" for r in rows)
+    # Cost and the harness preamble travel with every row, per ADR 0001.
+    assert all(r["cost_usd"] == pytest.approx(0.0039) for r in rows)
+    assert all(r["harness_overhead_tokens"] == 19636 for r in rows)
+    assert all(r["execution_mode"] == "live" for r in rows)
+
+
+async def test_a_wrong_answer_scores_zero_without_erroring() -> None:
+    from app_eval.runner import run_items
+
+    provider = ScriptedProvider({"What is 2*3?": "7", "Symbol for gold?": "Ag"})
+    rows = await run_items(ITEMS, provider, model_id="m", model_revision="r", concurrency=2)
+    assert all(r["score"] == 0.0 for r in rows)
+    assert all(r["status"] == "ok" for r in rows)
+
+
+async def test_a_provider_failure_is_a_zero_and_keeps_its_cost_visible() -> None:
+    from app_eval.runner import run_items
+
+    provider = ScriptedProvider({"Symbol for gold?": "Au"}, fail_on={"What is 2*3?"})
+    rows = await run_items(ITEMS, provider, model_id="m", model_revision="r", concurrency=1)
+    by_id = {r["id"]: r for r in rows}
+
+    # A failed request is a quality failure, not a dropped row (PRD section 6).
+    assert by_id["math-1"]["score"] == 0.0
+    assert by_id["math-1"]["status"] == "error"
+    assert "scripted failure" in by_id["math-1"]["detail"]
+    assert by_id["qa-1"]["score"] == 1.0
+    assert len(rows) == 2
+
+
+async def test_the_item_prompt_and_token_cap_reach_the_provider() -> None:
+    from app_eval.runner import run_items
+
+    seen: list[ProviderRequest] = []
+
+    class Recorder(ScriptedProvider):
+        async def generate(self, request: ProviderRequest, deadline: Deadline):
+            seen.append(request)
+            return await super().generate(request, deadline)
+
+    provider = Recorder({"What is 2*3?": "6", "Symbol for gold?": "Au"})
+    await run_items(ITEMS, provider, model_id="m", model_revision="r", concurrency=1)
+    assert {r.max_output_tokens for r in seen} == {32}
+    # Temperature 0 so a rerun is comparable: the PRD requires matched settings.
+    assert {r.temperature for r in seen} == {0.0}
+
+
+def test_report_carries_provenance_and_denominators(tmp_path: Path) -> None:
+    from app_eval.runner import write_report
+
+    rows = [
+        {"id": "a", "task": "math", "score": 1.0, "status": "ok", "cost_usd": 0.01},
+        {"id": "b", "task": "qa", "score": 0.0, "status": "error", "cost_usd": 0.02},
+    ]
+    path = write_report(
+        rows,
+        target="strong-only",
+        model_id="claude-sonnet-5-5",
+        execution_mode="live",
+        evalset_sha256="deadbeef",
+        out_dir=tmp_path,
+    )
+    doc = json.loads(path.read_text(encoding="utf-8"))
+
+    assert doc["target"] == "strong-only"
+    assert doc["execution_mode"] == "live"
+    assert doc["evalset_sha256"] == "deadbeef"
+    assert doc["summary"]["n"] == 2
+    assert doc["summary"]["failures"] == 1
+    assert doc["cost"]["total_usd"] == pytest.approx(0.03)
+    assert doc["cost"]["rows_with_known_cost"] == 2
+    assert doc["hardware"]
+    assert len(doc["rows"]) == 2
+
+
+def test_report_does_not_claim_a_cost_it_does_not_have(tmp_path: Path) -> None:
+    from app_eval.runner import write_report
+
+    rows = [
+        {"id": "a", "task": "math", "score": 1.0, "status": "ok", "cost_usd": 0.01},
+        {"id": "b", "task": "qa", "score": 1.0, "status": "ok", "cost_usd": None},
+    ]
+    path = write_report(
+        rows,
+        target="small-only",
+        model_id="claude-haiku-5-5",
+        execution_mode="live",
+        evalset_sha256="feed",
+        out_dir=tmp_path,
+    )
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    # One unknown cost means the total is partial and must say so.
+    assert doc["cost"]["rows_with_known_cost"] == 1
+    assert doc["cost"]["rows_with_unknown_cost"] == 1
+    assert doc["cost"]["total_is_partial"] is True
