@@ -1,0 +1,1 @@
+{"text": "{\"name\": \"Chen Wei\", \"age\": 61}", "input_tokens": 2, "output_tokens": 20, "harness_overhead_tokens": 16257, "cost_usd_first_call": 0.0032616000000000003, "model_id": "claude-haiku-5-5"}

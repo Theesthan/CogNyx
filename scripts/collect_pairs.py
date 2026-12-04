@@ -14,7 +14,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -31,6 +33,28 @@ REVISION = "cli-unversioned"
 PILOT_MAX_PROMPTS = 30
 PILOT_MAX_CONCURRENCY = 4
 CALL_TIMEOUT_S = 300.0
+
+
+async def isolated_runner(argv: list[str], cwd: str, env: dict[str, str]) -> tuple[int, str, str]:
+    """Run the CLI in a private empty directory this runner owns, ignoring the `cwd` the
+    adapter offers. On Windows the adapter's own temporary directory can still be held open
+    by the exiting CLI when the adapter tries to delete it, which raises PermissionError and
+    DISCARDS an already-paid result (observed: 5 calls lost). The adapter is frozen, so the
+    fix lives here, behind its public `runner` seam. The directory stays empty, as the CLI
+    needs, and is removed best-effort afterwards."""
+    work = Path(tempfile.mkdtemp(prefix="cognyx-pair-"))
+    try:
+        proc = await asyncio.create_subprocess_exec(  # noqa: S603
+            *argv,
+            cwd=str(work),
+            env=env,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, err = await proc.communicate()
+        return proc.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def provider_request(prompt: dict[str, Any], model: str) -> ProviderRequest:
@@ -66,7 +90,7 @@ async def one_call(
     base = {"prompt_id": prompt["prompt_id"], "model_id": model, "model_revision": REVISION}
     try:
         result = await adapter.generate(req, Deadline.after(CALL_TIMEOUT_S))
-    except ProviderError as exc:
+    except (ProviderError, OSError) as exc:
         return {
             **base,
             "text": "",
@@ -104,11 +128,21 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 async def collect(
-    prompts: list[dict[str, Any]], calls_path: Path, cache_dir: Path, concurrency: int
+    prompts: list[dict[str, Any]],
+    calls_path: Path,
+    cache_dir: Path,
+    concurrency: int,
+    call_budget: int,
 ) -> None:
-    adapter = ClaudeCliAdapter(cache_dir=cache_dir)
+    adapter = ClaudeCliAdapter(runner=isolated_runner, cache_dir=cache_dir)
     done = {(c["prompt_id"], c["model_id"]) for c in load_jsonl(calls_path) if not c["error"]}
     todo = [(p, m) for p in prompts for m in (SMALL, STRONG) if (p["prompt_id"], m) not in done]
+    if len(todo) > call_budget:
+        print(
+            f"refused: {len(todo)} calls needed but the call budget is {call_budget}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     print(f"{len(todo)} calls to make ({len(done)} already recorded), concurrency {concurrency}")
     sem = asyncio.Semaphore(concurrency)
     lock = asyncio.Lock()
@@ -154,6 +188,12 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=PILOT_MAX_PROMPTS)
     ap.add_argument("--concurrency", type=int, default=PILOT_MAX_CONCURRENCY)
     ap.add_argument(
+        "--call-budget",
+        type=int,
+        default=2 * PILOT_MAX_PROMPTS,
+        help="refuse to start if more live calls than this are still needed",
+    )
+    ap.add_argument(
         "--allow-large", action="store_true", help="maintainer only: lift the pilot caps"
     )
     args = ap.parse_args()
@@ -169,7 +209,7 @@ def main() -> int:
 
     prompts = load_jsonl(args.prompts)[: args.limit]
     started = time.perf_counter()
-    asyncio.run(collect(prompts, args.calls, args.cache_dir, args.concurrency))
+    asyncio.run(collect(prompts, args.calls, args.cache_dir, args.concurrency, args.call_budget))
     wall = time.perf_counter() - started
 
     calls = [

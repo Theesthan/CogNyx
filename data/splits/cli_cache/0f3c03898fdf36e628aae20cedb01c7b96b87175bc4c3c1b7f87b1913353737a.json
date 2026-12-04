@@ -1,0 +1,1 @@
+{"text": "{\"sum\": 42, \"is_even\": true}", "input_tokens": 2, "output_tokens": 70, "harness_overhead_tokens": 16266, "cost_usd_first_call": 0.0032884, "model_id": "claude-haiku-5-5"}

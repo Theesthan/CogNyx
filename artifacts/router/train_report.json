@@ -1,0 +1,143 @@
+{
+ "assumptions": {
+  "cost_column": "as metered through the CLI harness, list cost (ADR 0001)",
+  "judge_catch_rate": 0.0,
+  "latency_note": "wall clock through the CLI, harness dominated",
+  "max_latency_ratio": 1.5,
+  "quality_floor_rel": 0.98
+ },
+ "banner": "PILOT: not a production router. Wide intervals. See the PRD J03 target.",
+ "environment": {
+  "lightgbm": "4.7.0",
+  "numpy": "2.5.5",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.13",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1"
+ },
+ "excluded_uncertain": {
+  "count": 4,
+  "reasons": {
+   "small_grade_uncertain": 1,
+   "strong_grade_uncertain": 1,
+   "strong_incorrect_reference_unreliable": 2
+  }
+ },
+ "feature_schema_hash": "65cfb9ed87dc235da0d2fc57ce624e160e560328f84f73761abcadd71c68191c",
+ "hashes": {
+  "artifact_sha256": null,
+  "feature_schema_hash": "65cfb9ed87dc235da0d2fc57ce624e160e560328f84f73761abcadd71c68191c",
+  "report_content_sha256": "669392e2ca70a0bce4b126e2d30388e21218e9cad32408c4ab119bd35c1aae52"
+ },
+ "label_balance": {
+  "calibration": {
+   "n": 9,
+   "positives": 9
+  },
+  "test": {
+   "n": 6,
+   "positives": 6
+  },
+  "train": {
+   "n": 7,
+   "positives": 6
+  }
+ },
+ "models": {
+  "constant": {
+   "auroc": null,
+   "brier": 0.04938271604938271,
+   "ci95": {
+    "auroc": {
+     "hi": null,
+     "lo": null,
+     "valid_resamples": 0
+    },
+    "brier": {
+     "hi": 0.04938271604938271,
+     "lo": 0.04938271604938271,
+     "valid_resamples": 1000
+    }
+   },
+   "confusion_at_0.5": {
+    "fn": 0,
+    "fp": 0,
+    "tn": 0,
+    "tp": 6
+   },
+   "confusion_at_tau": {
+    "fn": 6,
+    "fp": 0,
+    "tn": 0,
+    "tp": 0
+   },
+   "ece": 0.2222222222222222,
+   "n": 6,
+   "positives": 6,
+   "pr_auc": 1.0,
+   "risk_coverage": [
+    [
+     0.1667,
+     0.0
+    ],
+    [
+     0.3333,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.6667,
+     0.0
+    ],
+    [
+     0.8333,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "note": "train has 6 positives of 7: fewer than 2 of one class. No model was trained and NO artifact was written; the router stays strong-only.",
+ "pilot_min_examples": 500,
+ "seed": 20261204,
+ "splits": {
+  "by_task": {
+   "calibration": {
+    "code": 1,
+    "json": 3,
+    "math": 3,
+    "qa": 2
+   },
+   "test": {
+    "json": 2,
+    "math": 1,
+    "qa": 3
+   },
+   "train": {
+    "code": 1,
+    "json": 2,
+    "math": 2,
+    "qa": 2
+   }
+  },
+  "families": {
+   "calibration": 4,
+   "test": 3,
+   "train": 4
+  },
+  "families_disjoint": true,
+  "rows": {
+   "calibration": 9,
+   "test": 6,
+   "train": 7
+  }
+ },
+ "status": "insufficient_label_variance",
+ "usable_examples": 22
+}

@@ -1,0 +1,1 @@
+{"text": "987654 \u00d7 321 = 987654 \u00d7 300 + 987654 \u00d7 21 = 296,296,200 + 20,740,734 = 317,036,934\n\n**317036934**", "input_tokens": 2, "output_tokens": 56, "harness_overhead_tokens": 16190, "cost_usd_first_call": 0.065324, "model_id": "claude-sonnet-5-5"}

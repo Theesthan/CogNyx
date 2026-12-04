@@ -790,28 +790,60 @@ def test_fixed_route_mode_still_honours_the_hard_guards() -> None:
 # --- pair assembly (the row collect_pairs.py writes) -------------------------
 
 PROMPT_ROW = {
-    "prompt_id": "p00", "group": "qa_capitals", "prompt_sha256": "ab" * 32, "task": "qa",
-    "source": "cognyx-pilot-authored", "license": "CC0-1.0", "prompt": "Capital of Canada?",
+    "prompt_id": "p00",
+    "group": "qa_capitals",
+    "prompt_sha256": "ab" * 32,
+    "task": "qa",
+    "source": "cognyx-pilot-authored",
+    "license": "CC0-1.0",
+    "prompt": "Capital of Canada?",
     "expected": {"answers": ["ottawa"]},
 }
 
 
 def _call(text: str, model: str, error: str | None = None) -> dict[str, object]:
-    return {"model_id": model, "model_revision": "cli-unversioned", "text": text,
-            "finish_reason": "stop", "input_tokens": 3, "output_tokens": 2,
-            "harness_overhead_tokens": 19_000, "cost_usd": 0.004, "usage_source": "provider",
-            "wall_ms": 21_000.0, "provider_ms": 1_600.0, "from_cache": False, "error": error}
+    return {
+        "model_id": model,
+        "model_revision": "cli-unversioned",
+        "text": text,
+        "finish_reason": "stop",
+        "input_tokens": 3,
+        "output_tokens": 2,
+        "harness_overhead_tokens": 19_000,
+        "cost_usd": 0.004,
+        "usage_source": "provider",
+        "wall_ms": 21_000.0,
+        "provider_ms": 1_600.0,
+        "from_cache": False,
+        "error": error,
+    }
 
 
 def test_pair_row_carries_every_field_the_prd_requires() -> None:
     row = L.build_pair(PROMPT_ROW, _call("Ottawa", "small"), _call("Ottawa.", "strong"))
     assert row["y"] == 1
     assert row["uncertain"] is False
-    for key in ("prompt_id", "group", "prompt_sha256", "source", "license", "task", "models",
-                "small", "strong", "y", "uncertain", "label_reason", "evaluator", "mode"):
+    for key in (
+        "prompt_id",
+        "group",
+        "prompt_sha256",
+        "source",
+        "license",
+        "task",
+        "models",
+        "small",
+        "strong",
+        "y",
+        "uncertain",
+        "label_reason",
+        "evaluator",
+        "mode",
+    ):
         assert key in row, key
-    assert row["models"] == {"small": {"id": "small", "revision": "cli-unversioned"},
-                             "strong": {"id": "strong", "revision": "cli-unversioned"}}
+    assert row["models"] == {
+        "small": {"id": "small", "revision": "cli-unversioned"},
+        "strong": {"id": "strong", "revision": "cli-unversioned"},
+    }
     assert row["small"]["text"] == "Ottawa"
     assert row["small"]["cost_usd"] == 0.004
     assert row["mode"] == "live"
@@ -820,3 +852,193 @@ def test_pair_row_carries_every_field_the_prd_requires() -> None:
 def test_pair_row_for_a_failed_call_is_uncertain_with_no_label() -> None:
     row = L.build_pair(PROMPT_ROW, _call("", "small", error="ProviderError"), _call("x", "strong"))
     assert (row["y"], row["uncertain"], row["label_reason"]) == (None, True, "provider_failure")
+
+
+# --- grouped, stratified splits ----------------------------------------------
+
+from app.router import splits as S  # noqa: E402
+
+
+def _split_rows() -> tuple[list[str], list[str]]:
+    tasks, groups = [], []
+    for task in ("qa", "math"):
+        for g in range(4):
+            for _ in range(3):
+                tasks.append(task)
+                groups.append(f"{task}_g{g}")
+    return tasks, groups
+
+
+def test_every_group_lands_in_exactly_one_split() -> None:
+    tasks, groups = _split_rows()
+    out = S.grouped_split(tasks, groups, seed=11)
+    seen: dict[str, set[str]] = {}
+    for g, s in zip(groups, out, strict=True):
+        seen.setdefault(g, set()).add(s)
+    assert all(len(v) == 1 for v in seen.values())
+    assert set(out) == {"train", "calibration", "test"}
+
+
+def test_each_task_with_three_groups_is_present_in_every_split() -> None:
+    tasks, groups = _split_rows()
+    out = S.grouped_split(tasks, groups, seed=11)
+    for task in ("qa", "math"):
+        assert {s for t, s in zip(tasks, out, strict=True) if t == task} == {
+            "train",
+            "calibration",
+            "test",
+        }
+
+
+def test_split_is_deterministic_per_seed_and_the_seed_matters() -> None:
+    tasks, groups = _split_rows()
+    assert S.grouped_split(tasks, groups, seed=1) == S.grouped_split(tasks, groups, seed=1)
+    assert any(
+        S.grouped_split(tasks, groups, seed=s) != S.grouped_split(tasks, groups, seed=1)
+        for s in range(2, 8)
+    )
+
+
+def test_near_duplicate_prompts_are_merged_into_one_family() -> None:
+    prompts = [
+        "Return the capital city of France in one word please",
+        "Return the capital city of France in one word, please!",  # near duplicate
+        "Compute the determinant of a three by three identity matrix",
+    ]
+    merged = S.merge_near_duplicates(prompts, ["a", "b", "c"], threshold=0.8)
+    assert merged[0] == merged[1]
+    assert merged[2] != merged[0]
+
+
+def test_near_duplicates_cannot_straddle_train_and_test() -> None:
+    prompts = [
+        f"template number {i} asks about the capital of country number {i}" for i in range(6)
+    ]
+    prompts += [f"completely different words appear here {'x' * i} {i}" for i in range(6)]
+    tasks = ["qa"] * 12
+    declared = [f"d{i}" for i in range(12)]  # the author forgot to group them
+    merged = S.merge_near_duplicates(prompts, declared, threshold=0.6)
+    out = S.grouped_split(tasks, merged, seed=3)
+    for i in range(6):
+        for j in range(6):
+            assert out[i] == out[j]  # one family, one split
+
+
+# --- the training script, end to end on synthetic rows (plumbing only) -------
+
+import importlib.util  # noqa: E402
+import sys  # noqa: E402
+
+_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "train_router.py"
+
+
+def _load_trainer():  # type: ignore[no-untyped-def]
+    spec = importlib.util.spec_from_file_location("train_router_under_test", _SCRIPT)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["train_router_under_test"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _synthetic(n_groups: int = 24, per: int = 4, *, all_ones: bool = False):  # type: ignore[no-untyped-def]
+    """SYNTHETIC rows for plumbing tests only. They say nothing about any model."""
+    rows, texts = [], {}
+    rng = np.random.default_rng(5)
+    for g in range(n_groups):
+        task = ("qa", "math", "json", "code")[g % 4]
+        for k in range(per):
+            pid = f"s{g}_{k}"
+            long_ = g % 2 == 0
+            text = f"{task} template {g} " + ("lorem ipsum dolor sit amet " * (12 if long_ else 1))
+            y = 1 if all_ones else int((not long_) ^ (rng.random() < 0.1))
+            texts[pid] = text
+            rows.append(
+                {
+                    "prompt_id": pid,
+                    "group": f"{task}_{g}",
+                    "task": task,
+                    "prompt_sha256": pid,
+                    "y": y,
+                    "uncertain": False,
+                    "label_reason": "both_correct" if y else "small_incorrect",
+                    "small": {
+                        "cost_usd": 0.004,
+                        "wall_ms": 20_000.0,
+                        "grade": {"correct": bool(y)},
+                    },
+                    "strong": {"cost_usd": 0.1, "wall_ms": 22_000.0, "grade": {"correct": True}},
+                }
+            )
+    rows.append(
+        {**rows[0], "prompt_id": "unc", "y": None, "uncertain": True, "label_reason": "truncated"}
+    )
+    texts["unc"] = "uncertain row"
+    return rows, texts
+
+
+def test_training_pipeline_writes_a_loadable_pilot_artifact(tmp_path: Path) -> None:
+    trainer = _load_trainer()
+    rows, texts = _synthetic()
+    report = trainer.run(
+        rows,
+        texts,
+        tmp_path,
+        seed=7,
+        judge_catch_rate=0.0,
+        quality_floor_rel=0.9,
+        max_latency_ratio=2.0,
+    )
+    assert report["status"] == "pilot"  # far below the 500-example target
+    assert report["excluded_uncertain"] == {"count": 1, "reasons": {"truncated": 1}}
+    splits = report["splits"]
+    assert splits["families_disjoint"] is True
+    assert {"train", "calibration", "test"} <= set(splits["rows"])
+    art = A.load_artifact(tmp_path)
+    assert art.status == "pilot"
+    assert art.sha256 == report["hashes"]["artifact_sha256"]
+    assert report["hashes"]["feature_schema_hash"] == F.FEATURE_SCHEMA_HASH
+    assert report["feature_importance"]["scope"] == "global gain, not per-request"
+    for name in ("constant", "token_count", "logistic", "lightgbm"):
+        assert name in report["models"]
+
+
+def test_single_class_labels_produce_no_artifact_and_say_why(tmp_path: Path) -> None:
+    trainer = _load_trainer()
+    rows, texts = _synthetic(all_ones=True)
+    report = trainer.run(
+        rows,
+        texts,
+        tmp_path,
+        seed=7,
+        judge_catch_rate=0.0,
+        quality_floor_rel=0.9,
+        max_latency_ratio=2.0,
+    )
+    assert report["status"] == "insufficient_label_variance"
+    assert not (tmp_path / "router_model.json").exists()
+    assert "constant" in report["models"]  # the base-rate baseline still reports
+    assert "lightgbm" not in report["models"]
+
+
+# --- extraction cost is bounded even on hostile input ------------------------
+
+import time  # noqa: E402
+
+HOSTILE = {
+    "many_fences": "```" * 10_000,
+    "many_inline_spans": "`a` " * 8_000,
+    "open_braces": "{ " * 16_000,
+    "dotted_numbers": "1." * 16_000,
+    "only_spaces": " " * 40_000,
+    "only_newlines": "\n" * 40_000,
+    "nested_brackets": "(" * 16_000 + ")" * 16_000,
+    "bullets": "- a\n" * 8_000,
+}
+
+
+@pytest.mark.parametrize("name", list(HOSTILE))
+def test_hostile_input_is_extracted_in_bounded_time(name: str) -> None:
+    t0 = time.perf_counter()
+    one(HOSTILE[name])
+    assert time.perf_counter() - t0 < 2.0, name

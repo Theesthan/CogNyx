@@ -329,8 +329,12 @@ def _code_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def _in_spans(pos: int, spans: list[tuple[int, int]]) -> bool:
-    return any(a <= pos < b for a, b in spans)
+def _code_mask(text: str, spans: list[tuple[int, int]]) -> bytearray:
+    """One byte per character, 1 inside a code span: O(1) membership per token."""
+    mask = bytearray(len(text))
+    for a, b in spans:
+        mask[a:b] = bytes([1]) * (b - a)
+    return mask
 
 
 def _entropy(text: str) -> float:
@@ -381,7 +385,7 @@ def extract_features(
     for part in parts:
         starts.append(offset)
         offset += len(part) + 1
-    spans = _code_spans(text)
+    mask = _code_mask(text, _code_spans(text))
     per_message = [0] * len(parts)
     tokens: list[str] = []
     code_tokens = 0
@@ -392,7 +396,7 @@ def extract_features(
         per_message[owner] += 1
         word = m.group()
         tokens.append(word.lower())
-        if _in_spans(m.start(), spans) or word.lower() in CODE_LEXICON:
+        if mask[m.start()] or word.lower() in CODE_LEXICON:
             code_tokens += 1
     n_tok = len(tokens)
     n_chars = len(text)

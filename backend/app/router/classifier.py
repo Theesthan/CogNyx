@@ -64,8 +64,13 @@ class LinearModel:
         )
 
     def to_doc(self) -> dict[str, Any]:
-        return {"kind": "linear", "mean": self.mean, "scale": self.scale, "coef": self.coef,
-                "intercept": self.intercept}
+        return {
+            "kind": "linear",
+            "mean": self.mean,
+            "scale": self.scale,
+            "coef": self.coef,
+            "intercept": self.intercept,
+        }
 
 
 class LightGbmModel:
@@ -91,9 +96,12 @@ def model_from_doc(doc: dict[str, Any]) -> ScoreModel:
     if kind == "token_count":
         return TokenCountModel()
     if kind == "linear":
-        return LinearModel(mean=[float(v) for v in doc["mean"]],
-                           scale=[float(v) for v in doc["scale"]],
-                           coef=[float(v) for v in doc["coef"]], intercept=float(doc["intercept"]))
+        return LinearModel(
+            mean=[float(v) for v in doc["mean"]],
+            scale=[float(v) for v in doc["scale"]],
+            coef=[float(v) for v in doc["coef"]],
+            intercept=float(doc["intercept"]),
+        )
     if kind == "lightgbm_text":
         return LightGbmModel(model_str=str(doc["model_str"]))
     msg = f"unknown model kind {kind!r}: refusing to load"
@@ -137,8 +145,11 @@ class Envelope:
 
     @classmethod
     def from_doc(cls, doc: dict[str, Any]) -> Envelope:
-        return cls(lo=[float(v) for v in doc["lo"]], hi=[float(v) for v in doc["hi"]],
-                   margin=float(doc["margin"]))
+        return cls(
+            lo=[float(v) for v in doc["lo"]],
+            hi=[float(v) for v in doc["hi"]],
+            margin=float(doc["margin"]),
+        )
 
 
 def fit_envelope(rows: Sequence[Sequence[float]], margin: float = 0.5) -> Envelope:

@@ -1,0 +1,1 @@
+{"text": "{\"name\": \"Maria Lopez\", \"age\": 34}", "input_tokens": 2, "output_tokens": 21, "harness_overhead_tokens": 16233, "cost_usd_first_call": 0.06514600000000001, "model_id": "claude-sonnet-5-5"}

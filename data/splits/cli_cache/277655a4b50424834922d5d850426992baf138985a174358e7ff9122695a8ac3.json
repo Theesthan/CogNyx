@@ -1,0 +1,1 @@
+{"text": "{\"name\": \"Chen Wei\", \"age\": 61}", "input_tokens": 2, "output_tokens": 20, "harness_overhead_tokens": 16238, "cost_usd_first_call": 0.06515599999999999, "model_id": "claude-sonnet-5-5"}

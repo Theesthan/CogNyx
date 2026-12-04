@@ -1,0 +1,1 @@
+{"text": "{\"items\": [\"blue\", \"green\", \"red\"]}", "input_tokens": 2, "output_tokens": 19, "harness_overhead_tokens": 16271, "cost_usd_first_call": 0.0032639000000000006, "model_id": "claude-haiku-5-5"}

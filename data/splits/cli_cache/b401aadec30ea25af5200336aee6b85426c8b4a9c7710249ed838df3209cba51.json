@@ -1,0 +1,1 @@
+{"text": "{\"name\": \"Maria Lopez\", \"age\": 34}", "input_tokens": 2, "output_tokens": 21, "harness_overhead_tokens": 16256, "cost_usd_first_call": 0.0032619000000000003, "model_id": "claude-haiku-5-5"}

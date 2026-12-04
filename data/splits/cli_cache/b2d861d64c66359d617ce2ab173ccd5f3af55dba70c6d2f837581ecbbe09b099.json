@@ -1,0 +1,1 @@
+{"text": "[1, 2]", "input_tokens": 2, "output_tokens": 194, "harness_overhead_tokens": 21307, "cost_usd_first_call": 0.004358600000000001, "model_id": "claude-haiku-5-5"}
