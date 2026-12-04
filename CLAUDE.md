@@ -122,8 +122,12 @@ These come from the user's other repos (billos, accessflo, apod) and hold here t
   a pinned cross-encoder NLI model, SQLite for the append-only ledger, OpenTelemetry plus a
   Prometheus-compatible exporter. Vector search: in-memory exact cosine for the MVP; local
   Qdrant only once recall is actually compared against brute force.
-- **Frontend:** Next.js plus React and Tailwind. Charts hand-rolled or via the `dataviz` skill's
-  guidance. Do NOT add a second charting library, a state manager or a component CLI.
+- **Frontend:** a **static single page**, no `node_modules`, no framework, no build step: plain
+  HTML plus ES modules plus hand-rolled SVG, served by FastAPI in dev and deployable to Vercel as
+  static files. This is a disk decision (3.7 GB free across four worktrees) and a cold-start
+  decision: a dashboard that reads three JSON endpoints does not need a framework. Use the
+  `dataviz` skill for the chart design. Do NOT add a charting library, a state manager or a
+  component CLI.
 - **Models:** the pair is pinned on day 1 and recorded in `data/manifests/`. Local first
   (Ollama, OpenAI-compatible) so the demo needs no cloud key. Replay adapter covers CI.
 - **Deploy:** Vercel for the frontend later. The gateway is long-lived and stateful (ledger,
