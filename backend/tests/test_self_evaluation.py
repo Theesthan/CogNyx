@@ -183,7 +183,13 @@ def test_g6_compares_the_measured_p95_to_the_target_without_adjusting_it(ev: Any
 
 def test_g8_needs_every_load_level_and_a_green_fault_suite(ev: Any) -> None:
     levels = {
-        str(c): {"n": 400, "error_rate": 0.0, "queue_bounded": True, "isolation_leaks": 0}
+        str(c): {
+            "n": 400,
+            "error_rate": 0.0,
+            "queue_bounded": True,
+            "isolation_leaks": 0,
+            "requests_without_ledger_rows": 0,
+        }
         for c in (1, 10, 25, 50)
     }
     good = ev.evaluate_gates(

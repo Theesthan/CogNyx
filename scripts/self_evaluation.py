@@ -332,6 +332,7 @@ def gate_g8(i: Inputs) -> GateRow:
         levels[c]["error_rate"] == 0
         and levels[c]["queue_bounded"]
         and levels[c]["isolation_leaks"] == 0
+        and levels[c]["requests_without_ledger_rows"] == 0
         for c in G8_LEVELS
     )
     ok = clean and i.fault_suite.green
