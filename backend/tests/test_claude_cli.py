@@ -132,3 +132,60 @@ async def test_live_call_against_the_real_cli() -> None:
     result = await adapter.generate(REQ, Deadline.after(seconds=120))
     assert "527" in result.text
     assert result.harness_overhead_tokens > 1000, "the preamble is real; ADR 0001"
+
+
+# --- deadline enforcement ----------------------------------------------------
+#
+# U0 shipped a defect: the deadline was checked before the call and never during it,
+# so a CLI invocation that never returned hung the caller forever. A 40-item pilot
+# stalled on exactly this. PRD section 5 (J06) requires the deadline to propagate
+# through every stage.
+
+
+async def test_a_slow_call_is_cut_off_at_the_deadline() -> None:
+    import asyncio
+    import time as _time
+
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    async def slow(argv: list[str], cwd: str, env: dict[str, str]) -> tuple[int, str, str]:
+        await asyncio.sleep(30)
+        return 0, json.dumps(REAL_ENVELOPE), ""
+
+    adapter = ClaudeCliAdapter(runner=slow)
+    started = _time.monotonic()
+    with pytest.raises(ProviderError, match="deadline"):
+        await adapter.generate(REQ, Deadline.after(seconds=0.2))
+    elapsed = _time.monotonic() - started
+    # The whole point: it returns promptly instead of waiting on the slow call.
+    assert elapsed < 5.0, f"took {elapsed:.1f}s, the deadline was not enforced"
+
+
+async def test_the_runner_is_cancelled_so_the_subprocess_can_be_killed() -> None:
+    import asyncio
+
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    cancelled = asyncio.Event()
+
+    async def slow(argv: list[str], cwd: str, env: dict[str, str]) -> tuple[int, str, str]:
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
+        return 0, json.dumps(REAL_ENVELOPE), ""
+
+    adapter = ClaudeCliAdapter(runner=slow)
+    with pytest.raises(ProviderError):
+        await adapter.generate(REQ, Deadline.after(seconds=0.2))
+    # Without cancellation reaching the runner, a real subprocess would be orphaned.
+    assert cancelled.is_set()
+
+
+async def test_a_call_inside_the_deadline_still_succeeds() -> None:
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    adapter = ClaudeCliAdapter(runner=fake_runner(REAL_ENVELOPE))
+    result = await adapter.generate(REQ, Deadline.after(seconds=30))
+    assert result.text == "527"

@@ -14,6 +14,7 @@ machine cannot host weights. What it costs is measured, not assumed:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import tempfile
@@ -56,7 +57,12 @@ async def _subprocess_runner(
     argv: list[str], cwd: str, env: dict[str, str]
 ) -> tuple[int, str, str]:
     """Run the CLI. stdout is captured separately because stderr carries hook noise
-    that would corrupt a merged JSON stream (measured)."""
+    that would corrupt a merged JSON stream (measured).
+
+    On cancellation, which is how a deadline arrives here, the child is killed before
+    this returns. Without that the process is orphaned and keeps a CPU core and a few
+    hundred MB for as long as it feels like it.
+    """
     proc = await asyncio.create_subprocess_exec(  # noqa: S603
         *argv,
         cwd=cwd,
@@ -64,7 +70,14 @@ async def _subprocess_runner(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    out, err = await proc.communicate()
+    try:
+        out, err = await proc.communicate()
+    except asyncio.CancelledError:
+        with contextlib.suppress(ProcessLookupError, OSError):
+            proc.kill()
+        with contextlib.suppress(Exception):
+            await proc.wait()
+        raise
     return proc.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
 
 
@@ -173,8 +186,22 @@ class ClaudeCliAdapter:
             env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(request.max_output_tokens)
 
         # An empty working directory: the CLI would otherwise load project context.
+        #
+        # The deadline is enforced HERE, around the call, not merely checked before it.
+        # A CLI invocation that never returns would otherwise hang the caller forever,
+        # which is precisely how a 40-item pilot stalled with no process left running.
+        remaining = deadline.remaining()
         with tempfile.TemporaryDirectory(prefix="cognyx-cli-") as cwd:
-            code, stdout, stderr = await self._runner(self._argv(request), cwd, env)
+            try:
+                code, stdout, stderr = await asyncio.wait_for(
+                    self._runner(self._argv(request), cwd, env), timeout=remaining
+                )
+            except TimeoutError as exc:
+                msg = (
+                    f"deadline exceeded after {remaining:.1f}s waiting on the claude CLI "
+                    f"for model={request.model_id}"
+                )
+                raise ProviderError(msg) from exc
 
         if code != 0:
             msg = f"claude CLI exited {code}: {stderr.strip()[:300]}"
@@ -228,8 +255,15 @@ class ClaudeCliAdapter:
 
     async def health(self) -> HealthStatus:
         try:
-            code, out, err = await self._runner(
-                [self._executable, "--version"], tempfile.gettempdir(), dict(os.environ)
+            code, out, err = await asyncio.wait_for(
+                self._runner(
+                    [self._executable, "--version"], tempfile.gettempdir(), dict(os.environ)
+                ),
+                timeout=30.0,
+            )
+        except TimeoutError:
+            return HealthStatus(
+                ok=False, detail="claude --version timed out after 30s", execution_mode="live"
             )
         except OSError as exc:
             return HealthStatus(

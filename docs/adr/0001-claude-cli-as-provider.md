@@ -18,7 +18,7 @@ Recipe: empty working directory, `-p`, `--model`, `--system-prompt`, `--tools ""
 | Observation | Value | Note |
 |---|---|---|
 | Correctness | answers correct | `claude-haiku-5-5` and `claude-sonnet-5-5` both usable |
-| Preamble per call | 19,579 / 19,636 / 24,516 / 27,199 input tokens | varies with system prompt and run |
+| Preamble per call | 16,253 / 16,275 / 19,579 / 19,636 / 24,516 / 27,199 input tokens | varies with system prompt and run; the two lowest are from the pilot |
 | `cache_read_input_tokens` | **0 on every call** | including two calls with the same prefix inside the 1h window |
 | List cost, haiku | ~$0.0039 per trivial call | dominated by the preamble |
 | List cost, sonnet | ~$0.098 per trivial call | dominated by the preamble |
@@ -57,6 +57,12 @@ and the 1h ephemeral cache can never be reused across processes. This is measure
 - **End-to-end latency and TTFT cannot be claimed** in live mode. G8 publishes replay-mode
   gateway numbers plus live numbers clearly marked as CLI-bound.
 - **G6 is unaffected**: it excludes provider time by definition.
+- **The deadline must be enforced around the subprocess, not merely checked before it.**
+  U0 shipped it checked-only, and a 40-item pilot stalled: two calls landed, then the
+  run sat for 40 minutes with no child process alive and no further progress. The
+  adapter now wraps the call in a timeout, kills the child on cancellation, and the
+  evaluation runner labels a deadline kill `timeout` rather than `error` so
+  infrastructure slowness is never read as the model answering wrongly.
 
 ## Alternatives considered
 

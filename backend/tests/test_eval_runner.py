@@ -246,3 +246,85 @@ def test_pilot_never_duplicates_an_item() -> None:
     picked = select_pilot(_synthetic_evalset(), limit=40)
     ids = [str(p["id"]) for p in picked]
     assert len(set(ids)) == len(ids)
+
+
+# --- progress visibility -----------------------------------------------------
+#
+# A 40-item sweep with no per-item output is indistinguishable from a hang, which
+# cost real debugging time. The runner reports each completion as it lands.
+
+
+async def test_each_completion_is_reported_as_it_lands() -> None:
+    from app_eval.runner import run_items
+
+    seen: list[tuple[int, int, str]] = []
+
+    def on_done(done: int, total: int, row: dict[str, object]) -> None:
+        seen.append((done, total, str(row["id"])))
+
+    provider = ScriptedProvider({"What is 2*3?": "6", "Symbol for gold?": "Au"})
+    await run_items(
+        ITEMS, provider, model_id="m", model_revision="r", concurrency=1, on_done=on_done
+    )
+    assert [s[0] for s in seen] == [1, 2]
+    assert {s[1] for s in seen} == {2}
+    assert {s[2] for s in seen} == {"math-1", "qa-1"}
+
+
+async def test_a_failed_item_is_still_reported() -> None:
+    from app_eval.runner import run_items
+
+    seen: list[str] = []
+    provider = ScriptedProvider({"Symbol for gold?": "Au"}, fail_on={"What is 2*3?"})
+    await run_items(
+        ITEMS,
+        provider,
+        model_id="m",
+        model_revision="r",
+        concurrency=1,
+        on_done=lambda done, total, row: seen.append(str(row["status"])),
+    )
+    assert sorted(seen) == ["error", "ok"]
+
+
+async def test_a_deadline_kill_is_labeled_timeout_not_a_generic_error() -> None:
+    """A timeout still scores zero, as PRD section 6 requires, but it must be
+    distinguishable: otherwise infrastructure slowness is read as model quality."""
+    from app.providers.base import ProviderError
+    from app_eval.runner import run_items
+
+    class TimingOut(ScriptedProvider):
+        async def generate(self, request, deadline):  # type: ignore[no-untyped-def]
+            msg = "deadline exceeded after 180.0s waiting on the claude CLI"
+            raise ProviderError(msg)
+
+    rows = await run_items(
+        ITEMS, TimingOut({}), model_id="m", model_revision="r", concurrency=1
+    )
+    assert {r["status"] for r in rows} == {"timeout"}
+    assert all(r["score"] == 0.0 for r in rows)
+
+
+def test_summary_separates_timeouts_from_other_failures(tmp_path: Path) -> None:
+    import json as _json
+
+    from app_eval.runner import write_report
+
+    rows = [
+        {"id": "a", "task": "math", "score": 1.0, "status": "ok", "cost_usd": 0.01},
+        {"id": "b", "task": "math", "score": 0.0, "status": "timeout", "cost_usd": None},
+        {"id": "c", "task": "qa", "score": 0.0, "status": "error", "cost_usd": None},
+    ]
+    path = write_report(
+        rows,
+        target="small-only",
+        model_id="m",
+        execution_mode="live",
+        evalset_sha256="x",
+        out_dir=tmp_path,
+    )
+    doc = _json.loads(path.read_text(encoding="utf-8"))
+    assert doc["summary"]["failures"] == 2
+    assert doc["status_counts"] == {"ok": 1, "timeout": 1, "error": 1}
+    # The caveat must be in the report, not only in someone's memory.
+    assert "timeout" in doc["caveats"][0].lower()

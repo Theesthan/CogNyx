@@ -71,12 +71,23 @@ async def main_async(args: argparse.Namespace) -> int:
     if mode == "live":
         print(f"this will make {len(entries)} live CLI calls; cached ones are free")
 
+    def progress(done: int, total: int, row: dict[str, object]) -> None:
+        mark = "ok " if row["status"] == "ok" else "ERR"
+        score = row["score"]
+        print(
+            f"[{done:3d}/{total}] {mark} {str(row['id']):22s} score={score:.2f} "
+            f"{str(row['detail'])[:60]}",
+            flush=True,
+        )
+
     rows = await run_items(
         entries,
         adapter,
         model_id=model_id,
         model_revision=revision,
         concurrency=args.concurrency,
+        deadline_s=args.deadline,
+        on_done=progress,
     )
     path = write_report(
         rows,
@@ -107,6 +118,9 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="pilot size, spread across tasks")
     parser.add_argument("--tasks", default="", help="comma separated: qa,code,math,json")
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument(
+        "--deadline", type=float, default=300.0, help="per-call seconds before kill"
+    )
     return asyncio.run(main_async(parser.parse_args()))
 
 

@@ -12,6 +12,7 @@ import hashlib
 import json
 import platform
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -108,10 +109,13 @@ async def run_one(
         result = await provider.generate(request, Deadline.after(deadline_s))
     except ProviderError as exc:
         # The attempt still happened. Its cost is unknown, which is not the same as zero.
+        # A deadline kill is labeled "timeout" so infrastructure slowness on a shared
+        # laptop cannot be read later as the model getting the answer wrong.
+        status = "timeout" if "deadline" in str(exc).lower() else "error"
         return {
             **base,
             "score": 0.0,
-            "status": "error",
+            "status": status,
             "detail": str(exc)[:300],
             "answer": None,
             "input_tokens": None,
@@ -146,13 +150,28 @@ async def run_items(
     model_revision: str,
     concurrency: int = 4,
     deadline_s: float = 180.0,
+    on_done: Callable[[int, int, dict[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Run every item. Concurrency is bounded because the provider is a subprocess."""
+    """Run every item. Concurrency is bounded because the provider is a subprocess.
+
+    `on_done` fires as each item lands, in completion order. A long sweep with no
+    per-item output is indistinguishable from a hang, which is not a theoretical
+    concern: it cost real debugging time on the first pilot.
+    """
     semaphore = asyncio.Semaphore(max(1, concurrency))
+    total = len(entries)
+    done = 0
+    lock = asyncio.Lock()
 
     async def guarded(entry: dict[str, Any]) -> dict[str, Any]:
+        nonlocal done
         async with semaphore:
-            return await run_one(entry, provider, model_id, model_revision, deadline_s)
+            row = await run_one(entry, provider, model_id, model_revision, deadline_s)
+        async with lock:
+            done += 1
+            if on_done is not None:
+                on_done(done, total, row)
+        return row
 
     return list(await asyncio.gather(*(guarded(e) for e in entries)))
 
@@ -168,8 +187,30 @@ def write_report(
     known = [r for r in rows if r.get("cost_usd") is not None]
     unknown = len(rows) - len(known)
     latencies = sorted(float(r["latency_ms"]) for r in rows if r.get("latency_ms") is not None)
+    status_counts: dict[str, int] = {}
+    for row in rows:
+        key = str(row.get("status", "ok"))
+        status_counts[key] = status_counts.get(key, 0) + 1
+    timeouts = status_counts.get("timeout", 0)
+
+    caveats = [
+        (
+            f"{timeouts} of {len(rows)} items were killed by the request deadline and are "
+            "counted as quality failures, per PRD section 6. A non-zero timeout count means "
+            "this score is depressed by infrastructure, not only by the model."
+        )
+        if timeouts
+        else "No items were killed by the deadline, so no timeout caveat applies.",
+        (
+            "Authored eval set: this measures the pair on these 24 groups and nothing wider "
+            "(docs/DATA_NOTES.md)."
+        ),
+    ]
+
     doc = {
         "target": target,
+        "status_counts": status_counts,
+        "caveats": caveats,
         "model_id": model_id,
         "execution_mode": execution_mode,
         "evalset_sha256": evalset_sha256,
