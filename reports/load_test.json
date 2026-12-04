@@ -32,14 +32,14 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 2.409999957308173,
-        "p95": 3.6964998580515385,
-        "p99": 4.3177001643925905,
+        "p50": 2.5231000036001205,
+        "p95": 4.526000004261732,
+        "p99": 5.138400010764599,
         "p99_descriptive_only": true
       },
-      "rps": 390.5899078576136,
-      "wall_s": 1.0240920002106577,
-      "peak_working_set_mb_so_far": 65.609728,
+      "rps": 354.2007455581669,
+      "wall_s": 1.129303100053221,
+      "peak_working_set_mb_so_far": 95.633408,
       "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
@@ -55,14 +55,14 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 1.9435000140219927,
-        "p95": 2.8965999372303486,
-        "p99": 3.3819000236690044,
+        "p50": 2.3910999298095703,
+        "p95": 3.66239994764328,
+        "p99": 4.204299999400973,
         "p99_descriptive_only": true
       },
-      "rps": 475.41029394781145,
-      "wall_s": 0.8413784999866039,
-      "peak_working_set_mb_so_far": 65.609728,
+      "rps": 387.2772454435675,
+      "wall_s": 1.0328517998568714,
+      "peak_working_set_mb_so_far": 95.956992,
       "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
@@ -78,14 +78,14 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 3.418899839743972,
-        "p95": 6.834999890998006,
-        "p99": 10.336699895560741,
+        "p50": 2.3008999414741993,
+        "p95": 3.4731999039649963,
+        "p99": 4.168300190940499,
         "p99_descriptive_only": true
       },
-      "rps": 252.73905954633503,
-      "wall_s": 1.5826600000727922,
-      "peak_working_set_mb_so_far": 65.609728,
+      "rps": 401.85387250496046,
+      "wall_s": 0.9953866999130696,
+      "peak_working_set_mb_so_far": 95.977472,
       "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
@@ -101,14 +101,14 @@
         "200": 400
       },
       "latency_ms": {
-        "p50": 2.914300188422203,
-        "p95": 6.586899980902672,
-        "p99": 7.731799967586994,
+        "p50": 2.2934998851269484,
+        "p95": 3.5260000731796026,
+        "p99": 4.291499964892864,
         "p99_descriptive_only": true
       },
-      "rps": 296.73685159064223,
-      "wall_s": 1.3479957000818104,
-      "peak_working_set_mb_so_far": 65.609728,
+      "rps": 401.3686268824296,
+      "wall_s": 0.9965900999959558,
+      "peak_working_set_mb_so_far": 96.161792,
       "isolation_leaks": 0,
       "requests_without_ledger_rows": 0,
       "queue_bounded": true,
@@ -121,5 +121,5 @@
     "peak memory is the whole harness process (client + app), monotonic across levels.",
     "concurrency interleaves at awaits on one event loop; replay never blocks."
   ],
-  "generated_at": "2026-12-04T18:34:02Z"
+  "generated_at": "2026-12-04T18:49:44Z"
 }

@@ -226,7 +226,10 @@ def test_a_scope_no_key_maps_to_is_readable_by_nobody(app_and_client: Any) -> No
 
 def test_metrics_endpoint_needs_telemetry_and_the_metrics_scope(app_and_client: Any) -> None:
     app, client, _ = app_and_client
-    assert client.get("/metrics", headers=auth(ACME)).status_code == 404  # not installed
+    # create_app now always installs telemetry; an app built without it still 404s rather
+    # than reporting an empty registry as if it were a measurement.
+    app.state.telemetry_metrics = None
+    assert client.get("/metrics", headers=auth(ACME)).status_code == 404
     app.state.telemetry_metrics = Metrics()
     assert client.get("/metrics").status_code == 401
     ok = client.get("/metrics", headers=auth(ACME))

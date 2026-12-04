@@ -180,7 +180,16 @@ class _Account:
 
 @dataclass
 class BudgetGuard:
+    """Per-tenant spend caps.
+
+    `caps_usd` names tenants explicitly. `default_cap_usd` gives every other tenant its own
+    account at that cap, created on first use: tenant scopes are derived from key digests, so
+    naming each one in configuration is impractical for the common "same cap for everyone"
+    policy. A tenant with neither is refused, which is the fail-closed direction.
+    """
+
     caps_usd: Mapping[str, float]
+    default_cap_usd: float | None = None
     history: deque[BudgetRecord] = field(default_factory=lambda: deque(maxlen=10_000))
 
     def __post_init__(self) -> None:
@@ -191,6 +200,8 @@ class BudgetGuard:
     def reserve(self, tenant: str, estimate_usd: float) -> Reservation:
         with self._lock:
             acct = self._accounts.get(tenant)
+            if acct is None and self.default_cap_usd is not None:
+                acct = self._accounts.setdefault(tenant, _Account(cap=self.default_cap_usd))
             if acct is None:
                 raise GatewayError("budget_exhausted", "no budget is configured for this tenant")
             if acct.spent + acct.reserved + estimate_usd > acct.cap:
@@ -221,7 +232,12 @@ class BudgetGuard:
 
     def snapshot(self, tenant: str) -> dict[str, float]:
         with self._lock:
-            a = self._accounts[tenant]
+            a = self._accounts.get(tenant)
+            if a is None:
+                cap = self.default_cap_usd
+                if cap is None:
+                    return {}
+                return {"cap_usd": cap, "spent_usd": 0.0, "reserved_usd": 0.0}
             return {"cap_usd": a.cap, "spent_usd": a.spent, "reserved_usd": a.reserved}
 
 
@@ -281,3 +297,35 @@ def safe_log_fields(
     if policy.log_prompts:
         fields["prompt"] = redact_secrets(prompt)
     return fields
+
+
+# --- the admission decision --------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RequestPolicy:
+    """What `chat.py` consults at `app.state.admission`, before any cache or provider work.
+
+    Size caps first, then the per-tenant request and token quotas. A refusal is a
+    `GatewayError`, so it carries its own typed code, the offending parameter and any
+    retry-after header: a quota refusal reaches the client as the 429 WITH retry guidance
+    that J06 requires, not a bare 429.
+
+    Budgets are deliberately not here. A reservation has a lifecycle (reserve, then settle
+    against what was actually spent), so it cannot hide behind an allow/refuse seam;
+    `chat.py` reserves after a cache miss and settles from the ledger.
+    """
+
+    limits: Limits
+    rate: RateLimiter
+
+    async def admit(
+        self, tenant_scope: str, request: ChatCompletionRequest, *, body_bytes: int
+    ) -> GatewayError | None:
+        try:
+            max_out = check_limits(request, body_bytes=body_bytes, limits=self.limits)
+            chars = sum(len(m.content) for m in request.messages)
+            self.rate.acquire(tenant_scope, tokens=conservative_token_estimate(chars) + max_out)
+        except GatewayError as exc:
+            return exc
+        return None

@@ -28,6 +28,17 @@ class Settings:
     request_deadline_s: float = 120.0
     max_body_bytes: int = 256_000
     api_keys: tuple[str, ...] = field(default_factory=tuple)
+    max_context_chars: int = 100_000
+    max_output_tokens: int = 4_096
+    requests_per_minute: int = 6_000
+    tokens_per_minute: int = 4_000_000
+    # None means no cap, which is a policy choice, not an oversight: set a number to enforce
+    # one. Every tenant gets its own account at this cap.
+    tenant_budget_usd: float | None = None
+    # A reservation must never be smaller than the real spend, so it must include the harness
+    # preamble the provider will add. ADR 0001 measured 16,253 to 27,199 input tokens per
+    # Claude CLI call, so live mode reserves against the high end. Replay adds no preamble.
+    harness_overhead_reserve_tokens: int = 0
 
     @property
     def model_aliases(self) -> tuple[str, ...]:
@@ -42,14 +53,22 @@ def _env_mode() -> ExecutionMode:
     return "live" if raw == "live" else "replay"
 
 
+_BUDGET_VAR = "COGNYX_TENANT_BUDGET_USD"
+
+
 def load_settings() -> Settings:
     keys = tuple(k for k in os.environ.get("COGNYX_API_KEYS", "").split(",") if k)
+    mode = _env_mode()
     return Settings(
-        execution_mode=_env_mode(),
+        execution_mode=mode,
         small_model=os.environ.get("COGNYX_SMALL_MODEL", DEFAULT_SMALL_MODEL),
         strong_model=os.environ.get("COGNYX_STRONG_MODEL", DEFAULT_STRONG_MODEL),
         ledger_path=os.environ.get("COGNYX_LEDGER_PATH", ":memory:"),
         api_keys=keys,
+        requests_per_minute=int(os.environ.get("COGNYX_RPM", "6000")),
+        tokens_per_minute=int(os.environ.get("COGNYX_TPM", "4000000")),
+        tenant_budget_usd=(float(budget) if (budget := os.environ.get(_BUDGET_VAR)) else None),
+        harness_overhead_reserve_tokens=(28_000 if mode == "live" else 0),
     )
 
 

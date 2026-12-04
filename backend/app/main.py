@@ -1,7 +1,9 @@
-"""App construction and wiring (U0 frozen).
+"""App construction and wiring.
 
-This file includes routers and builds dependencies. It holds no request logic, so the
-three tracks never need to edit it and never conflict here.
+Frozen for the duration of the three parallel tracks so they could never conflict here, and
+unfrozen deliberately at merge time to connect what they shipped standalone (see
+docs/runbook.md section 6 and docs/MERGE-NOTES.md section 4). It still holds no request
+logic: it only builds dependencies and includes routers.
 """
 
 from __future__ import annotations
@@ -9,17 +11,28 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.analytics.ledger import Ledger
+from app.analytics.metrics import Metrics, TelemetryPipeline, Tracing
 from app.api import admin, chat, health
-from app.cache import NoOpCache
+from app.cache.factory import build_cache_from_env
 from app.cascade import StrongOnlyCascade
 from app.config import REPO_ROOT, Settings, load_manifest, load_settings
+from app.policies import BudgetGuard, Limits, RateLimiter, RequestPolicy
 from app.providers.base import ProviderAdapter
 from app.providers.replay import ReplayAdapter
+from app.reliability import AdmissionController, CircuitBreaker, GuardedProvider, RetryPolicy
 from app.router import DirectStrongRouter
 
 FIXTURE_DIR = REPO_ROOT / "data" / "fixtures"
+FRONTEND_DIR = REPO_ROOT / "frontend"
+
+# One provider, guarded. No fallback provider: a provider outage must never demote a request
+# to an unverified weaker model (PRD section 4), so the breaker opens and the client gets a
+# typed 503 instead.
+MAX_CONCURRENCY = 8
+MAX_QUEUE = 64
 
 
 def build_provider(settings: Settings) -> tuple[ProviderAdapter, str]:
@@ -49,16 +62,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.manifest = manifest
     app.state.provider_name = provider_name
     app.state.model_revision = str(manifest.get("model_revision", "cli-unversioned"))
-    app.state.strong_provider = provider
-    app.state.small_provider = provider
+    guarded = GuardedProvider(
+        provider,
+        breaker=CircuitBreaker(failure_threshold=5, recovery_s=30.0),
+        admission=AdmissionController(max_concurrency=MAX_CONCURRENCY, max_queue=MAX_QUEUE),
+        retry=RetryPolicy(max_attempts=1),
+    )
+    app.state.strong_provider = guarded
+    app.state.small_provider = guarded
     app.state.ledger = Ledger(path=settings.ledger_path)
-    app.state.cache = NoOpCache()
+    app.state.cache = build_cache_from_env(settings, app.state.model_revision)
     app.state.router = DirectStrongRouter()
-    app.state.cascade = StrongOnlyCascade(strong=provider)
+    app.state.cascade = StrongOnlyCascade(strong=guarded)
+
+    app.state.admission = RequestPolicy(
+        limits=Limits(
+            max_body_bytes=settings.max_body_bytes,
+            max_context_chars=settings.max_context_chars,
+            max_output_tokens=settings.max_output_tokens,
+        ),
+        rate=RateLimiter(
+            requests_per_minute=settings.requests_per_minute,
+            tokens_per_minute=settings.tokens_per_minute,
+        ),
+    )
+    # No cap configured means no cap: a policy choice, stated, not a silent zero.
+    app.state.budgets = (
+        BudgetGuard({}, default_cap_usd=settings.tenant_budget_usd)
+        if settings.tenant_budget_usd is not None
+        else None
+    )
+
+    metrics = Metrics()
+    app.state.telemetry_metrics = metrics
+    app.state.telemetry = TelemetryPipeline(metrics)
+    app.state.tracing = Tracing()
 
     app.include_router(health.router)
     app.include_router(chat.router)
     app.include_router(admin.router)
+    if FRONTEND_DIR.is_dir():
+        app.mount("/dashboard", StaticFiles(directory=FRONTEND_DIR, html=True), name="dashboard")
 
     @app.get("/v1/models")
     async def list_models() -> dict[str, object]:

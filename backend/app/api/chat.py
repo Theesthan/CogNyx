@@ -57,11 +57,13 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
-from app.auth import SCOPE_CHAT, authenticate_request
+from app.analytics.reports import DEFAULT_PRICE_TABLE
+from app.auth import SCOPE_CHAT, GatewayError, authenticate_request
 from app.cache.guard import validate_output
 from app.cache.keys import canonical_json
 from app.cache.serving import ServedLookup
 from app.cascade import CascadeOutcome
+from app.policies import Reservation, conservative_token_estimate, estimate_reservation_usd
 from app.providers.base import CompletionResult, Deadline, ProviderError, ProviderRequest
 from app.providers.replay import ReplayMissError
 from app.schemas import (
@@ -138,14 +140,20 @@ class StageBudgets:
 
 
 class Admission(Protocol):
-    """Optional seam (`app.state.admission`) for tenant policy, quotas and budgets.
+    """The seam at `app.state.admission` for size caps and per-tenant quotas, implemented by
+    `policies.RequestPolicy`. It runs before any cache or provider work.
 
-    Return None to admit, or an `(ErrorCode, message)` of forbidden, rate_limited,
-    budget_exhausted or payload_too_large. It runs before any cache or provider work."""
+    Return None to admit, or a `GatewayError`. The error carries its own typed code, the
+    offending parameter and any headers, so a quota refusal can reach the client as the 429
+    WITH retry-after that J06 requires rather than a bare 429.
+
+    Budgets are not here: a reservation has a lifecycle, so it is taken and settled around
+    the provider call instead (see `_reserve` and `_settle`).
+    """
 
     async def admit(
-        self, tenant_scope: str, request: ChatCompletionRequest
-    ) -> tuple[ErrorCode, str] | None: ...
+        self, tenant_scope: str, request: ChatCompletionRequest, *, body_bytes: int
+    ) -> GatewayError | None: ...
 
 
 class ChatError(Exception):
@@ -374,6 +382,52 @@ async def _route(app_state: object, parsed: ChatCompletionRequest, budget: float
         )
 
 
+def _reserve(
+    app_state: object, scope: str, parsed: ChatCompletionRequest
+) -> Reservation | None:
+    """A conservative budget reservation, taken before the first provider call. None when no
+    cap is configured.
+
+    Priced against the STRONG model and the full output cap even when the router picked the
+    small route, because a cascade may escalate: a reservation must never be smaller than the
+    real spend. Raises `GatewayError` when the cap would be exceeded.
+    """
+    guard = getattr(app_state, "budgets", None)
+    if guard is None:
+        return None
+    settings = app_state.settings  # type: ignore[attr-defined]
+    chars = sum(len(m.content) for m in parsed.messages)
+    estimate = estimate_reservation_usd(
+        DEFAULT_PRICE_TABLE,
+        settings.strong_model,
+        input_tokens=conservative_token_estimate(chars),
+        max_output_tokens=parsed.max_completion_tokens or settings.max_output_tokens,
+        harness_overhead_tokens=settings.harness_overhead_reserve_tokens,
+    )
+    reservation: Reservation = guard.reserve(scope, estimate)
+    return reservation
+
+
+def _settle(app_state: object, plan: Plan) -> None:
+    """Close the reservation against the LEDGER, which is the source of truth for what this
+    request actually cost: rejected drafts, retries and failed attempts all have rows.
+
+    No rows at all means nothing was attempted, so the reservation is released. Any attempt
+    with an unknown cost makes the whole actual unknown, and policies then bills the
+    reservation: an unknown cost is never silently zero (.claude/rules/cost-accounting.md).
+    """
+    if plan.reservation is None:
+        return
+    guard = app_state.budgets  # type: ignore[attr-defined]
+    rows = app_state.ledger.attempts_for(plan.request_id)  # type: ignore[attr-defined]
+    if not rows:
+        guard.release(plan.reservation)
+        return
+    costs = [r.cost_usd for r in rows]
+    actual = None if any(c is None for c in costs) else sum(c for c in costs if c is not None)
+    guard.settle(plan.reservation, actual)
+
+
 def _provider_request(
     app_state: object, parsed: ChatCompletionRequest, model_id: str
 ) -> ProviderRequest:
@@ -402,6 +456,7 @@ class Plan:
     model_id: str
     cache_label: str
     cacheable: bool
+    reservation: Reservation | None = None
 
 
 async def _final_checks(plan: Plan, outcome: CascadeOutcome) -> CompletionResult:
@@ -531,7 +586,7 @@ def _error_event(err: ChatError) -> bytes:
 async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> AsyncIterator[bytes]:
     """Buffer the whole verified answer first, THEN emit it. See the module docstring."""
     task: asyncio.Task[tuple[CascadeOutcome, CompletionResult]] | None = None
-    try:
+    try:  # the finally settles the budget reservation however this stream ends
         if plan.served is not None and plan.served.verdict.hit:
             text, finish, usage = plan.served.text or "", "stop", None
         else:
@@ -557,6 +612,8 @@ async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> Async
     except Exception:  # noqa: BLE001
         log.exception("stream failed after headers")
         yield _error_event(ChatError("provider_error", "the stream failed"))
+    finally:
+        _settle(app_state, plan)
 
 
 # --- the endpoint --------------------------------------------------------------
@@ -601,9 +658,11 @@ async def chat_completions(request: Request) -> Response:
 
     admission = getattr(app_state, "admission", None)
     if admission is not None:
-        refusal = await admission.admit(scope, parsed)
-        if refusal is not None and refusal[0] in _ADMISSION_CODES:
-            return fail(refusal[0], refusal[1])
+        refusal = await admission.admit(scope, parsed, body_bytes=len(raw))
+        if refusal is not None:
+            denied: JSONResponse = refusal.to_response()
+            denied.headers["x-request-id"] = request_id
+            return denied
 
     budgets: StageBudgets = getattr(app_state, "stage_budgets", StageBudgets())
     locale = _locale(request)
@@ -624,8 +683,19 @@ async def chat_completions(request: Request) -> Response:
         label = f"hit-{served.verdict.kind}"
     elif served is not None and served.verdict.reason.startswith("bypass"):
         label = "bypass"
+    # A cache hit spends nothing with a provider, so it takes no reservation: a tenant at
+    # its cap is still served from its own cache rather than refused for a free answer.
+    reservation: Reservation | None = None
+    if not hit:
+        try:
+            reservation = _reserve(app_state, scope, parsed)
+        except GatewayError as exc:
+            denied = exc.to_response()
+            denied.headers["x-request-id"] = request_id
+            return denied
     plan = Plan(request_id, scope, parsed, locale, started, deadline,
-                served if hit else None, decision, model_id, label, not no_cache)  # fmt: skip
+                served if hit else None, decision, model_id, label, not no_cache,
+                reservation)  # fmt: skip
     mode = served.entry_mode if hit and served and served.entry_mode else settings.execution_mode
 
     if parsed.stream:
@@ -649,5 +719,7 @@ async def chat_completions(request: Request) -> Response:
         _, result = await _run_cascade(app_state, plan)
     except ChatError as err:
         return fail(err.code, err.message, err.param)
+    finally:
+        _settle(app_state, plan)
     body = _json_body(plan, result.text, result.finish_reason, _usage(result))
     return JSONResponse(content=body.model_dump(), headers=_headers(plan, result.execution_mode))

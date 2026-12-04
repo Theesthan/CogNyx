@@ -93,3 +93,93 @@ def test_an_unknown_key_is_unauthorized_and_never_reaches_the_cascade() -> None:
     resp = client.post("/v1/chat/completions", json=BODY, headers=auth("sk-not-a-key"))
     assert resp.status_code == 401
     assert cascade.calls == 0
+
+
+# --- policies: size caps, quotas, budgets ------------------------------------
+
+
+def test_an_oversized_context_is_413_before_any_provider_call() -> None:
+    cascade = FakeCascade()
+    _, client = wired(cascade)
+    big = {"model": "cognyx-auto", "messages": [{"role": "user", "content": "x" * 120_000}]}
+    resp = client.post("/v1/chat/completions", json=big, headers=auth(KEYS[0]))
+    assert resp.status_code == 413, resp.text
+    assert resp.json()["error"]["code"] == "payload_too_large"
+    assert cascade.calls == 0, "a rejected request must never reach a provider"
+
+
+def test_an_over_cap_output_request_is_rejected_not_clamped() -> None:
+    """policies.check_limits rejects rather than silently clamping: a client that asked for
+    more than the cap should know it will not get it.
+
+    10_000 is deliberately BELOW the frozen schema's own le=32_000 ceiling, so this exercises
+    the policy cap (Limits.max_output_tokens) and not the schema edge.
+    """
+    cascade = FakeCascade()
+    _, client = wired(cascade)
+    resp = client.post(
+        "/v1/chat/completions",
+        json={**BODY, "max_completion_tokens": 10_000},
+        headers=auth(KEYS[0]),
+    )
+    assert resp.status_code == 400, resp.text
+    assert resp.json()["error"]["param"] == "max_completion_tokens"
+    assert cascade.calls == 0
+
+
+def test_the_request_quota_is_enforced_per_tenant_with_retry_after() -> None:
+    from app.policies import Limits, RateLimiter, RequestPolicy
+
+    cascade = FakeCascade()
+    app, client = wired(cascade)
+    app.state.admission = RequestPolicy(
+        limits=Limits(),
+        rate=RateLimiter(requests_per_minute=2, tokens_per_minute=10_000_000),
+    )
+    body = {"model": "cognyx-auto", "messages": [{"role": "user", "content": "unique one"}]}
+    codes = [
+        client.post(
+            "/v1/chat/completions",
+            json={**body, "messages": [{"role": "user", "content": f"q{i}"}]},
+            headers=auth(KEYS[0]),
+        ).status_code
+        for i in range(3)
+    ]
+    assert codes[:2] == [200, 200], codes
+    assert codes[2] == 429, codes
+    limited = client.post("/v1/chat/completions", json=body, headers=auth(KEYS[0]))
+    assert limited.json()["error"]["code"] == "rate_limited"
+    assert limited.headers.get("retry-after"), "a 429 must tell the client when to retry"
+    other = client.post("/v1/chat/completions", json=body, headers=auth(KEYS[1]))
+    assert other.status_code == 200, "one tenant's quota must not spend another's"
+
+
+def test_a_tenant_budget_cap_refuses_the_request_before_spending() -> None:
+    from app.policies import BudgetGuard
+
+    cascade = FakeCascade()
+    app, client = wired(cascade)
+    app.state.budgets = BudgetGuard({}, default_cap_usd=0.0)
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 429, resp.text
+    assert resp.json()["error"]["code"] == "budget_exhausted"
+    assert cascade.calls == 0, "the reservation is taken BEFORE the provider call"
+
+
+def test_a_reservation_is_always_settled_and_an_unknown_actual_is_not_a_free_request() -> None:
+    """The fixture cascade reports cost_usd=None, so the actual is unknown. policies keeps the
+    reservation as spend in that case: the conservative reading, never a silent zero."""
+    from app.policies import BudgetGuard
+
+    app, client = wired(FakeCascade())
+    guard = BudgetGuard({}, default_cap_usd=10.0)
+    app.state.budgets = guard
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 200, resp.text
+    assert guard.history, "every reservation must be settled and recorded"
+    record = guard.history[-1]
+    assert record.estimate_usd > 0
+    assert record.actual_usd is None, "the fixture reports no cost"
+    snap = guard.snapshot(record.tenant)
+    assert snap["reserved_usd"] == 0.0, "no reservation may be left open"
+    assert snap["spent_usd"] == record.estimate_usd, "unknown actual bills the reservation"

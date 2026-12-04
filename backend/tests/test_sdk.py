@@ -18,6 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import chat
+from app.auth import GatewayError
 from app.cache.factory import build_cache
 from app.cascade import CascadeOutcome
 from app.config import Settings
@@ -272,9 +273,14 @@ def test_401_never_reaches_a_provider() -> None:
     ],
 )
 def test_admission_seam_maps_to_403_429_413(code: ErrorCode, status: int) -> None:
+    """The seam returns a GatewayError, so a refusal carries its own status, param and
+    headers: a quota refusal can be the 429 WITH retry-after that J06 requires."""
+
     class Deny:
-        async def admit(self, tenant_scope: str, request: Any) -> tuple[ErrorCode, str]:
-            return code, "denied by policy"
+        async def admit(
+            self, tenant_scope: str, request: Any, *, body_bytes: int
+        ) -> GatewayError:
+            return GatewayError(code, "denied by policy", headers={"retry-after": "7"})
 
     cascade = FakeCascade()
     app = make_app(cascade)
@@ -282,6 +288,8 @@ def test_admission_seam_maps_to_403_429_413(code: ErrorCode, status: int) -> Non
     resp = TestClient(app).post("/v1/chat/completions", json=BODY)
     assert resp.status_code == status
     assert resp.json()["error"]["code"] == code
+    assert resp.headers["retry-after"] == "7"
+    assert resp.headers["x-request-id"]
     assert cascade.calls == 0
 
 
