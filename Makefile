@@ -1,7 +1,7 @@
 .PHONY: install test lint types demo eval load serve gates
 
 install:
-	cd backend && uv sync --extra dev
+	cd backend && uv sync --extra dev --extra cache
 
 test:
 	cd backend && uv run pytest -q
