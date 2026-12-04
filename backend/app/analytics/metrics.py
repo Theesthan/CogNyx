@@ -289,7 +289,12 @@ class Metrics:
 
 class TelemetryPipeline:
     """`submit` is an O(1) non-blocking enqueue: a full queue drops the record and counts it,
-    so analytics can never stall a provider call."""
+    so analytics can never stall a provider call.
+
+    NOT on the request path today. `Metrics` only touches in-memory counters under a lock, so
+    `chat.py` records into it directly and no app starts a worker thread. This buffer exists
+    for an exporter that does real I/O; wire it, and start its worker, when one is added.
+    """
 
     def __init__(self, metrics: Metrics, *, maxsize: int = 10_000) -> None:
         self._metrics = metrics

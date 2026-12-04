@@ -48,8 +48,8 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from collections.abc import AsyncIterator, Mapping
+from dataclasses import dataclass, field
 from typing import Protocol, cast
 
 import httpx
@@ -57,6 +57,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
+from app.analytics.metrics import AttemptEvent, RequestEvent
 from app.analytics.reports import DEFAULT_PRICE_TABLE
 from app.auth import SCOPE_CHAT, GatewayError, authenticate_request
 from app.cache.guard import validate_output
@@ -66,6 +67,12 @@ from app.cascade import CascadeOutcome
 from app.policies import Reservation, conservative_token_estimate, estimate_reservation_usd
 from app.providers.base import CompletionResult, Deadline, ProviderError, ProviderRequest
 from app.providers.replay import ReplayMissError
+from app.reliability import (
+    CircuitOpenError,
+    ProviderSaturatedError,
+    ProviderTimeoutError,
+    to_gateway_error,
+)
 from app.schemas import (
     AttemptRecord,
     AttemptRole,
@@ -157,9 +164,17 @@ class Admission(Protocol):
 
 
 class ChatError(Exception):
-    def __init__(self, code: ErrorCode, message: str, param: str | None = None) -> None:
+    def __init__(
+        self,
+        code: ErrorCode,
+        message: str,
+        param: str | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.code, self.message, self.param = code, message, param
+        # retry-after on a 429: a refusal with no retry guidance is not actionable (J06).
+        self.headers = headers or {}
 
     def body(self) -> ErrorResponse:
         return ErrorResponse(
@@ -168,12 +183,18 @@ class ChatError(Exception):
 
 
 def error_response(
-    code: ErrorCode, message: str, param: str | None = None, request_id: str | None = None
+    code: ErrorCode,
+    message: str,
+    param: str | None = None,
+    request_id: str | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     body = ErrorResponse(error=ErrorBody(code=code, message=message, param=param))
-    headers = {"x-request-id": request_id} if request_id else None
+    out = dict(headers or {})
+    if request_id:
+        out["x-request-id"] = request_id
     return JSONResponse(
-        status_code=_HTTP_FOR_CODE[code], content=body.model_dump(), headers=headers
+        status_code=_HTTP_FOR_CODE[code], content=body.model_dump(), headers=out or None
     )
 
 
@@ -328,7 +349,15 @@ def _locale(request: Request) -> str:
 
 
 def _map_provider_error(exc: BaseException) -> ChatError:
-    """Typed mapping. Messages are generic on purpose: provider stderr may hold prompt text."""
+    """Typed mapping. Messages are generic on purpose: provider stderr may hold prompt text.
+
+    `reliability.to_gateway_error` owns the guarded provider's own refusals, so saturation is
+    a 429 carrying retry-after and an open breaker is a 503. Neither ever demotes the request
+    to an unverified weaker model: the client gets a typed error instead (PRD section 4).
+    """
+    if isinstance(exc, ProviderSaturatedError | CircuitOpenError | ProviderTimeoutError):
+        mapped = to_gateway_error(exc)
+        return ChatError(mapped.code, mapped.message, mapped.param, dict(mapped.headers))
     chain: list[BaseException | None] = [exc, exc.__cause__, exc.__context__]
     if isinstance(exc, ReplayMissError):
         return ChatError("replay_miss", "no recorded replay entry for this request")
@@ -428,6 +457,65 @@ def _settle(app_state: object, plan: Plan) -> None:
     guard.settle(plan.reservation, actual)
 
 
+def _finish(
+    app_state: object, plan: Plan, *, error: ErrorCode | None, ttft_ms: float | None = None
+) -> None:
+    """One call per response path: settle the budget reservation, then record the telemetry.
+
+    Counted from the Plan onward. A request refused BEFORE a Plan exists (auth, a scope, a
+    malformed body, an unknown alias, a quota, a budget cap) never reached the cache, the
+    router or a provider, so it is not a routing or latency sample and is not folded into
+    these quantiles. Those refusals are visible in the typed response and the access log.
+
+    A failed request is still counted as a request, with its typed code: the PRD's quality
+    denominators count a failure as a quality failure, not as a missing sample.
+    """
+    _settle(app_state, plan)
+    metrics = getattr(app_state, "telemetry_metrics", None)
+    if metrics is None:
+        return
+    rows = app_state.ledger.attempts_for(plan.request_id)  # type: ignore[attr-defined]
+    mode = rows[0].mode if rows else app_state.settings.execution_mode  # type: ignore[attr-defined]
+    roles = {r.role for r in rows}
+    escalated = "strong_escalated" in roles
+    stage_ms = dict(plan.stage_ms)
+    if rows:
+        stage_ms["draft" if plan.decision.route == "small" else "strong"] = sum(
+            (r.finished - r.started) * 1000.0 for r in rows
+        )
+    metrics.record_request(
+        RequestEvent(
+            request_id=plan.request_id,
+            mode=mode,
+            route="cache" if plan.served is not None else plan.decision.route,
+            # "hit-exact" and "hit-semantic" are the labels chat.py uses; the metric's closed
+            # set spells them with underscores.
+            cache_result=plan.cache_label.replace("-", "_"),
+            outcome="error" if error else "ok",
+            error_code=error,
+            escalated=escalated,
+            accepted_small="small_draft" in roles and not escalated and error is None,
+            stage_ms=stage_ms,
+            total_ms=(time.time() - plan.started) * 1000.0,
+            ttft_ms=ttft_ms,
+            finished_at=time.time(),
+        )
+    )
+    for r in rows:
+        metrics.record_attempt(
+            AttemptEvent(
+                mode=r.mode,
+                role=r.role,
+                status=r.status,
+                duration_ms=(r.finished - r.started) * 1000.0,
+                input_tokens=r.input_tokens,
+                output_tokens=r.output_tokens,
+                cost_usd=r.cost_usd,
+                usage_source=r.usage_source,
+            )
+        )
+
+
 def _provider_request(
     app_state: object, parsed: ChatCompletionRequest, model_id: str
 ) -> ProviderRequest:
@@ -457,6 +545,9 @@ class Plan:
     cache_label: str
     cacheable: bool
     reservation: Reservation | None = None
+    # Measured, never estimated. Built once and not mutated. Stages that were not measured
+    # are absent rather than zero: a zero would read as "instant".
+    stage_ms: Mapping[str, float] = field(default_factory=dict)
 
 
 async def _final_checks(plan: Plan, outcome: CascadeOutcome) -> CompletionResult:
@@ -586,7 +677,9 @@ def _error_event(err: ChatError) -> bytes:
 async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> AsyncIterator[bytes]:
     """Buffer the whole verified answer first, THEN emit it. See the module docstring."""
     task: asyncio.Task[tuple[CascadeOutcome, CompletionResult]] | None = None
-    try:  # the finally settles the budget reservation however this stream ends
+    failed: ErrorCode | None = None
+    first_byte: float | None = None
+    try:  # the finally settles the reservation and records however this stream ends
         if plan.served is not None and plan.served.verdict.hit:
             text, finish, usage = plan.served.text or "", "stop", None
         else:
@@ -597,23 +690,30 @@ async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> Async
                     yield b": keep-alive\n\n"
             _, result = task.result()
             text, finish, usage = result.text, result.finish_reason, _usage(result)
+        first_byte = time.time()
         yield _chunk(plan, ChoiceDelta(role="assistant"))
         for piece in split_chunks(text, budgets.chunk_chars):
             yield _chunk(plan, ChoiceDelta(content=piece))
         yield _chunk(plan, ChoiceDelta(), finish=finish, usage=usage)
         yield b"data: [DONE]\n\n"
     except ChatError as err:
+        failed = err.code
         yield _error_event(err)  # documented stream error; no [DONE] follows
     except (asyncio.CancelledError, GeneratorExit):
+        failed = "no_valid_response"
         if task is not None and not task.done():
             task.cancel()
         _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "cancelled")
         raise
     except Exception:  # noqa: BLE001
+        failed = "provider_error"
         log.exception("stream failed after headers")
         yield _error_event(ChatError("provider_error", "the stream failed"))
     finally:
-        _settle(app_state, plan)
+        # TTFT is the time to the FIRST CONTENT BYTE of a verified answer, not to the first
+        # keep-alive comment: the cascade has already completed by then (see the docstring).
+        ttft = (first_byte - plan.started) * 1000.0 if first_byte is not None else None
+        _finish(app_state, plan, error=failed, ttft_ms=ttft)
 
 
 # --- the endpoint --------------------------------------------------------------
@@ -627,8 +727,13 @@ async def chat_completions(request: Request) -> Response:
     deadline = Deadline.after(settings.request_deadline_s)
     started = time.time()
 
-    def fail(code: ErrorCode, message: str, param: str | None = None) -> JSONResponse:
-        return error_response(code, message, param, request_id)
+    def fail(
+        code: ErrorCode,
+        message: str,
+        param: str | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> JSONResponse:
+        return error_response(code, message, param, request_id, headers)
 
     scope = authorize(request)
     if isinstance(scope, JSONResponse):
@@ -670,13 +775,18 @@ async def chat_completions(request: Request) -> Response:
         t in request.headers.get("cache-control", "").lower() for t in ("no-cache", "no-store")
     )
     served: ServedLookup | None = None
+    stage_ms: dict[str, float] = {}
     if not no_cache:
         budget = min(budgets.cache_s, deadline.remaining())
+        t0 = time.perf_counter()
         served = await _cache_lookup(app_state, parsed, scope, locale, budget)
+        stage_ms["cache"] = (time.perf_counter() - t0) * 1000.0
         if served is not None:
             _record_cache(app_state, request_id, scope, served)
     hit = served is not None and served.verdict.hit and served.text is not None
+    t0 = time.perf_counter()
     decision = await _route(app_state, parsed, min(budgets.router_s, deadline.remaining()))
+    stage_ms["router"] = (time.perf_counter() - t0) * 1000.0
     model_id = settings.small_model if decision.route == "small" else settings.strong_model
     label = "bypass" if no_cache else "miss"
     if hit and served is not None:
@@ -695,7 +805,7 @@ async def chat_completions(request: Request) -> Response:
             return denied
     plan = Plan(request_id, scope, parsed, locale, started, deadline,
                 served if hit else None, decision, model_id, label, not no_cache,
-                reservation)  # fmt: skip
+                reservation, stage_ms)  # fmt: skip
     mode = served.entry_mode if hit and served and served.entry_mode else settings.execution_mode
 
     if parsed.stream:
@@ -713,13 +823,16 @@ async def chat_completions(request: Request) -> Response:
             ),
         )
     if hit and served is not None:
+        _finish(app_state, plan, error=None)
         body = _json_body(plan, served.text or "", "stop", None)
         return JSONResponse(content=body.model_dump(), headers=_headers(plan, mode))
+    failed: ErrorCode | None = None
     try:
         _, result = await _run_cascade(app_state, plan)
     except ChatError as err:
-        return fail(err.code, err.message, err.param)
+        failed = err.code
+        return fail(err.code, err.message, err.param, err.headers)
     finally:
-        _settle(app_state, plan)
+        _finish(app_state, plan, error=failed)
     body = _json_body(plan, result.text, result.finish_reason, _usage(result))
     return JSONResponse(content=body.model_dump(), headers=_headers(plan, result.execution_mode))

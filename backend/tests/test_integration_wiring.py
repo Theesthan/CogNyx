@@ -183,3 +183,106 @@ def test_a_reservation_is_always_settled_and_an_unknown_actual_is_not_a_free_req
     snap = guard.snapshot(record.tenant)
     assert snap["reserved_usd"] == 0.0, "no reservation may be left open"
     assert snap["spent_usd"] == record.estimate_usd, "unknown actual bills the reservation"
+
+
+# --- reliability: a guarded provider's refusals are typed --------------------
+
+
+def test_provider_saturation_is_a_429_with_retry_after_not_a_502() -> None:
+    """J06 wants retry guidance. Without reliability.to_gateway_error a saturated gateway
+    surfaces as a bare provider_error 502 and a client has nothing to back off on."""
+    from app.reliability import ProviderSaturatedError
+
+    _, client = wired(FakeCascade(raises=ProviderSaturatedError("saturated", retry_after_s=2.0)))
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 429, resp.text
+    assert resp.json()["error"]["code"] == "rate_limited"
+    assert resp.headers.get("retry-after") == "2"
+
+
+def test_an_open_circuit_is_a_503_and_never_a_weaker_model() -> None:
+    from app.reliability import CircuitOpenError
+
+    cascade = FakeCascade(raises=CircuitOpenError("breaker open"))
+    _, client = wired(cascade)
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 503, resp.text
+    assert resp.json()["error"]["code"] == "provider_unavailable"
+
+
+def test_a_provider_refusal_is_still_recorded_as_a_paid_attempt() -> None:
+    from app.reliability import ProviderSaturatedError
+
+    app, client = wired(FakeCascade(raises=ProviderSaturatedError("saturated")))
+    client.post(
+        "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": "rid_sat"}
+    )
+    rows = app.state.ledger.attempts_for("rid_sat")
+    assert rows and rows[0].status == "error", "a failed attempt still gets a ledger row"
+
+
+# --- telemetry: the request path feeds the metrics the dashboard reads -------
+
+
+def test_a_served_request_reaches_the_metrics_the_dashboard_reads() -> None:
+    app, client = wired(FakeCascade())
+    assert client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0])).status_code == 200
+    snap = app.state.telemetry_metrics.snapshot("replay")
+    assert snap["requests"] == 1, snap
+    assert snap["execution_mode"] == "replay"
+    assert snap["completion_latency_ms"]["n"] == 1
+
+
+def test_a_typed_error_is_counted_as_a_failure_not_dropped() -> None:
+    from app.reliability import CircuitOpenError
+
+    app, client = wired(FakeCascade(raises=CircuitOpenError("breaker open")))
+    assert client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0])).status_code == 503
+    snap = app.state.telemetry_metrics.snapshot("replay")
+    assert snap["requests"] == 1, "a failed request is still a request"
+    assert snap["errors_by_code"] == {"provider_unavailable": 1}, snap
+
+
+def test_the_prometheus_endpoint_exposes_what_the_request_path_recorded() -> None:
+    from app.auth import KeyStore
+
+    app, client = wired(FakeCascade())
+    store = KeyStore()
+    store.add("sk-ops-99999999", tenant="ops", scopes={"chat", "metrics", "admin"})
+    app.state.key_store = store
+    assert client.post(
+        "/v1/chat/completions", json=BODY, headers=auth("sk-ops-99999999")
+    ).status_code == 200
+    body = client.get("/metrics", headers=auth("sk-ops-99999999")).text
+    assert 'cognyx_requests_total{mode="replay"' in body, body[:400]
+
+
+# --- an admin key has to be configurable, or the operator views are unreachable ---------
+
+
+def test_an_admin_key_can_be_configured_so_the_all_tenants_view_is_reachable() -> None:
+    """COGNYX_API_KEYS deliberately grants DEFAULT_KEY_SCOPES and never admin, so with only
+    that setting /metrics and the all-tenants dashboard view cannot be reached by anyone."""
+    s = replace(Settings(), api_keys=KEYS, admin_api_keys=("sk-ops-33333333",))
+    app = create_app(s)
+    app.state.cascade = FakeCascade()
+    client = TestClient(app)
+
+    assert client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0])).status_code == 200
+    assert client.get("/api/metrics/summary?scope=all", headers=auth(KEYS[0])).status_code == 403
+    allowed = client.get("/api/metrics/summary?scope=all", headers=auth("sk-ops-33333333"))
+    assert allowed.status_code == 200, allowed.text
+    assert allowed.json()["sample_count"] >= 1, "the admin view sees another tenant's rows"
+    assert client.get("/metrics", headers=auth("sk-ops-33333333")).status_code == 200
+
+
+def test_an_admin_key_is_a_separate_tenant_and_does_not_inherit_rows() -> None:
+    s = replace(Settings(), api_keys=KEYS, admin_api_keys=("sk-ops-33333333",))
+    app = create_app(s)
+    app.state.cascade = FakeCascade()
+    client = TestClient(app)
+    client.post(
+        "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": "rid_t"}
+    )
+    scoped = client.get("/api/traces/rid_t", headers=auth("sk-ops-33333333"))
+    assert scoped.json()["attempts"] == [], "admin is a tenant too: no implicit cross-read"

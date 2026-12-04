@@ -109,13 +109,22 @@ class KeyStore:
         self._by_digest: dict[str, _KeyRecord] = {}
 
     @classmethod
-    def from_plain_keys(cls, keys: Iterable[str]) -> KeyStore:
-        """Bare keys (the existing COGNYX_API_KEYS setting). One tenant per key, derived
-        from the digest so it reveals nothing about the key."""
+    def from_plain_keys(cls, keys: Iterable[str], admin_keys: Iterable[str] = ()) -> KeyStore:
+        """Bare keys (COGNYX_API_KEYS) get DEFAULT_KEY_SCOPES and never admin. One tenant per
+        key, derived from the digest so it reveals nothing about the key.
+
+        `admin_keys` (COGNYX_ADMIN_API_KEYS) get every scope, because /metrics and the
+        all-tenants dashboard view are otherwise unreachable in any configuration. An admin
+        key is still its OWN tenant: the admin scope widens what it may read explicitly
+        (`?scope=all`), it does not silently fold another tenant's rows into its own view.
+        """
         store = cls()
         for key in keys:
             digest = hash_key(key)
             store.add(key, tenant=f"k{digest[:12]}", scopes=DEFAULT_KEY_SCOPES)
+        for key in admin_keys:
+            digest = hash_key(key)
+            store.add(key, tenant=f"k{digest[:12]}", scopes=ALL_SCOPES)
         return store
 
     def add(self, secret: str, *, tenant: str, scopes: Iterable[str]) -> None:
@@ -158,7 +167,9 @@ def key_store_for(request: Request) -> KeyStore:
     existing = getattr(state, "key_store", None)
     if isinstance(existing, KeyStore):
         return existing
-    store = KeyStore.from_plain_keys(getattr(state.settings, "api_keys", ()))
+    store = KeyStore.from_plain_keys(
+        getattr(state.settings, "api_keys", ()), getattr(state.settings, "admin_api_keys", ())
+    )
     state.key_store = store
     return store
 

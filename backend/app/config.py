@@ -28,6 +28,9 @@ class Settings:
     request_deadline_s: float = 120.0
     max_body_bytes: int = 256_000
     api_keys: tuple[str, ...] = field(default_factory=tuple)
+    # Every scope, admin included. Separate from api_keys because a bare key list must never
+    # grant admin by accident, and /metrics plus the all-tenants dashboard view need it.
+    admin_api_keys: tuple[str, ...] = field(default_factory=tuple)
     max_context_chars: int = 100_000
     max_output_tokens: int = 4_096
     requests_per_minute: int = 6_000
@@ -58,6 +61,7 @@ _BUDGET_VAR = "COGNYX_TENANT_BUDGET_USD"
 
 def load_settings() -> Settings:
     keys = tuple(k for k in os.environ.get("COGNYX_API_KEYS", "").split(",") if k)
+    admin = tuple(k for k in os.environ.get("COGNYX_ADMIN_API_KEYS", "").split(",") if k)
     mode = _env_mode()
     return Settings(
         execution_mode=mode,
@@ -65,6 +69,7 @@ def load_settings() -> Settings:
         strong_model=os.environ.get("COGNYX_STRONG_MODEL", DEFAULT_STRONG_MODEL),
         ledger_path=os.environ.get("COGNYX_LEDGER_PATH", ":memory:"),
         api_keys=keys,
+        admin_api_keys=admin,
         requests_per_minute=int(os.environ.get("COGNYX_RPM", "6000")),
         tokens_per_minute=int(os.environ.get("COGNYX_TPM", "4000000")),
         tenant_budget_usd=(float(budget) if (budget := os.environ.get(_BUDGET_VAR)) else None),

@@ -14,8 +14,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.analytics.ledger import Ledger
-from app.analytics.metrics import Metrics, TelemetryPipeline, Tracing
+from app.analytics.metrics import Metrics, Tracing
 from app.api import admin, chat, health
+from app.auth import KeyStore
 from app.cache.factory import build_cache_from_env
 from app.cascade import StrongOnlyCascade
 from app.config import REPO_ROOT, Settings, load_manifest, load_settings
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.strong_provider = guarded
     app.state.small_provider = guarded
+    app.state.key_store = KeyStore.from_plain_keys(settings.api_keys, settings.admin_api_keys)
     app.state.ledger = Ledger(path=settings.ledger_path)
     app.state.cache = build_cache_from_env(settings, app.state.model_revision)
     app.state.router = DirectStrongRouter()
@@ -93,9 +95,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else None
     )
 
-    metrics = Metrics()
-    app.state.telemetry_metrics = metrics
-    app.state.telemetry = TelemetryPipeline(metrics)
+    # Metrics does no I/O (in-memory counters under a lock), so the request path records
+    # into it directly. analytics.TelemetryPipeline is the bounded buffer for an exporter
+    # that DOES do I/O; it is deliberately not on the request path, and nothing here starts a
+    # worker thread per app.
+    app.state.telemetry_metrics = Metrics()
     app.state.tracing = Tracing()
 
     app.include_router(health.router)
