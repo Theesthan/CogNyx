@@ -16,9 +16,14 @@ fits in 2 days without faking a result. Everything cut is listed, not quietly dr
 
 Two decisions follow:
 
-1. **The model pair is a cloud pair** (small plus strong on one OpenAI-compatible endpoint), with
-   the replay adapter covering CI and the offline demo. A local pair is not physically possible on
-   4.1 GB of free disk.
+1. **The pair runs through the local Claude Code CLI** on the maintainer's own subscription:
+   `claude-haiku-5-5` small, `claude-sonnet-5-5` strong, zero API key. The replay adapter covers
+   CI and the offline demo. A local weights pair is not physically possible on 4.1 GB of free
+   disk. The CLI's measured behaviour and its consequences for G5 and for latency are recorded in
+   `docs/adr/0001-claude-cli-as-provider.md`: ~19.6k input tokens of non-cacheable harness
+   preamble per call and ~21 s of boot per call, so cost is reported in two columns (as metered,
+   and modeled per-token with the preamble excluded) and live end-to-end latency is never
+   published as gateway latency.
 2. **No PyTorch.** The embedding model and the NLI cross-encoder run on `onnxruntime` with
    quantized weights (MiniLM ~90 MB, nli-deberta-v3-xsmall ~70 MB) instead of a 2.5 GB torch tree.
    This is a disk and cold-start decision, not the J08 ONNX optimization experiment, and it is
@@ -88,23 +93,28 @@ deadline handling, the typed error contract, and the honesty of every reported n
 | G1 SDK contract | yes | fixtures, no model needed |
 | G2 security and isolation | yes | adversarial, no model needed |
 | G3 cache false hits | yes | authored pair set, held-out groups |
-| G4 quality retention | pilot only | small n, wide CIs, labeled a pilot, live mode required |
-| G5 cost reduction | pilot only | same; both spend columns reported |
+| G4 quality retention | pilot only | small n, wide CIs, labeled a pilot; outputs are real (ADR 0001) |
+| G5 cost reduction | pilot only, two columns | as metered through the CLI harness, and modeled per-token with the preamble excluded (ADR 0001) |
 | G6 router overhead | yes | warm p95 on this hardware, stated |
 | G7 structured validity | yes | needs the live pair for the numerator |
-| G8 reliability | reduced | 1/10/25 instead of 1/10/25/50 |
+| G8 reliability | reduced | 1/10/25 instead of 1/10/25/50; gateway overhead measured in replay mode, live numbers marked CLI-bound |
 | G9 extended | no | P1, out of scope |
 
 If G4 or G5 miss, the FAIL is published with the actual number. That is the designed outcome, not
 a failure of the project.
 
-## 6. Parallelism (the agent cap)
+## 6. Parallelism: three worktrees
 
-After U0 freezes the contracts, five tracks are independent and touch disjoint directories:
-J02 `cache/`, J03 `router/`, J04 `cascade/`, J05 `analytics/` plus `frontend/`, J06 `auth.py` plus
-`tests/test_faults.py`. Within the user's cap (at most 6 Sonnet subagents at once, nested agents
-counted, no subagent spawns its own), those run as parallel subagents against the frozen
-contracts, each TDD-first, each reporting its own failing-then-passing test output.
+The maintainer builds U0 on `main` and freezes the contracts. Then three Sonnet subagents work in
+three separate git worktrees on three branches, on disjoint file sets, and the maintainer merges
+them into `main` at the end. The full partition, file ownership and exit evidence per track are in
+`docs/TRACKS.md`.
+
+- Track A, `slice/a-api-cache`: J01 API surface plus J02 cache and guards.
+- Track B, `slice/b-router-cascade`: J03 router plus J04 verified cascade.
+- Track C, `slice/c-economics-ops`: J05 economics and telemetry plus J06 reliability and dashboard.
+
+Three agents at once, inside the user's cap of 6 Sonnet, and no subagent spawns its own.
 
 ## 7. Deployment (later, not in the 2 days)
 
