@@ -1,39 +1,91 @@
-"""The chat completions endpoint.
+"""POST /v1/chat/completions: the supported OpenAI subset, JSON and SSE, with the cache.
 
-U0 ships the minimal honest path: auth, strict validation, a cache lookup that misses,
-a router that chooses strong, one cascade attempt, and a ledger row per attempt.
-Track A owns this file from here and adds SSE, deadlines per stage and the full typed
-error surface. The seams it calls are frozen.
+Supported (PRD J01): text `messages` (system, user, assistant), `model` alias, `temperature`,
+`top_p`, `max_completion_tokens`, `stream`, `stop`, `response_format` (json_object or
+json_schema). Everything else is rejected with a 400 that names the parameter: tools,
+tool_choice, functions, n greater than 1, multimodal content, stream_options, logprobs, seed
+and any unknown field. Nothing is silently ignored.
+
+Typed errors (body `{"error": {"code", "message", "param"}}`, header `x-request-id` always):
+400 unsupported_parameter | invalid_request, 401 unauthorized, 403 forbidden,
+413 payload_too_large, 429 rate_limited | budget_exhausted, 502 provider_error |
+replay_miss | validation_failed | no_valid_response, 503 provider_unavailable,
+504 deadline_exceeded.
+
+STREAMING (`stream=true`) AND WHAT IT IS NOT
+    The reply is Server-Sent Events: `chat.completion.chunk` objects (index 0, a role chunk,
+    content chunks, a final chunk with `finish_reason` and `usage` where the provider reported
+    it) and `data: [DONE]` after a normal stream. Content is NEVER generated live here. The
+    cascade runs to completion and its verified answer is buffered in full; only then is it
+    emitted in chunks. Chunked emission of a verified response is NOT live token generation,
+    and the response says so in the `x-cognyx-stream: buffered-verified-chunked` header. A
+    small-model draft is never streamed: it is discarded or accepted before byte one of
+    content. Real token-by-token streaming is only permitted on the direct strong route when
+    no full-response validation is required; the frozen cascade seam exposes no such signal,
+    so it is deliberately not enabled (see the report). `: keep-alive` comment lines are sent
+    while waiting so proxies do not time the connection out.
+
+    Failure after the headers are sent: one `data: {"error": {...}}` event (same body as a
+    typed error) and the stream ends. No `[DONE]` follows an error, and no other model's
+    content is ever spliced into an open stream. Failures before the headers (auth,
+    validation, unknown model, admission) are ordinary HTTP errors.
+
+Deadlines: one monotonic `Deadline` per request, with a per-stage cap for the cache and the
+router. A cache or router that is slow or broken degrades to a miss or the direct strong
+route; only the cascade can produce 504.
+
+Cache: looked up before routing and written after a verified, complete (`stop`) answer. The
+cache re-checks eligibility before lookup, write and serve (see app/cache). A client that
+sends `Cache-Control: no-cache` or `no-store` bypasses it. Cache hits return `usage: null`
+(no provider tokens were spent, and none are invented).
 """
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
+import json
+import logging
+import re
 import time
 import uuid
-from typing import cast
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from typing import Protocol, cast
 
-from fastapi import APIRouter, Request, Response
-from fastapi.responses import JSONResponse
+import httpx
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
-from app.providers.base import Deadline, ProviderError, ProviderRequest
+from app.cache.guard import validate_output
+from app.cache.keys import canonical_json
+from app.cache.serving import ServedLookup
+from app.cascade import CascadeOutcome
+from app.providers.base import CompletionResult, Deadline, ProviderError, ProviderRequest
+from app.providers.replay import ReplayMissError
 from app.schemas import (
     AttemptRecord,
     AttemptRole,
+    AttemptStatus,
+    ChatCompletionChunk,
     ChatCompletionRequest,
     ChatCompletionResponse,
     Choice,
+    ChoiceDelta,
+    ChunkChoice,
     ErrorBody,
     ErrorCode,
     ErrorResponse,
     ResponseMessage,
+    RouteDecision,
     Usage,
 )
 
+log = logging.getLogger("cognyx.api.chat")
 router = APIRouter()
 
 # Fields a client may plausibly send that this gateway deliberately does not support.
-# They are rejected with a documented 400, never ignored (PRD J01).
 UNSUPPORTED_FIELDS = frozenset(
     {
         "tools",
@@ -51,6 +103,7 @@ UNSUPPORTED_FIELDS = frozenset(
         "parallel_tool_calls",
         "audio",
         "modalities",
+        "stream_options",
     }
 )
 
@@ -69,11 +122,51 @@ _HTTP_FOR_CODE: dict[ErrorCode, int] = {
     "replay_miss": 502,
     "no_valid_response": 502,
 }
+_ADMISSION_CODES: frozenset[ErrorCode] = frozenset(
+    {"forbidden", "rate_limited", "budget_exhausted", "payload_too_large"}
+)
 
 
-def error_response(code: ErrorCode, message: str, param: str | None = None) -> JSONResponse:
+@dataclass(frozen=True)
+class StageBudgets:
+    """Per-stage caps inside the request deadline. Override with `app.state.stage_budgets`."""
+
+    cache_s: float = 2.0
+    router_s: float = 0.5
+    keepalive_s: float = 10.0
+    chunk_chars: int = 48
+
+
+class Admission(Protocol):
+    """Optional seam (`app.state.admission`) for tenant policy, quotas and budgets.
+
+    Return None to admit, or an `(ErrorCode, message)` of forbidden, rate_limited,
+    budget_exhausted or payload_too_large. It runs before any cache or provider work."""
+
+    async def admit(
+        self, tenant_scope: str, request: ChatCompletionRequest
+    ) -> tuple[ErrorCode, str] | None: ...
+
+
+class ChatError(Exception):
+    def __init__(self, code: ErrorCode, message: str, param: str | None = None) -> None:
+        super().__init__(message)
+        self.code, self.message, self.param = code, message, param
+
+    def body(self) -> ErrorResponse:
+        return ErrorResponse(
+            error=ErrorBody(code=self.code, message=self.message, param=self.param)
+        )
+
+
+def error_response(
+    code: ErrorCode, message: str, param: str | None = None, request_id: str | None = None
+) -> JSONResponse:
     body = ErrorResponse(error=ErrorBody(code=code, message=message, param=param))
-    return JSONResponse(status_code=_HTTP_FOR_CODE[code], content=body.model_dump())
+    headers = {"x-request-id": request_id} if request_id else None
+    return JSONResponse(
+        status_code=_HTTP_FOR_CODE[code], content=body.model_dump(), headers=headers
+    )
 
 
 def classify_validation_error(exc: ValidationError, payload: dict[str, object]) -> JSONResponse:
@@ -91,6 +184,12 @@ def classify_validation_error(exc: ValidationError, payload: dict[str, object]) 
             name = str(loc[-1])
             return error_response(
                 "unsupported_parameter", f"unknown parameter {name!r}", param=name
+            )
+        if loc and loc[-1] == "content" and isinstance(err.get("input"), list | dict):
+            return error_response(
+                "unsupported_parameter",
+                "multimodal message content is not supported; content must be a string",
+                param=".".join(str(p) for p in loc),
             )
     first = exc.errors()[0]
     where = ".".join(str(p) for p in (first.get("loc") or ()))
@@ -114,59 +213,178 @@ def authorize(request: Request) -> JSONResponse | str:
         return error_response("unauthorized", "a bearer API key is required")
     if token not in settings.api_keys:
         return error_response("unauthorized", "unknown API key")
-    return f"key:{token[:8]}"
+    # A digest of the WHOLE token: a prefix would merge keys like sk-live-... into one tenant.
+    return "key:" + hashlib.sha256(token.encode("utf-8")).hexdigest()[:32]
 
 
-@router.post("/v1/chat/completions")
-async def chat_completions(request: Request, response: Response) -> Response:
-    app_state = request.app.state
-    settings = app_state.settings
-    request_id = request.headers.get("x-request-id") or f"req_{uuid.uuid4().hex[:16]}"
+# --- ledger ------------------------------------------------------------------
 
-    scope = authorize(request)
-    if isinstance(scope, JSONResponse):
-        scope.headers["x-request-id"] = request_id
-        return scope
+_ROLES: frozenset[str] = frozenset(
+    {"small_draft", "strong_direct", "strong_escalated", "cache_exact", "cache_semantic"}
+)
 
-    raw = await request.body()
-    if len(raw) > settings.max_body_bytes:
-        return error_response("payload_too_large", f"body exceeds {settings.max_body_bytes} bytes")
 
-    try:
-        payload = await request.json()
-    except ValueError:
-        return error_response("invalid_request", "body is not valid JSON")
-    if not isinstance(payload, dict):
-        return error_response("invalid_request", "body must be a JSON object")
+def _as_role(raw: str) -> AttemptRole:
+    """Never widen the ledger's role vocabulary at runtime."""
+    return cast("AttemptRole", raw) if raw in _ROLES else "strong_direct"
 
-    try:
-        parsed = ChatCompletionRequest.model_validate(payload)
-    except ValidationError as exc:
-        err = classify_validation_error(exc, payload)
-        err.headers["x-request-id"] = request_id
-        return err
 
-    if parsed.model not in settings.model_aliases:
-        return error_response(
-            "invalid_request", f"unknown model alias {parsed.model!r}", param="model"
+def _row(app_state: object, request_id: str, scope: str, **kw: object) -> AttemptRecord:
+    settings = app_state.settings  # type: ignore[attr-defined]
+    base: dict[str, object] = {
+        "attempt_id": f"att_{uuid.uuid4().hex[:12]}",
+        "request_id": request_id,
+        "tenant_scope": scope,
+        "mode": settings.execution_mode,
+        "role": "strong_direct",
+        "model_id": "unknown",
+        "provider": "unknown",
+        "input_tokens": None,
+        "output_tokens": None,
+        "harness_overhead_tokens": 0,
+        "usage_source": "unknown",
+        "price_table_version": settings.price_table_version,
+        "actual_or_estimated": "estimated",
+        "cost_usd": None,
+        "finished": time.time(),
+    }
+    return AttemptRecord.model_validate({**base, **kw})
+
+
+def _record(
+    app_state: object,
+    request_id: str,
+    scope: str,
+    model_id: str,
+    started: float,
+    status: AttemptStatus,
+    attempts: tuple[CompletionResult, ...] = (),
+    accepted_from: str = "",
+) -> None:
+    """One ledger row per attempt. A failure, timeout or cancellation still gets a row."""
+    ledger = app_state.ledger  # type: ignore[attr-defined]
+    if not attempts:
+        ledger.write_attempt(
+            _row(app_state, request_id, scope, model_id=model_id, started=started, status=status)
         )
-    if parsed.stream:
-        # Track A implements SSE. U0 refuses rather than pretending to stream.
-        return error_response(
-            "unsupported_parameter", "streaming is not implemented in U0", param="stream"
+        return
+    for index, attempt in enumerate(attempts):
+        is_last = index == len(attempts) - 1
+        role = accepted_from if is_last and accepted_from else "small_draft"
+        ledger.write_attempt(
+            _row(
+                app_state, request_id, scope,
+                mode=attempt.execution_mode,
+                role=_as_role(role),
+                model_id=attempt.model_id,
+                provider=app_state.provider_name,  # type: ignore[attr-defined]
+                input_tokens=attempt.input_tokens,
+                output_tokens=attempt.output_tokens,
+                harness_overhead_tokens=attempt.harness_overhead_tokens,
+                usage_source=attempt.usage_source,
+                actual_or_estimated="actual" if attempt.cost_usd is not None else "estimated",
+                cost_usd=attempt.cost_usd,
+                started=started,
+                status="ok" if is_last and status == "ok" else "rejected",
+            )
+        )  # fmt: skip
+
+
+def _record_cache(app_state: object, request_id: str, scope: str, got: ServedLookup) -> None:
+    """Cache compute is spend. A hit, or a lookup that ran a model and missed, gets a row;
+    its dollar cost is unknown (None), never a silent zero."""
+    if not got.verdict.hit and not got.inference_ran:
+        return
+    reason = got.verdict.reason
+    status: AttemptStatus = "ok"
+    if not got.verdict.hit:
+        status = (
+            "timeout"
+            if reason.endswith("_timeout")
+            else "error"
+            if reason.endswith("_error")
+            else "rejected"
+        )
+    now = time.time()
+    app_state.ledger.write_attempt(  # type: ignore[attr-defined]
+        _row(
+            app_state, request_id, scope,
+            role="cache_semantic" if got.stage == "semantic" else "cache_exact",
+            model_id="cache", provider="cache",
+            started=now - (got.verdict.latency_ms or 0.0) / 1000.0, finished=now, status=status,
+        )
+    )  # fmt: skip
+
+
+# --- stages ------------------------------------------------------------------
+
+
+def _locale(request: Request) -> str:
+    raw = request.headers.get("accept-language", "").split(",")[0].split(";")[0].strip().lower()
+    return raw if re.fullmatch(r"[a-z]{2,3}(-[a-z0-9]{2,8})?", raw) else "und"
+
+
+def _map_provider_error(exc: BaseException) -> ChatError:
+    """Typed mapping. Messages are generic on purpose: provider stderr may hold prompt text."""
+    chain: list[BaseException | None] = [exc, exc.__cause__, exc.__context__]
+    if isinstance(exc, ReplayMissError):
+        return ChatError("replay_miss", "no recorded replay entry for this request")
+    if any(isinstance(e, TimeoutError | httpx.TimeoutException) for e in chain):
+        return ChatError("deadline_exceeded", "the provider timed out")
+    if any(isinstance(e, httpx.ConnectError | ConnectionError) for e in chain):
+        return ChatError("provider_unavailable", "the provider is unavailable")
+    return ChatError("provider_error", "the provider failed")
+
+
+async def _cache_lookup(
+    app_state: object, parsed: ChatCompletionRequest, scope: str, locale: str, budget: float
+) -> ServedLookup | None:
+    """None means miss or degrade. A broken or slow cache never fails the request."""
+    cache = app_state.cache  # type: ignore[attr-defined]
+    try:
+        if hasattr(cache, "lookup_served"):
+            return await asyncio.wait_for(
+                cache.lookup_served(parsed, scope, locale=locale), timeout=max(budget, 0.0)
+            )
+        await asyncio.wait_for(cache.lookup(parsed, scope), timeout=max(budget, 0.0))
+    except Exception as exc:  # noqa: BLE001 - fail closed: any cache failure is a miss
+        log.warning("cache lookup degraded: %s", type(exc).__name__)
+    return None
+
+
+async def _store(
+    app_state: object, parsed: ChatCompletionRequest, scope: str, locale: str, text: str
+) -> None:
+    cache = app_state.cache  # type: ignore[attr-defined]
+    try:
+        if hasattr(cache, "store_served"):
+            await cache.store_served(parsed, scope, text, locale=locale)
+        else:
+            await cache.store(parsed, scope, text)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("cache store degraded: %s", type(exc).__name__)
+
+
+async def _route(app_state: object, parsed: ChatCompletionRequest, budget: float) -> RouteDecision:
+    try:
+        return await asyncio.wait_for(
+            app_state.router.decide(parsed, None),  # type: ignore[attr-defined]
+            timeout=max(budget, 0.0),
+        )
+    except Exception as exc:  # noqa: BLE001 - router failure means direct strong, never a guess
+        log.warning("router degraded to direct strong: %s", type(exc).__name__)
+        policy = app_state.settings.policy_version  # type: ignore[attr-defined]
+        return RouteDecision(
+            route="strong", policy_version=policy, reason="router_failed_direct_strong"
         )
 
-    deadline = Deadline.after(settings.request_deadline_s)
 
-    verdict = await app_state.cache.lookup(parsed, scope)
-    if verdict.hit:
-        return error_response("no_valid_response", "cache returned a hit U0 cannot serve")
-
-    decision = await app_state.router.decide(parsed, None)
-    model_id = settings.small_model if decision.route == "small" else settings.strong_model
-    provider_request = ProviderRequest(
+def _provider_request(
+    app_state: object, parsed: ChatCompletionRequest, model_id: str
+) -> ProviderRequest:
+    return ProviderRequest(
         model_id=model_id,
-        model_revision=app_state.model_revision,
+        model_revision=app_state.model_revision,  # type: ignore[attr-defined]
         messages=[m.model_dump() for m in parsed.messages],
         temperature=parsed.temperature,
         top_p=parsed.top_p,
@@ -175,126 +393,266 @@ async def chat_completions(request: Request, response: Response) -> Response:
         response_format=parsed.response_format.model_dump() if parsed.response_format else None,
     )
 
-    started = time.time()
-    try:
-        outcome = await app_state.cascade.run(parsed, provider_request, decision, deadline)
-    except ProviderError as exc:
-        _record(app_state, request_id, scope, model_id, started, status="error", attempts=())
-        return error_response("provider_error", str(exc))
 
-    _record(
-        app_state,
-        request_id,
-        scope,
-        model_id,
-        started,
-        status="ok",
-        attempts=outcome.attempts,
-        accepted_from=outcome.accepted_from,
+@dataclass(frozen=True)
+class Plan:
+    request_id: str
+    scope: str
+    parsed: ChatCompletionRequest
+    locale: str
+    started: float
+    deadline: Deadline
+    served: ServedLookup | None
+    decision: RouteDecision
+    model_id: str
+    cache_label: str
+    cacheable: bool
+
+
+async def _final_checks(plan: Plan, outcome: CascadeOutcome) -> CompletionResult:
+    """The API edge never blesses anything: a failed or partial result is a typed error."""
+    result = outcome.result
+    if result.error or result.finish_reason == "error":
+        raise ChatError("no_valid_response", "no valid response was produced")
+    fmt = plan.parsed.response_format
+    if fmt is not None:
+        problem = validate_output(result.text, canonical_json(fmt.model_dump(exclude_none=True)))
+        if problem:
+            raise ChatError("validation_failed", f"the response failed validation: {problem}")
+    return result
+
+
+async def _run_cascade(app_state: object, plan: Plan) -> tuple[CascadeOutcome, CompletionResult]:
+    if plan.deadline.expired():
+        raise ChatError("deadline_exceeded", "the request deadline passed before inference")
+    preq = _provider_request(app_state, plan.parsed, plan.model_id)
+    try:
+        outcome = await asyncio.wait_for(
+            app_state.cascade.run(plan.parsed, preq, plan.decision, plan.deadline),  # type: ignore[attr-defined]
+            timeout=plan.deadline.remaining(),
+        )
+    except TimeoutError as exc:
+        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "timeout")
+        raise ChatError("deadline_exceeded", "the request deadline was exceeded") from exc
+    except ProviderError as exc:
+        err = _map_provider_error(exc)
+        status: AttemptStatus = "timeout" if err.code == "deadline_exceeded" else "error"
+        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, status)
+        raise err from exc
+    try:
+        result = await _final_checks(plan, outcome)
+    except ChatError:
+        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "error",
+                outcome.attempts)  # fmt: skip
+        raise
+    _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "ok",
+            outcome.attempts, outcome.accepted_from)  # fmt: skip
+    if plan.cacheable and result.finish_reason == "stop":
+        await _store(app_state, plan.parsed, plan.scope, plan.locale, result.text)
+    return outcome, result
+
+
+def _usage(result: CompletionResult | None) -> Usage | None:
+    if result is None or result.input_tokens is None or result.output_tokens is None:
+        return None
+    return Usage(
+        prompt_tokens=result.input_tokens,
+        completion_tokens=result.output_tokens,
+        total_tokens=result.input_tokens + result.output_tokens,
     )
 
-    result = outcome.result
-    body = ChatCompletionResponse(
-        id=f"chatcmpl_{request_id}",
-        created=int(started),
-        model=parsed.model,
+
+def _headers(plan: Plan, mode: str, extra: dict[str, str] | None = None) -> dict[str, str]:
+    route = plan.cache_label if plan.served and plan.served.verdict.hit else plan.decision.route
+    return {
+        "x-request-id": plan.request_id,
+        "x-cognyx-route": route,
+        "x-cognyx-mode": mode,
+        "x-cognyx-cache": plan.cache_label,
+        **(extra or {}),
+    }
+
+
+def _json_body(plan: Plan, text: str, finish: str, usage: Usage | None) -> ChatCompletionResponse:
+    return ChatCompletionResponse(
+        id=f"chatcmpl_{plan.request_id}",
+        created=int(plan.started),
+        model=plan.parsed.model,
         choices=[
             Choice(
                 index=0,
-                message=ResponseMessage(role="assistant", content=result.text),
-                finish_reason=result.finish_reason,
+                message=ResponseMessage(role="assistant", content=text),
+                finish_reason=finish,  # type: ignore[arg-type]
             )
         ],
-        usage=(
-            Usage(
-                prompt_tokens=result.input_tokens,
-                completion_tokens=result.output_tokens,
-                total_tokens=result.input_tokens + result.output_tokens,
-            )
-            if result.input_tokens is not None and result.output_tokens is not None
-            else None
-        ),
-    )
-    response.headers["x-request-id"] = request_id
-    response.headers["x-cognyx-route"] = decision.route
-    return JSONResponse(
-        content=body.model_dump(),
-        headers={
-            "x-request-id": request_id,
-            "x-cognyx-route": decision.route,
-            "x-cognyx-mode": result.execution_mode,
-        },
+        usage=usage,
     )
 
 
-_ROLES: frozenset[str] = frozenset(
-    {"small_draft", "strong_direct", "strong_escalated", "cache_exact", "cache_semantic"}
-)
+# --- SSE ---------------------------------------------------------------------
 
 
-def _as_role(raw: str) -> AttemptRole:
-    """Never widen the ledger's role vocabulary at runtime: an unknown role would make
-    the attempt ledger unqueryable, so it falls back to the conservative label."""
-    return cast("AttemptRole", raw) if raw in _ROLES else "strong_direct"
+def split_chunks(text: str, size: int) -> list[str]:
+    """Lossless split on whitespace boundaries: ''.join(split_chunks(t, n)) == t."""
+    chunks: list[str] = []
+    current = ""
+    for piece in re.findall(r"\s+|\S+", text):
+        if current and len(current) + len(piece) > size:
+            chunks.append(current)
+            current = ""
+        current += piece
+    if current:
+        chunks.append(current)
+    return chunks
 
 
-def _record(
-    app_state: object,
-    request_id: str,
-    tenant_scope: str,
-    model_id: str,
-    started: float,
-    status: str,
-    attempts: tuple[object, ...],
-    accepted_from: str = "",
-) -> None:
-    """One ledger row per attempt. An error still gets a row: it still cost time."""
-    ledger = app_state.ledger  # type: ignore[attr-defined]
-    settings = app_state.settings  # type: ignore[attr-defined]
-    if not attempts:
-        ledger.write_attempt(
-            AttemptRecord(
-                attempt_id=f"att_{uuid.uuid4().hex[:12]}",
-                request_id=request_id,
-                tenant_scope=tenant_scope,
-                mode=settings.execution_mode,
-                role="strong_direct",
-                model_id=model_id,
-                provider="unknown",
-                input_tokens=None,
-                output_tokens=None,
-                harness_overhead_tokens=0,
-                usage_source="unknown",
-                price_table_version=settings.price_table_version,
-                actual_or_estimated="estimated",
-                cost_usd=None,
-                started=started,
-                finished=time.time(),
-                status="error",
-            )
+def _event(chunk: ChatCompletionChunk) -> bytes:
+    data = chunk.model_dump()
+    if data["usage"] is None:
+        del data["usage"]
+    for choice in data["choices"]:
+        choice["delta"] = {k: v for k, v in choice["delta"].items() if v is not None}
+    return f"data: {json.dumps(data, ensure_ascii=False)}\n\n".encode()
+
+
+def _chunk(
+    plan: Plan, delta: ChoiceDelta, finish: str | None = None, usage: Usage | None = None
+) -> bytes:
+    return _event(
+        ChatCompletionChunk(
+            id=f"chatcmpl_{plan.request_id}",
+            created=int(plan.started),
+            model=plan.parsed.model,
+            choices=[ChunkChoice(index=0, delta=delta, finish_reason=finish)],  # type: ignore[arg-type]
+            usage=usage,
         )
-        return
-    for index, attempt in enumerate(attempts):
-        is_last = index == len(attempts) - 1
-        role = accepted_from if is_last and accepted_from else "small_draft"
-        ledger.write_attempt(
-            AttemptRecord(
-                attempt_id=f"att_{uuid.uuid4().hex[:12]}",
-                request_id=request_id,
-                tenant_scope=tenant_scope,
-                mode=attempt.execution_mode,  # type: ignore[attr-defined]
-                role=_as_role(role),
-                model_id=attempt.model_id,  # type: ignore[attr-defined]
-                provider=app_state.provider_name,  # type: ignore[attr-defined]
-                input_tokens=attempt.input_tokens,  # type: ignore[attr-defined]
-                output_tokens=attempt.output_tokens,  # type: ignore[attr-defined]
-                harness_overhead_tokens=attempt.harness_overhead_tokens,  # type: ignore[attr-defined]
-                usage_source=attempt.usage_source,  # type: ignore[attr-defined]
-                price_table_version=settings.price_table_version,
-                actual_or_estimated="actual" if attempt.cost_usd is not None else "estimated",  # type: ignore[attr-defined]
-                cost_usd=attempt.cost_usd,  # type: ignore[attr-defined]
-                started=started,
-                finished=time.time(),
-                status="ok" if is_last and status == "ok" else "rejected",
-            )
+    )
+
+
+def _error_event(err: ChatError) -> bytes:
+    return f"data: {json.dumps(err.body().model_dump(), ensure_ascii=False)}\n\n".encode()
+
+
+async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> AsyncIterator[bytes]:
+    """Buffer the whole verified answer first, THEN emit it. See the module docstring."""
+    task: asyncio.Task[tuple[CascadeOutcome, CompletionResult]] | None = None
+    try:
+        if plan.served is not None and plan.served.verdict.hit:
+            text, finish, usage = plan.served.text or "", "stop", None
+        else:
+            task = asyncio.ensure_future(_run_cascade(app_state, plan))
+            while not task.done():
+                await asyncio.wait({task}, timeout=budgets.keepalive_s)
+                if not task.done():
+                    yield b": keep-alive\n\n"
+            _, result = task.result()
+            text, finish, usage = result.text, result.finish_reason, _usage(result)
+        yield _chunk(plan, ChoiceDelta(role="assistant"))
+        for piece in split_chunks(text, budgets.chunk_chars):
+            yield _chunk(plan, ChoiceDelta(content=piece))
+        yield _chunk(plan, ChoiceDelta(), finish=finish, usage=usage)
+        yield b"data: [DONE]\n\n"
+    except ChatError as err:
+        yield _error_event(err)  # documented stream error; no [DONE] follows
+    except (asyncio.CancelledError, GeneratorExit):
+        if task is not None and not task.done():
+            task.cancel()
+        _record(app_state, plan.request_id, plan.scope, plan.model_id, plan.started, "cancelled")
+        raise
+    except Exception:  # noqa: BLE001
+        log.exception("stream failed after headers")
+        yield _error_event(ChatError("provider_error", "the stream failed"))
+
+
+# --- the endpoint --------------------------------------------------------------
+
+
+@router.post("/v1/chat/completions")
+async def chat_completions(request: Request) -> Response:
+    app_state = request.app.state
+    settings = app_state.settings
+    request_id = request.headers.get("x-request-id") or f"req_{uuid.uuid4().hex[:16]}"
+    deadline = Deadline.after(settings.request_deadline_s)
+    started = time.time()
+
+    def fail(code: ErrorCode, message: str, param: str | None = None) -> JSONResponse:
+        return error_response(code, message, param, request_id)
+
+    scope = authorize(request)
+    if isinstance(scope, JSONResponse):
+        scope.headers["x-request-id"] = request_id
+        return scope
+
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > settings.max_body_bytes:
+        return fail("payload_too_large", f"body exceeds {settings.max_body_bytes} bytes")
+    raw = await request.body()
+    if len(raw) > settings.max_body_bytes:
+        return fail("payload_too_large", f"body exceeds {settings.max_body_bytes} bytes")
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return fail("invalid_request", "body is not valid JSON")
+    if not isinstance(payload, dict):
+        return fail("invalid_request", "body must be a JSON object")
+    try:
+        parsed = ChatCompletionRequest.model_validate(payload)
+    except ValidationError as exc:
+        err = classify_validation_error(exc, payload)
+        err.headers["x-request-id"] = request_id
+        return err
+    if parsed.model not in settings.model_aliases:
+        return fail("invalid_request", f"unknown model alias {parsed.model!r}", "model")
+
+    admission = getattr(app_state, "admission", None)
+    if admission is not None:
+        refusal = await admission.admit(scope, parsed)
+        if refusal is not None and refusal[0] in _ADMISSION_CODES:
+            return fail(refusal[0], refusal[1])
+
+    budgets: StageBudgets = getattr(app_state, "stage_budgets", StageBudgets())
+    locale = _locale(request)
+    no_cache = any(
+        t in request.headers.get("cache-control", "").lower() for t in ("no-cache", "no-store")
+    )
+    served: ServedLookup | None = None
+    if not no_cache:
+        budget = min(budgets.cache_s, deadline.remaining())
+        served = await _cache_lookup(app_state, parsed, scope, locale, budget)
+        if served is not None:
+            _record_cache(app_state, request_id, scope, served)
+    hit = served is not None and served.verdict.hit and served.text is not None
+    decision = await _route(app_state, parsed, min(budgets.router_s, deadline.remaining()))
+    model_id = settings.small_model if decision.route == "small" else settings.strong_model
+    label = "bypass" if no_cache else "miss"
+    if hit and served is not None:
+        label = f"hit-{served.verdict.kind}"
+    elif served is not None and served.verdict.reason.startswith("bypass"):
+        label = "bypass"
+    plan = Plan(request_id, scope, parsed, locale, started, deadline,
+                served if hit else None, decision, model_id, label, not no_cache)  # fmt: skip
+    mode = served.entry_mode if hit and served and served.entry_mode else settings.execution_mode
+
+    if parsed.stream:
+        return StreamingResponse(
+            _stream(app_state, plan, budgets),
+            media_type="text/event-stream",
+            headers=_headers(
+                plan,
+                mode,
+                {
+                    "cache-control": "no-cache",
+                    "x-accel-buffering": "no",
+                    "x-cognyx-stream": "buffered-verified-chunked",
+                },  # fmt: skip
+            ),
         )
+    if hit and served is not None:
+        body = _json_body(plan, served.text or "", "stop", None)
+        return JSONResponse(content=body.model_dump(), headers=_headers(plan, mode))
+    try:
+        _, result = await _run_cascade(app_state, plan)
+    except ChatError as err:
+        return fail(err.code, err.message, err.param)
+    body = _json_body(plan, result.text, result.finish_reason, _usage(result))
+    return JSONResponse(content=body.model_dump(), headers=_headers(plan, result.execution_mode))
