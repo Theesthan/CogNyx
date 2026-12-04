@@ -8,6 +8,7 @@ error surface. The seams it calls are frozen.
 
 from __future__ import annotations
 
+import hashlib
 import time
 import uuid
 from typing import cast
@@ -114,7 +115,8 @@ def authorize(request: Request) -> JSONResponse | str:
         return error_response("unauthorized", "a bearer API key is required")
     if token not in settings.api_keys:
         return error_response("unauthorized", "unknown API key")
-    return f"key:{token[:8]}"
+    # A digest of the WHOLE token: a prefix would merge keys like sk-live-... into one tenant.
+    return "key:" + hashlib.sha256(token.encode("utf-8")).hexdigest()[:32]
 
 
 @router.post("/v1/chat/completions")
