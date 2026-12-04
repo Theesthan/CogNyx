@@ -37,3 +37,6 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Compose secrets (Track C)
+secrets/

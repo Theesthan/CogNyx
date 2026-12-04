@@ -1,0 +1,87 @@
+# CogNyx: gateway plus an optional dashboard and optional telemetry.
+#   docker compose up gateway                       # the gateway alone, replay mode
+#   docker compose --profile dashboard up           # adds the static dashboard
+#   docker compose --profile telemetry up           # adds Prometheus scraping /metrics
+# Live mode is explicit opt-in: COGNYX_EXECUTION_MODE=live needs the Claude CLI inside the
+# image, which this image deliberately does not ship (ADR 0001). Replay is the default.
+name: cognyx
+
+services:
+  gateway:
+    build: .
+    image: cognyx-gateway:local
+    # Published on loopback only. Shared deployment needs TLS at a proxy and API keys.
+    ports:
+      - "127.0.0.1:8800:8800"
+    environment:
+      COGNYX_EXECUTION_MODE: ${COGNYX_EXECUTION_MODE:-replay}
+      # Comma-separated bare keys. Unset means loopback mode: no authentication.
+      COGNYX_API_KEYS: ${COGNYX_API_KEYS:-}
+      COGNYX_LEDGER_PATH: /data/ledger.sqlite
+    volumes:
+      - ledger:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  dashboard:
+    profiles: ["dashboard"]
+    image: nginx:1.27-alpine
+    depends_on: [gateway]
+    ports:
+      - "127.0.0.1:8801:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    configs:
+      - source: dashboard_nginx
+        target: /etc/nginx/conf.d/default.conf
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+
+  prometheus:
+    profiles: ["telemetry"]
+    image: prom/prometheus:v2.55.1
+    depends_on: [gateway]
+    ports:
+      - "127.0.0.1:9090:9090"
+    configs:
+      - source: prometheus_yml
+        target: /etc/prometheus/prometheus.yml
+    secrets:
+      - cognyx_admin_key
+    read_only: true
+
+configs:
+  # Same-origin proxy: the dashboard calls /api/..., and only the operator endpoints are
+  # forwarded. /v1/chat/completions is deliberately not reachable through this proxy.
+  dashboard_nginx:
+    content: |
+      server {
+        listen 80;
+        location /api/ { proxy_pass http://gateway:8800; }
+        location / { root /usr/share/nginx/html; index index.html; }
+      }
+  prometheus_yml:
+    content: |
+      scrape_configs:
+        - job_name: cognyx
+          metrics_path: /metrics
+          authorization:
+            type: Bearer
+            credentials_file: /run/secrets/cognyx_admin_key
+          static_configs:
+            - targets: ["gateway:8800"]
+
+secrets:
+  cognyx_admin_key:
+    file: ./secrets/cognyx_admin_key.txt  # gitignored; an admin-scoped key, never committed
+
+volumes:
+  ledger:
