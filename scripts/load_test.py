@@ -259,7 +259,7 @@ async def main_async(n_per_level: int, auth: str) -> dict[str, Any]:
         "caveats": [
             "p99 on fewer than 1000 samples is descriptive only.",
             "peak memory is the whole harness process (client + app), monotonic across levels.",
-            "concurrency interleaves at awaits on one event loop; the replay provider never blocks.",
+            "concurrency interleaves at awaits on one event loop; replay never blocks.",
         ],
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

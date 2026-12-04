@@ -208,7 +208,6 @@ def _column(
             n_unmetered += kind == "unmetered"
     compute_known = [c.usd for c in charges if c.usd is not None]
     compute_unknown = len(charges) - len(compute_known)
-    has_attempt_contribution = n_known + n_nospend > 0
     complete = bool(rows) and n_unknown == 0 and compute_unknown == 0
     compute_sum = sum(compute_known)
     return CostColumn(
@@ -220,7 +219,8 @@ def _column(
         rows_unknown=n_unknown,
         rows_unmetered=n_unmetered,
         rows_no_provider_spend=n_nospend,
-        attempt_spend_known_usd=known_sum if has_attempt_contribution else None,
+        # Only rows that were actually costed count: cache-only rows must not read as "$0 spent".
+        attempt_spend_known_usd=known_sum if n_known > 0 else None,
         allocated_compute_known_usd=compute_sum if compute_known else None,
         compute_unknown=compute_unknown,
         harness_overhead_tokens=sum(r.harness_overhead_tokens for r in rows),

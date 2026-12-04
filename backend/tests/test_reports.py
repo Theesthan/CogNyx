@@ -146,6 +146,8 @@ def test_cache_rows_have_no_provider_spend_and_are_flagged_not_hidden() -> None:
     report = build_cost_report(rows)
     assert report.modeled.rows_no_provider_spend == 1
     assert report.modeled.c_total_usd == 0.0
+    # nothing was costed, so no "known spend" figure: it must not read as a measured $0
+    assert report.modeled.attempt_spend_known_usd is None
     assert report.as_metered.rows_no_provider_spend == 1
 
 
