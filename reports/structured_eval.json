@@ -12,5 +12,5 @@
   },
   "validator": "app.cache.guard.validate_output (the one the gateway runs)",
   "scope": "Compliance is measured against the constraint the REQUEST declared, which here is json_object: valid JSON. It is NOT conformance to each item's richer per-item schema, which the request never sent, so this certifies the weaker of the two guarantees. Field correctness against the per-item schema is the eval score, reported separately.",
-  "generated_at": "2026-12-04T22:17:50Z"
+  "generated_at": "2026-12-04T22:43:19Z"
 }

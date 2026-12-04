@@ -112,3 +112,43 @@ def test_a_ledger_releases_its_file_when_closed(tmp_path: Path) -> None:
     ledger.close()
     path.unlink()  # raises PermissionError on Windows if the connection is still open
     assert not path.exists()
+
+
+def test_a_fresh_export_refuses_to_delete_a_ledger_it_did_not_write(tmp_path: Path) -> None:
+    """`--ledger` names a path this export REPLACES. Pointed at a real ledger it would
+    silently destroy an audit trail, so it refuses anything whose rows are not its own."""
+    import pytest as _pytest
+
+    path = tmp_path / "production.sqlite"
+    production = Ledger(str(path))
+    record = _production_row()
+    production.write_attempt(record)
+    production.close()
+
+    with _pytest.raises(ValueError, match="not an evaluation ledger"):
+        export_arm(str(path), [row("a1", "claude-sonnet-5-5", 1.0)])
+    assert len(Ledger(str(path)).all_attempts()) == 1, "the existing ledger is untouched"
+
+
+def _production_row():  # type: ignore[no-untyped-def]
+    from app.schemas import AttemptRecord
+
+    return AttemptRecord(
+        attempt_id="att_real",
+        request_id="req_real",
+        tenant_scope="tenant:kabc123",
+        mode="live",
+        role="strong_direct",
+        model_id="claude-sonnet-5-5",
+        provider="claude_cli",
+        input_tokens=1,
+        output_tokens=1,
+        harness_overhead_tokens=0,
+        usage_source="provider",
+        price_table_version="2026-12-04",
+        actual_or_estimated="actual",
+        cost_usd=0.1,
+        started=1.0,
+        finished=2.0,
+        status="ok",
+    )

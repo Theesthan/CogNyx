@@ -358,3 +358,41 @@ def _record_models(app: Any) -> list[str]:
     app.state.router = build_router(app.state.settings)
     app.state.cascade = build_cascade(Recorder(), app.state.settings)
     return seen
+
+
+# --- client-supplied request ids are attacker-controlled ---------------------
+
+
+def test_an_oversized_client_request_id_is_replaced_not_echoed() -> None:
+    """Measured before the fix: a 100,000 character x-request-id was accepted, echoed back
+    in full, and stored as a ledger row key. It is client input, so it is bounded."""
+    _, client = wired(FakeCascade())
+    huge = "A" * 100_000
+    resp = client.post(
+        "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": huge}
+    )
+    assert resp.status_code == 200
+    echoed = resp.headers["x-request-id"]
+    assert len(echoed) <= 128, len(echoed)
+    assert echoed != huge
+
+
+def test_a_request_id_with_control_or_exotic_characters_is_replaced() -> None:
+    _, client = wired(FakeCascade())
+    for bad in ("abc\tdef", "id with spaces", "../../etc/passwd", "a\x00b"):
+        resp = client.post(
+            "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": bad}
+        )
+        assert resp.status_code == 200, resp.text
+        assert resp.headers["x-request-id"] != bad, bad
+
+
+def test_a_sane_client_request_id_is_still_honoured() -> None:
+    """Correlation is the point of the header: a reasonable id must survive."""
+    app, client = wired(FakeCascade())
+    rid = "req_from-client.123"
+    resp = client.post(
+        "/v1/chat/completions", json=BODY, headers={**auth(KEYS[0]), "x-request-id": rid}
+    )
+    assert resp.headers["x-request-id"] == rid
+    assert app.state.ledger.attempts_for(rid)

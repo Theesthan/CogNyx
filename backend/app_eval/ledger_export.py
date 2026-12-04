@@ -70,6 +70,35 @@ def _record(
     )
 
 
+EVAL_TENANT = "eval"
+
+
+def _assert_replaceable(ledger_path: str) -> None:
+    """Refuse to delete a ledger this exporter did not write.
+
+    `--ledger` names a file that gets REPLACED. Pointed at a real ledger it would silently
+    destroy an audit trail, so an existing file is only replaceable when every row in it is
+    an evaluation row. An unreadable file is left alone for the same reason.
+    """
+    path = Path(ledger_path)
+    if not path.exists() or path.stat().st_size == 0:
+        return
+    probe = Ledger(path=ledger_path)
+    try:
+        foreign = [r for r in probe.all_attempts() if r.tenant_scope != EVAL_TENANT]
+    except Exception as exc:  # noqa: BLE001 - unreadable means "not ours", so do not delete
+        msg = f"{ledger_path} exists and could not be read as an evaluation ledger: {exc}"
+        raise ValueError(msg) from exc
+    finally:
+        probe.close()
+    if foreign:
+        msg = (
+            f"{ledger_path} is not an evaluation ledger: {len(foreign)} of its rows belong "
+            f"to another tenant scope. Refusing to replace it; choose another --ledger path."
+        )
+        raise ValueError(msg)
+
+
 def export_arm(
     ledger_path: str,
     rows: Sequence[Mapping[str, Any]],
@@ -94,6 +123,7 @@ def export_arm(
     # for a per-run evidence export: re-running one arm into the same file doubled its rows
     # and silently inverted the G5 comparison. An evidence export replaces its own file.
     if fresh and ledger_path != ":memory:":
+        _assert_replaceable(ledger_path)
         Path(ledger_path).unlink(missing_ok=True)
     ledger = Ledger(path=ledger_path)
     labels: dict[str, float] = {}

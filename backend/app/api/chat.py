@@ -48,7 +48,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol, cast
 
@@ -225,6 +225,18 @@ def classify_validation_error(exc: ValidationError, payload: dict[str, object]) 
     return error_response(
         "invalid_request", first.get("msg", "invalid request"), param=where or None
     )
+
+
+# A client may supply x-request-id for correlation, so it is attacker-controlled input: it
+# is echoed in response headers and stored as a ledger row key. Bounded to a conservative
+# id charset; anything else is replaced by a generated id rather than rejected, because a
+# malformed correlation header is not a reason to fail the request.
+_REQUEST_ID_RE = re.compile(r"\A[A-Za-z0-9._:-]{1,128}\Z")
+
+
+def request_id_for(request: Request) -> str:
+    supplied = request.headers.get("x-request-id", "")
+    return supplied if _REQUEST_ID_RE.match(supplied) else f"req_{uuid.uuid4().hex[:16]}"
 
 
 def authorize(request: Request) -> JSONResponse | str:
@@ -437,7 +449,7 @@ def _reserve(
     return reservation
 
 
-def _settle(app_state: object, plan: Plan) -> None:
+def _settle(app_state: object, plan: Plan, rows: Sequence[AttemptRecord]) -> None:
     """Close the reservation against the LEDGER, which is the source of truth for what this
     request actually cost: rejected drafts, retries and failed attempts all have rows.
 
@@ -448,7 +460,6 @@ def _settle(app_state: object, plan: Plan) -> None:
     if plan.reservation is None:
         return
     guard = app_state.budgets  # type: ignore[attr-defined]
-    rows = app_state.ledger.attempts_for(plan.request_id)  # type: ignore[attr-defined]
     if not rows:
         guard.release(plan.reservation)
         return
@@ -470,11 +481,13 @@ def _finish(
     A failed request is still counted as a request, with its typed code: the PRD's quality
     denominators count a failure as a quality failure, not as a missing sample.
     """
-    _settle(app_state, plan)
+    # One read of this request's rows, shared by the settlement and the telemetry: they
+    # need the same rows, and the ledger is on the hot path of every response.
+    rows = app_state.ledger.attempts_for(plan.request_id)  # type: ignore[attr-defined]
+    _settle(app_state, plan, rows)
     metrics = getattr(app_state, "telemetry_metrics", None)
     if metrics is None:
         return
-    rows = app_state.ledger.attempts_for(plan.request_id)  # type: ignore[attr-defined]
     mode = rows[0].mode if rows else app_state.settings.execution_mode  # type: ignore[attr-defined]
     roles = {r.role for r in rows}
     escalated = "strong_escalated" in roles
@@ -723,7 +736,7 @@ async def _stream(app_state: object, plan: Plan, budgets: StageBudgets) -> Async
 async def chat_completions(request: Request) -> Response:
     app_state = request.app.state
     settings = app_state.settings
-    request_id = request.headers.get("x-request-id") or f"req_{uuid.uuid4().hex[:16]}"
+    request_id = request_id_for(request)
     deadline = Deadline.after(settings.request_deadline_s)
     started = time.time()
 

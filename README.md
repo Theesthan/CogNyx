@@ -89,7 +89,7 @@ same answers.
 
 ```bash
 uv sync --extra dev --extra cache     # from backend/
-make test                             # 687 passed, 1 skipped (an opt-in live call)
+make test                             # 691 passed, 1 skipped (an opt-in live call)
 make gates                            # regenerates the table above
 python -m app.cache.models            # fetch and verify the pinned ONNX weights
 ```
