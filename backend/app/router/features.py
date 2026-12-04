@@ -205,10 +205,17 @@ CODE_LEXICON: frozenset[str] = frozenset(
 # --- normalization and tokenizer ---------------------------------------------
 
 
+CR, LF, CRLF = chr(13), chr(10), chr(13) + chr(10)
+_CONTROL_TABLE = {
+    cp: None for cp in (*range(0x20), 0x7F, *range(0x80, 0xA0)) if cp not in (0x09, 0x0A)
+}  # Unicode category Cc minus TAB and LF, applied at C speed by str.translate
+
+
 def normalize_text(text: str) -> str:
     """NFKC, line endings to LF, drop control characters except LF and TAB."""
-    folded = unicodedata.normalize("NFKC", text).replace("\r\n", "\n").replace("\r", "\n")
-    return "".join(ch for ch in folded if ch in "\n\t" or unicodedata.category(ch) != "Cc")
+    folded = unicodedata.normalize("NFKC", text)
+    folded = folded.replace(CRLF, LF).replace(CR, LF)
+    return folded.translate(_CONTROL_TABLE)
 
 
 def tokenize(text: str) -> list[str]:

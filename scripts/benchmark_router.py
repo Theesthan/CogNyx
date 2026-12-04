@@ -148,10 +148,13 @@ def hardware() -> dict[str, Any]:
 
 
 def main() -> int:
+    global REPS  # noqa: PLW0603
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--artifact-dir", type=Path, default=ROOT / "artifacts/router")
     ap.add_argument("--out", type=Path, default=ROOT / "artifacts/router/g6_benchmark.json")
+    ap.add_argument("--reps", type=int, default=REPS)
     args = ap.parse_args()
+    REPS = args.reps
     prompts = [
         json.loads(line)["prompt"]
         for line in (ROOT / "data/splits/pilot_prompts.jsonl")

@@ -1,0 +1,147 @@
+{
+ "excluded": "embedding, NLI, provider, request parsing, network",
+ "gate": "G6",
+ "hardware": {
+  "cpu_reported_by_os": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "logical_cores": 12,
+  "note": "single thread, in process, machine otherwise idle was NOT guaranteed",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.13",
+  "recorded_in_manifest": {
+   "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+   "free_disk_gb_at_setup": 4.1,
+   "gpu": "NVIDIA MX550 2GB (unused for inference)",
+   "os": "Windows 11",
+   "ram_gb": 15.7
+  }
+ },
+ "measured_p95_ms_production_sized_mixture": 124.4193,
+ "reps_per_bucket": 500,
+ "runs": [
+  {
+   "buckets": {
+    "bounded_max_~30k_chars": {
+     "decide": {
+      "max_ms": 478.4424,
+      "mean_ms": 89.0140574,
+      "n": 500,
+      "p50_ms": 76.2208,
+      "p95_ms": 182.3645,
+      "p99_ms": 297.2902
+     },
+     "features_only": {
+      "max_ms": 624.7454,
+      "mean_ms": 96.9674412,
+      "n": 500,
+      "p50_ms": 80.9401,
+      "p95_ms": 214.5182,
+      "p99_ms": 433.3689
+     },
+     "predict_only": {
+      "max_ms": 4.2978,
+      "mean_ms": 0.6423336000000001,
+      "n": 500,
+      "p50_ms": 0.3408,
+      "p95_ms": 2.0434,
+      "p99_ms": 3.0429
+     },
+     "reason": "p_at_or_above_tau"
+    },
+    "long_~8k_chars": {
+     "decide": {
+      "max_ms": 239.8304,
+      "mean_ms": 48.598906,
+      "n": 500,
+      "p50_ms": 26.8525,
+      "p95_ms": 130.0664,
+      "p99_ms": 187.1901
+     },
+     "features_only": {
+      "max_ms": 125.4461,
+      "mean_ms": 29.5600582,
+      "n": 500,
+      "p50_ms": 28.4234,
+      "p95_ms": 40.0846,
+      "p99_ms": 55.5973
+     },
+     "predict_only": {
+      "max_ms": 4.2826,
+      "mean_ms": 0.765823,
+      "n": 500,
+      "p50_ms": 0.4656,
+      "p95_ms": 2.4529,
+      "p99_ms": 3.6356
+     },
+     "reason": "p_at_or_above_tau"
+    },
+    "medium_~1k_chars": {
+     "decide": {
+      "max_ms": 59.3272,
+      "mean_ms": 14.654770599999999,
+      "n": 500,
+      "p50_ms": 13.0655,
+      "p95_ms": 31.7908,
+      "p99_ms": 44.6689
+     },
+     "features_only": {
+      "max_ms": 12.5356,
+      "mean_ms": 2.8896802,
+      "n": 500,
+      "p50_ms": 2.5299,
+      "p95_ms": 5.0001,
+      "p99_ms": 6.5293
+     },
+     "predict_only": {
+      "max_ms": 4.3207,
+      "mean_ms": 0.7986396,
+      "n": 500,
+      "p50_ms": 0.558,
+      "p95_ms": 1.9385,
+      "p99_ms": 3.291
+     },
+     "reason": "p_at_or_above_tau"
+    },
+    "short_~20_tokens": {
+     "decide": {
+      "max_ms": 47.1873,
+      "mean_ms": 4.147231,
+      "n": 500,
+      "p50_ms": 1.5377,
+      "p95_ms": 17.9263,
+      "p99_ms": 31.71
+     },
+     "features_only": {
+      "max_ms": 4.1208,
+      "mean_ms": 0.445025,
+      "n": 500,
+      "p50_ms": 0.2174,
+      "p95_ms": 1.5681,
+      "p99_ms": 2.5828
+     },
+     "predict_only": {
+      "max_ms": 5.6957,
+      "mean_ms": 0.8890358,
+      "n": 500,
+      "p50_ms": 0.5488,
+      "p95_ms": 2.6506,
+      "p99_ms": 3.5698
+     },
+     "reason": "p_at_or_above_tau"
+    }
+   },
+   "mixture_equal_weight": {
+    "max_ms": 478.4424,
+    "mean_ms": 39.10374125,
+    "n": 2000,
+    "p50_ms": 22.2562,
+    "p95_ms": 124.4193,
+    "p99_ms": 191.4427
+   },
+   "model": "production-sized LightGBM, SYNTHETIC weights (latency only)",
+   "status": "trained"
+  }
+ ],
+ "target_p95_ms": 15.0,
+ "verdict_for_production_sized_model": "FAIL",
+ "warmup": 300
+}
