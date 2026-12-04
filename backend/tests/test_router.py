@@ -269,3 +269,150 @@ def test_features_module_imports_only_pure_stdlib() -> None:
         "typing",
     }
     assert imported <= allowed, imported - allowed
+
+
+# --- calibration and metrics -------------------------------------------------
+
+import numpy as np  # noqa: E402
+from sklearn import metrics as skm  # noqa: E402
+
+from app.router import calibration as C  # noqa: E402
+
+
+def test_brier_and_ece_known_values() -> None:
+    assert C.brier([0.9, 0.1], [1, 0]) == pytest.approx(0.01)
+    assert C.ece([0.9] * 10, [1] * 9 + [0]) == pytest.approx(0.0)
+    assert C.ece([1.0, 1.0], [0, 0]) == pytest.approx(1.0)
+
+
+def test_auroc_and_average_precision_match_sklearn_including_ties() -> None:
+    rng = np.random.default_rng(7)
+    p = np.round(rng.random(200), 1)  # rounding forces many ties
+    y = (rng.random(200) < 0.4).astype(int)
+    assert C.auroc(p, y) == pytest.approx(skm.roc_auc_score(y, p))
+    assert C.average_precision(p, y) == pytest.approx(skm.average_precision_score(y, p))
+
+
+def test_auroc_is_undefined_with_one_class() -> None:
+    assert math.isnan(C.auroc([0.2, 0.9], [1, 1]))
+    assert math.isnan(C.average_precision([0.2, 0.9], [0, 0]))
+
+
+def test_confusion_matrix_and_risk_coverage() -> None:
+    p, y = [0.9, 0.8, 0.3, 0.2], [1, 0, 1, 0]
+    assert C.confusion(p, y, 0.5) == {"tp": 1, "fp": 1, "tn": 1, "fn": 1}
+    curve = C.risk_coverage(p, y)
+    assert curve[0] == (0.25, 0.0)  # most confident prediction is right: no risk at 25%
+    assert curve[-1] == (1.0, 0.5)  # everything attempted: base failure rate
+
+
+def test_platt_recovers_a_miscalibrated_monotone_score() -> None:
+    rng = np.random.default_rng(3)
+    z = rng.normal(size=4000)
+    y = (rng.random(4000) < 1 / (1 + np.exp(-(2.0 * z - 0.5)))).astype(int)
+    scaler = C.fit_platt(z, y)
+    assert scaler.a == pytest.approx(2.0, abs=0.25)
+    assert scaler.b == pytest.approx(-0.5, abs=0.25)
+    assert all(0.0 < scaler.apply(v) < 1.0 for v in (-50.0, 0.0, 50.0))
+
+
+def test_platt_refuses_a_single_class_calibration_set() -> None:
+    with pytest.raises(C.CalibrationError, match="both classes"):
+        C.fit_platt([0.1, 0.2, 0.3], [1, 1, 1])
+
+
+def test_platt_round_trips_through_a_dict() -> None:
+    s = C.PlattScaler(a=1.5, b=-0.25)
+    assert C.PlattScaler.from_dict(s.to_dict()) == s
+
+
+def test_isotonic_is_only_eligible_with_enough_samples() -> None:
+    assert C.calibration_method(120) == "platt"
+    assert C.calibration_method(C.ISOTONIC_MIN_SAMPLES) == "isotonic_eligible"
+
+
+def _rows(n: int = 8) -> dict[str, list[float]]:
+    # Higher p really does mean small succeeds; strong is always correct, 20x the price.
+    p = [0.95, 0.9, 0.85, 0.8, 0.4, 0.3, 0.2, 0.1][:n]
+    y = [1, 1, 1, 1, 0, 1, 0, 0][:n]
+    return {
+        "p": p,
+        "y": y,
+        "cs": [1.0] * n,
+        "cx": [20.0] * n,
+        "ls": [1.0] * n,
+        "lx": [2.0] * n,
+        "qx": [1.0] * n,
+    }
+
+
+def test_tau_is_fit_to_minimise_cost_under_the_quality_floor() -> None:
+    r = _rows()
+    fit = C.fit_tau(
+        r["p"],
+        r["y"],
+        r["cs"],
+        r["cx"],
+        r["ls"],
+        r["lx"],
+        r["qx"],
+        judge_catch_rate=0.0,
+        quality_floor_rel=1.0,
+        max_latency_ratio=2.0,
+    )
+    # With no judge catching failures, serving p=0.3 (y=1) is free but p=0.4 (y=0) breaks the
+    # floor, so the cheapest feasible tau admits exactly the four confident rows.
+    assert fit.feasible is True
+    assert 0.4 < fit.tau <= 0.8
+    assert fit.quality_retention == pytest.approx(1.0)
+    assert fit.expected_cost < fit.baseline_cost
+
+
+def test_tau_is_infinite_when_no_threshold_meets_the_floor() -> None:
+    r = _rows()
+    r["y"] = [0.0] * 8
+    fit = C.fit_tau(
+        r["p"],
+        r["y"],
+        r["cs"],
+        r["cx"],
+        r["ls"],
+        r["lx"],
+        r["qx"],
+        judge_catch_rate=0.0,
+        quality_floor_rel=1.0,
+        max_latency_ratio=2.0,
+    )
+    assert math.isinf(fit.tau)
+    assert fit.expected_cost == fit.baseline_cost
+
+
+def test_a_perfect_judge_lowers_tau_but_a_latency_cap_can_veto_every_attempt() -> None:
+    r = _rows()
+    cheap = C.fit_tau(
+        r["p"],
+        r["y"],
+        r["cs"],
+        r["cx"],
+        r["ls"],
+        r["lx"],
+        r["qx"],
+        judge_catch_rate=1.0,
+        quality_floor_rel=1.0,
+        max_latency_ratio=10.0,
+    )
+    # Attempting p=0.3 (y=1) is worth the failed p=0.4 draft; attempting p<=0.2 is not.
+    assert cheap.tau == pytest.approx(0.3)
+    tight = C.fit_tau(
+        r["p"],
+        r["y"],
+        r["cs"],
+        r["cx"],
+        r["ls"],
+        r["lx"],
+        r["qx"],
+        judge_catch_rate=1.0,
+        quality_floor_rel=1.0,
+        max_latency_ratio=0.7,
+    )
+    assert math.isinf(tight.tau)  # every attempt pushes mean latency above 0.75x of strong-only
