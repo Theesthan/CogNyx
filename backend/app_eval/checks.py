@@ -44,6 +44,12 @@ def normalize(text: str, steps: list[str]) -> str:
             out = _PUNCT.sub("", out)
         elif step == "collapse_ws":
             out = " ".join(out.split())
+        elif step == "fold_accents":
+            # "Brasilia" written correctly carries an accent; an unaccented fixture would
+            # otherwise score a right answer 0 and measure the fixture's typography.
+            out = "".join(
+                c for c in unicodedata.normalize("NFD", out) if not unicodedata.combining(c)
+            )
         else:
             msg = f"unknown normalization step {step!r}"
             raise ValueError(msg)
@@ -152,6 +158,17 @@ def check_json_schema(answer: str, spec: dict[str, Any]) -> CheckResult:
 _RUNNER = '''
 import json, sys
 _CASES = json.loads({cases!r})
+def _norm(v):
+    # The expected values are loaded from JSON, where OBJECT KEYS ARE ALWAYS STRINGS and
+    # there is no tuple. A correct Python answer may return {{1: "a"}} or (1, 2), which the
+    # fixture cannot spell, so both sides are projected the same way before comparing.
+    # Stated limitation: this eval therefore cannot tell {{1: x}} from {{"1": x}}, nor a
+    # tuple from a list. Values are untouched, so a wrong ANSWER is still wrong.
+    if isinstance(v, dict):
+        return {{str(k): _norm(x) for k, x in v.items()}}
+    if isinstance(v, (list, tuple)):
+        return [_norm(x) for x in v]
+    return v
 {candidate}
 _entry = {entry!r}
 _fn = globals().get(_entry)
@@ -164,7 +181,7 @@ for _args, _want in _CASES:
     except Exception as exc:
         print("RAISED:" + type(exc).__name__)
         sys.exit(2)
-    if _got != _want:
+    if _norm(_got) != _norm(_want):
         print("WRONG:" + repr(_got) + "!=" + repr(_want))
         sys.exit(1)
 print("OK")
@@ -173,6 +190,11 @@ print("OK")
 
 def check_unit_test(answer: str, spec: dict[str, Any]) -> CheckResult:
     """Run the candidate against hidden tests in the authorized benchmark harness.
+
+    Comparison convention: the expected values come from JSON, so dict keys are compared as
+    strings and tuples as lists on BOTH sides (see `_norm` in the runner). Without it a
+    correct `invert_dict({"a": 1}) -> {1: "a"}` scored 0 and the eval was measuring its own
+    encoding rather than the model.
 
     This executes model-generated code, so it is confined: an isolated interpreter
     (`-I`, which also drops the working directory from sys.path), an empty working

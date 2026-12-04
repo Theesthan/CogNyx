@@ -236,3 +236,33 @@ async def test_a_cleanup_failure_still_populates_the_disk_cache(monkeypatch, tmp
     await adapter.generate(REQ, Deadline.after(seconds=30))
     # Without caching the first result, every rerun pays again for the same answer.
     assert len(runner.calls) == 1  # type: ignore[attr-defined]
+
+
+async def test_a_complete_answer_survives_a_nonzero_exit_from_a_failing_hook() -> None:
+    """Measured on this machine: a plugin SessionEnd hook fails AFTER the model has answered,
+    and the CLI exits 1 with the complete envelope already on stdout. Checking the exit code
+    before parsing threw away an answer the user had paid for, and scored it as a model
+    failure. The envelope is the evidence of what was bought, so parse first.
+    """
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    adapter = ClaudeCliAdapter(
+        runner=fake_runner(
+            REAL_ENVELOPE, exit_code=1, stderr='SessionEnd hook ["${CLAUDE_PLUGIN_ROOT}/x"] failed'
+        )
+    )
+    result = await adapter.generate(REQ, Deadline.after(seconds=30))
+    assert result.text, "a paid, complete answer must not be discarded"
+    assert result.usage_source == "provider"
+    assert result.input_tokens is not None
+
+
+async def test_a_nonzero_exit_with_no_usable_envelope_still_raises() -> None:
+    """The exit code is not ignored: it is only overridden by positive evidence of a
+    complete answer. Without that, a failure is still a failure."""
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    for payload in ({}, {"result": "hi"}, {"is_error": True, "result": "nope"}):
+        adapter = ClaudeCliAdapter(runner=fake_runner(payload, exit_code=1, stderr="boom"))
+        with pytest.raises(ProviderError):
+            await adapter.generate(REQ, Deadline.after(seconds=30))

@@ -81,14 +81,15 @@ def select_pilot(entries: list[dict[str, Any]], limit: int) -> list[dict[str, An
     return picked
 
 
-async def run_one(
-    entry: dict[str, Any],
-    provider: ProviderAdapter,
-    model_id: str,
-    model_revision: str,
-    deadline_s: float,
-) -> dict[str, Any]:
-    request = ProviderRequest(
+def provider_request_for(
+    entry: dict[str, Any], model_id: str, model_revision: str
+) -> ProviderRequest:
+    """The one place an eval item becomes a provider request.
+
+    Shared so that a caller computing an item's cache key (to pair cascade attempts back to
+    their item) cannot drift from what run_one actually sends.
+    """
+    return ProviderRequest(
         model_id=model_id,
         model_revision=model_revision,
         messages=[dict(m) for m in entry["messages"]],
@@ -98,6 +99,16 @@ async def run_one(
         stop=None,
         response_format=({"type": "json_object"} if entry["task"] == "json" else None),
     )
+
+
+async def run_one(
+    entry: dict[str, Any],
+    provider: ProviderAdapter,
+    model_id: str,
+    model_revision: str,
+    deadline_s: float,
+) -> dict[str, Any]:
+    request = provider_request_for(entry, model_id, model_revision)
     started = time.monotonic()
     base = {
         "id": entry["id"],
@@ -202,6 +213,7 @@ def write_report(
     execution_mode: str,
     evalset_sha256: str,
     out_dir: Path = REPORTS,
+    extra: dict[str, Any] | None = None,
 ) -> Path:
     known = [r for r in rows if r.get("cost_usd") is not None]
     unknown = len(rows) - len(known)
@@ -226,7 +238,7 @@ def write_report(
         ),
     ]
 
-    doc = {
+    doc: dict[str, Any] = {
         "target": target,
         "status_counts": status_counts,
         "caveats": caveats,
@@ -263,6 +275,8 @@ def write_report(
         ),
         "rows": rows,
     }
+    if extra:
+        doc.update(extra)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     path = out_dir / f"{target}-{stamp}.json"

@@ -1,0 +1,66 @@
+{
+  "target": "small-only",
+  "status_counts": {
+    "ok": 1
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "claude-haiku-5-5",
+  "execution_mode": "live",
+  "evalset_sha256": "ac931bc54519dd87020a737c3e1bf507be19d664932950230415380c8b1463bf",
+  "created": "2026-12-05T01:40:14+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 1,
+    "micro": 1.0,
+    "macro": 1.0,
+    "per_task": {
+      "code": {
+        "score": 1.0,
+        "n": 1
+      }
+    },
+    "failures": 0
+  },
+  "cost": {
+    "total_usd": 0.0,
+    "rows_with_known_cost": 1,
+    "rows_with_unknown_cost": 0,
+    "total_is_partial": false,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 240.12510012835264,
+    "p95": 240.12510012835264,
+    "n": 1,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "code-invert-dict",
+      "task": "code",
+      "group": "code/dicts",
+      "model_id": "claude-haiku-5-5",
+      "score": 1.0,
+      "status": "ok",
+      "detail": "all hidden tests passed",
+      "answer": "```python\ndef invert_dict(d):\n    return {v: k for k, v in d.items()}\n```",
+      "input_tokens": 2,
+      "output_tokens": 262,
+      "harness_overhead_tokens": 16253,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 240.12510012835264
+    }
+  ]
+}

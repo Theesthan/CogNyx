@@ -48,6 +48,14 @@ class Ledger:
         with self._lock, self._conn:
             self._conn.execute(_INSERT_SQL, [None if v is None else str(v) for v in values])
 
+    def close(self) -> None:
+        """Release the file. Append-only is about what this class WRITES, not about holding
+        a handle forever: on Windows an open connection keeps the file locked, which stops a
+        per-run evidence export from replacing the file a previous run left behind.
+        """
+        with self._lock:
+            self._conn.close()
+
     def attempts_for(self, request_id: str) -> list[AttemptRecord]:
         with self._lock:
             rows = self._conn.execute(

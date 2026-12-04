@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T19:57:51Z",
-  "git_commit": "c04e820e0910aaa721d25731122ae3fa571bc41b",
+  "generated_at": "2026-12-04T22:20:29Z",
+  "git_commit": "e5fac2520f1444bb3bfbaa9ec6bf17f820c82472",
   "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
@@ -36,6 +36,12 @@
       "total": 72
     },
     {
+      "name": "test_cascade_arm.py",
+      "passed": 7,
+      "failed": 0,
+      "total": 7
+    },
+    {
       "name": "test_cascade_engine.py",
       "passed": 25,
       "failed": 0,
@@ -43,9 +49,9 @@
     },
     {
       "name": "test_claude_cli.py",
-      "passed": 11,
+      "passed": 13,
       "failed": 0,
-      "total": 11
+      "total": 13
     },
     {
       "name": "test_contracts.py",
@@ -55,9 +61,9 @@
     },
     {
       "name": "test_eval_runner.py",
-      "passed": 15,
+      "passed": 20,
       "failed": 0,
-      "total": 15
+      "total": 20
     },
     {
       "name": "test_evalset.py",
@@ -76,6 +82,12 @@
       "passed": 18,
       "failed": 0,
       "total": 18
+    },
+    {
+      "name": "test_ledger_export.py",
+      "passed": 6,
+      "failed": 0,
+      "total": 6
     },
     {
       "name": "test_metrics.py",
@@ -118,6 +130,12 @@
       "passed": 9,
       "failed": 0,
       "total": 9
+    },
+    {
+      "name": "test_structured_eval.py",
+      "passed": 4,
+      "failed": 0,
+      "total": 4
     },
     {
       "name": "test_summary.py",
@@ -184,31 +202,69 @@
     },
     {
       "gate": "G4",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "retention 0.998; loss 0.21 pp",
+      "denominator": "40 paired requests",
+      "n": 40,
+      "mode": "live",
       "target": "retention >= 98% and loss <= 2 pp",
-      "verdict": "NO DATA",
-      "note": "no paired cognyx and strong-only ledgers supplied",
-      "detail": {},
+      "verdict": "PASS",
+      "note": "0 cognyx failures counted as quality failures; 0 unlabeled excluded",
+      "detail": {
+        "n_paired": 40,
+        "n_unlabeled": 0,
+        "n_failed_cognyx": 0,
+        "n_failed_strong": 0,
+        "q_cognyx": 0.8979166666666666,
+        "q_strong": 0.9,
+        "retention": 0.9976851851851851,
+        "retention_ci_low": 0.9481981981981983,
+        "retention_ci_high": 1.0714285714285714,
+        "absolute_loss_pp": 0.2083333333333437,
+        "loss_ci_low_pp": -6.041666666666666,
+        "loss_ci_high_pp": 4.791666666666667
+      },
       "numerator": null,
       "ci_low": null,
       "ci_high": null
     },
     {
       "gate": "G5",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "modeled 0.086 [0.036,0.172]; as metered n/a",
+      "denominator": "40 identical requests",
+      "n": 40,
+      "mode": "live",
       "target": "modeled cost reduction >= 60%",
-      "verdict": "NO DATA",
-      "note": "no cognyx and strong-only ledgers supplied",
-      "detail": {},
+      "verdict": "FAIL",
+      "note": "0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
+      "detail": {
+        "as_metered": {
+          "column": "as_metered",
+          "mode": "live",
+          "n_eligible": 0,
+          "n_missing_counterfactual": 0,
+          "n_unknown_cost": 40,
+          "cognyx_total_usd": null,
+          "baseline_total_usd": null,
+          "reduction": null,
+          "ci_low": null,
+          "ci_high": null
+        },
+        "modeled": {
+          "column": "modeled",
+          "mode": "live",
+          "n_eligible": 40,
+          "n_missing_counterfactual": 0,
+          "n_unknown_cost": 0,
+          "cognyx_total_usd": 0.031452,
+          "baseline_total_usd": 0.034414,
+          "reduction": 0.08606962282791886,
+          "ci_low": 0.0364694825875842,
+          "ci_high": 0.17218456225618717
+        }
+      },
       "numerator": null,
-      "ci_low": null,
-      "ci_high": null
+      "ci_low": 0.0364694825875842,
+      "ci_high": 0.17218456225618717
     },
     {
       "gate": "G6",
@@ -226,17 +282,26 @@
     },
     {
       "gate": "G7",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "valid 1.000; 10/10 compliant",
+      "denominator": "10 structured tasks",
+      "n": 10,
+      "mode": "live",
       "target": "100% of successful structured responses schema-compliant; valid rate >= 95%",
-      "verdict": "NO DATA",
-      "note": "reports/structured_eval.json absent (Track B)",
-      "detail": {},
-      "numerator": null,
-      "ci_low": null,
-      "ci_high": null
+      "verdict": "PASS",
+      "note": "",
+      "detail": {
+        "valid_rate": {
+          "numerator": 10,
+          "denominator": 10,
+          "n": 10,
+          "value": 1.0,
+          "ci_low": 0.7224672001371107,
+          "ci_high": 0.9999999999999999
+        }
+      },
+      "numerator": 10,
+      "ci_low": 0.7224672001371107,
+      "ci_high": 0.9999999999999999
     },
     {
       "gate": "G8",

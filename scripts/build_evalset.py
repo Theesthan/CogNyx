@@ -195,7 +195,7 @@ def qa_items() -> list[Item]:
                     "kind": "exact_match",
                     "expected": expected,
                     "also_accept": also,
-                    "normalize": ["lower", "strip", "punct", "collapse_ws"],
+                    "normalize": ["lower", "strip", "punct", "collapse_ws", "fold_accents"],
                 },
                 64, QA_SYSTEM,
             )

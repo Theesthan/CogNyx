@@ -2,9 +2,9 @@ gate,measured,numerator,denominator,n,ci_low,ci_high,mode,target,verdict,note
 G1,52/52 tests,,tests,52,,,replay,all contract fixtures pass,PASS,replay fixtures only; live mode was not exercised
 G2,40/40 tests,,tests,40,,,replay,0 cross-tenant hits; all fault/scope/limit tests pass,PASS,
 G3,0 false hits; recall 0.61,0,244 negatives; 92 paraphrases,244,0.0,0.015499661916827669,replay,">=100 negatives, 0 false hits, recall >= 70%",FAIL,Zero observed false hits is not proof of zero risk.
-G4,NO DATA,,-,0,,,-,retention >= 98% and loss <= 2 pp,NO DATA,no paired cognyx and strong-only ledgers supplied
-G5,NO DATA,,-,0,,,-,modeled cost reduction >= 60%,NO DATA,no cognyx and strong-only ledgers supplied
+G4,retention 0.998; loss 0.21 pp,,40 paired requests,40,,,live,retention >= 98% and loss <= 2 pp,PASS,0 cognyx failures counted as quality failures; 0 unlabeled excluded
+G5,"modeled 0.086 [0.036,0.172]; as metered n/a",,40 identical requests,40,0.0364694825875842,0.17218456225618717,live,modeled cost reduction >= 60%,FAIL,"0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed."
 G6,p95 46.49 ms,,6000 predictions,6000,,,replay,p95 <= 15 ms (features + predict),FAIL,"measured on: production-sized LightGBM, SYNTHETIC weights (latency only). SYNTHETIC weights: a latency measurement only, not the trained router."
-G7,NO DATA,,-,0,,,-,100% of successful structured responses schema-compliant; valid rate >= 95%,NO DATA,reports/structured_eval.json absent (Track B)
+G7,valid 1.000; 10/10 compliant,10,10 structured tasks,10,0.7224672001371107,0.9999999999999999,live,100% of successful structured responses schema-compliant; valid rate >= 95%,PASS,
 G8,c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 0; faults 28/28,,1600 requests,1600,,,replay,"load 1/10/25/50 clean (n>=200 each), faults green",PASS,replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)
 G9,NO DATA,,-,0,,,-,"P1 judge, drift, Pareto, ONNX",NO DATA,P1 is out of scope for this build

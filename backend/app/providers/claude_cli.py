@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import shutil
 import tempfile
@@ -37,6 +38,8 @@ Runner = Callable[[list[str], str, dict[str, str]], Awaitable[tuple[int, str, st
 # Measured in ADR 0001. --tools "" drops the built-in tool definitions, --strict-mcp-config
 # skips MCP servers, and an empty hooks object stops plugin hooks, which together cut boot
 # from ~35s to ~21s. MAX_THINKING_TOKENS=0 stops haiku spending its output budget thinking.
+log = logging.getLogger("cognyx.provider.claude_cli")
+
 BASE_FLAGS = (
     "-p",
     "--tools",
@@ -224,20 +227,37 @@ class ClaudeCliAdapter:
             )
             raise ProviderError(msg) from exc
 
-        if code != 0:
-            msg = f"claude CLI exited {code}: {stderr.strip()[:300]}"
-            raise ProviderError(msg)
+        # Parse BEFORE judging the exit code. A hook that fails AFTER the model has answered
+        # (measured here: a plugin SessionEnd hook) makes the CLI exit 1 with the complete
+        # envelope already on stdout. Checking the code first discarded an answer the user
+        # had paid for and scored it as a model failure. The exit code is not ignored: it is
+        # overridden only by positive evidence of a complete, non-error envelope.
         try:
             envelope = json.loads(stdout)
         except ValueError as exc:
-            msg = f"claude CLI returned unparseable output: {stdout[:200]!r}"
+            msg = (
+                f"claude CLI exited {code} and returned unparseable output: {stdout[:200]!r}"
+                if code != 0
+                else f"claude CLI returned unparseable output: {stdout[:200]!r}"
+            )
             raise ProviderError(msg) from exc
         if envelope.get("is_error"):
             msg = f"claude CLI reported an error: {str(envelope.get('result'))[:200]}"
             raise ProviderError(msg)
         if "result" not in envelope or "usage" not in envelope:
-            msg = "claude CLI envelope is missing result or usage; refusing to guess"
+            msg = (
+                f"claude CLI exited {code} and its envelope is missing result or usage: "
+                f"{stderr.strip()[:200]}"
+                if code != 0
+                else "claude CLI envelope is missing result or usage; refusing to guess"
+            )
             raise ProviderError(msg)
+        if code != 0:
+            log.warning(
+                "claude CLI exited %d but returned a complete answer; keeping it. stderr: %s",
+                code,
+                stderr.strip()[:200],
+            )
 
         usage = envelope["usage"]
         preamble = int(usage.get("cache_creation_input_tokens", 0)) + int(

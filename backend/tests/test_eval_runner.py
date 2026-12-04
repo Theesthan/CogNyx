@@ -354,3 +354,63 @@ async def test_an_unexpected_exception_does_not_kill_the_whole_sweep() -> None:
     assert by_id["math-1"]["score"] == 0.0
     assert "PermissionError" in str(by_id["math-1"]["detail"])
     assert by_id["qa-1"]["score"] == 1.0
+
+
+# --- JSON cannot express every correct Python return value -------------------
+
+
+def test_a_correct_int_keyed_dict_is_not_marked_wrong_by_a_json_fixture() -> None:
+    """The expected values live in JSON, where OBJECT KEYS ARE ALWAYS STRINGS. Inverting
+    {"a": 1} correctly yields {1: "a"} with an INT key, which the fixture cannot spell, so
+    before this convention a right answer scored 0 and the eval measured its own encoding."""
+    from app_eval.checks import check_unit_test
+
+    spec = {
+        "entry_point": "invert_dict",
+        "tests": [[[{"a": 1}], {"1": "a"}]],
+        "timeout_s": 15,
+    }
+    answer = "def invert_dict(d):\n    return {v: k for k, v in d.items()}\n"
+    assert check_unit_test(answer, spec).score == 1.0
+
+
+def test_a_tuple_return_matches_its_json_list_fixture() -> None:
+    from app_eval.checks import check_unit_test
+
+    spec = {"entry_point": "pair", "tests": [[[1, 2], [1, 2]]], "timeout_s": 15}
+    assert check_unit_test("def pair(a, b):\n    return (a, b)\n", spec).score == 1.0
+
+
+def test_a_genuinely_wrong_answer_is_still_wrong() -> None:
+    """The convention must not turn into a blanket pass."""
+    from app_eval.checks import check_unit_test
+
+    spec = {"entry_point": "invert_dict", "tests": [[[{"a": 1}], {"1": "a"}]], "timeout_s": 15}
+    bad = check_unit_test("def invert_dict(d):\n    return dict(d)\n", spec)
+    assert bad.score == 0.0
+    assert "WRONG" in bad.detail
+
+
+def test_an_accented_answer_matches_its_unaccented_fixture() -> None:
+    """The model answered "Brasilia" with the accent, which is the CORRECT spelling, and
+    scored 0 against an unaccented fixture. That measured the fixture's typography, not the
+    model, so exact_match folds diacritics as a documented, declared step."""
+    from app_eval.checks import check_exact_match, normalize
+
+    spec = {
+        "expected": "Brasilia",
+        "also_accept": [],
+        "normalize": ["lower", "strip", "punct", "collapse_ws", "fold_accents"],
+    }
+    assert check_exact_match("Brasília", spec).score == 1.0
+    assert normalize("Brasília", ["lower", "fold_accents"]) == "brasilia"
+
+
+def test_folding_accents_is_opt_in_and_an_unknown_step_still_raises() -> None:
+    import pytest as _pytest
+
+    from app_eval.checks import normalize
+
+    assert normalize("Brasília", ["lower"]) == "brasília", "not folded unless asked"
+    with _pytest.raises(ValueError, match="unknown normalization step"):
+        normalize("x", ["no_such_step"])
