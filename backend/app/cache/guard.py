@@ -324,8 +324,14 @@ def check_semantic(
     task = tasks.get(text_digest(system_text(inp)))
     if task is None:
         return SemanticGate(False, "semantic_system_not_allowlisted")
-    if len(user_text(inp)) > max_query_chars:
+    query = user_text(inp)
+    if len(query) > max_query_chars:
         return SemanticGate(False, "semantic_query_too_long")
+    # Whitespace can change meaning (indentation in code, a trailing newline). Embeddings and
+    # NLI both ignore it, so any query whose whitespace is not already canonical single
+    # spaces is exact-only: a different layout must never be served another layout's answer.
+    if query != " ".join(query.split()) or "```" in query:
+        return SemanticGate(False, "semantic_whitespace_sensitive")
     return SemanticGate(True, "semantic_allowed", task)
 
 

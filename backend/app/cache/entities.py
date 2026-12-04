@@ -35,6 +35,7 @@ class Entities:
     code: tuple[str, ...]
     paths: tuple[str, ...]
     proper: tuple[str, ...]
+    content: tuple[str, ...]
 
 
 _Hit = tuple[int, str]
@@ -100,6 +101,8 @@ _OP_SYMBOL = {
 _OPERATOR_SYMBOLS = re.compile(
     r"==|!=|<=|>=|->|=>|&&|\|\||\*\*|<<|>>|[<>=^%]|(?<=\s)[-+*/](?=\s)|(?<=\d)[+*/](?=\d)"
 )
+# Content words, plus single-letter variables (x, B, i) but not the article "a" or pronoun "I".
+_CONTENT = re.compile(r"[A-Za-z]{2,}|(?<![\w'])(?:[b-zB-HJ-Z]|(?<=\S\s)A)(?![\w'])")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
 
 
@@ -269,18 +272,41 @@ def extract(text: str) -> Entities | None:
         code=_vals(code),
         paths=_vals(urls + paths),
         proper=proper,
+        content=tuple(
+            w.lower()
+            for w in _CONTENT.findall(re.sub(r"'s\b", " ", s))
+            if w.lower() not in lx.STOPWORDS_INITIAL and w.lower() not in lx.NEGATIONS
+        ),
     )
 
 
 _ORDER = (
-    "numbers", "units", "dates", "operators", "negation", "actions", "identifiers", "code",
-    "paths", "proper",
+    "numbers", "units", "dates", "operators", "negation", "identifiers", "code", "paths", "proper",
 )  # fmt: skip
+
+
+def _action_mismatch(a: Entities, b: Entities) -> bool:
+    for family in {lx.FAMILY_OF[x] for x in a.actions & lx.FAMILY_OF.keys()}:
+        mine = {x for x in a.actions if lx.FAMILY_OF.get(x) == family}
+        theirs = {x for x in b.actions if lx.FAMILY_OF.get(x) == family}
+        if theirs and mine != theirs:
+            return True
+    return False
 
 
 def mismatch(a: Entities, b: Entities) -> str | None:
     """The first entity class on which two texts disagree, as a stable reason code."""
-    for name in _ORDER:
+    for name in _ORDER[:5]:
         if getattr(a, name) != getattr(b, name):
             return f"entity_{name}"
+    if _action_mismatch(a, b) or _action_mismatch(b, a):
+        return "entity_actions"
+    for name in _ORDER[5:]:
+        if getattr(a, name) != getattr(b, name):
+            return f"entity_{name}"
+    # The same content words in a different order can flip an asymmetric relation
+    # ("is a dog a mammal" versus "is a mammal a dog"). Embeddings are blind to word order
+    # and NLI on questions is unreliable there, so this is rejected outright.
+    if a.content != b.content and sorted(a.content) == sorted(b.content):
+        return "entity_word_order"
     return None

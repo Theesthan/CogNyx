@@ -156,7 +156,7 @@ ACTION_GROUPS: tuple[tuple[str, ...], ...] = (
     ("decrypt", "decode", "deserialize", "decompress"),
     ("push", "upload", "send"),
     ("pull", "download", "receive"),
-    ("include", "with"),
+    ("include",),
     ("exclude", "omit"),
     ("first", "earliest", "initial"),
     ("last", "latest", "final"),
@@ -242,6 +242,29 @@ ACTION_GROUPS: tuple[tuple[str, ...], ...] = (
     ("external",),
 )
 ACTION_LABEL: dict[str, str] = {w: g[0] for g in ACTION_GROUPS for w in g}
+
+# Antonym families, by group label. Two texts disagree on a family only when BOTH use a word
+# from it and the labels differ. A word with no counterpart on the other side ("short for",
+# "make up", "difference between") says nothing about an antonym swap, so it is not a
+# mismatch by itself; the NLI step judges those.
+ANTONYM_PAIRS: tuple[tuple[str, str], ...] = (
+    ("enable", "disable"), ("add", "remove"), ("increase", "decrease"), ("start", "stop"),
+    ("open", "close"), ("lock", "unlock"), ("allow", "deny"), ("install", "uninstall"),
+    ("true", "false"), ("before", "after"), ("up", "down"), ("buy", "sell"),
+    ("encrypt", "decrypt"), ("push", "pull"), ("include", "exclude"), ("first", "last"),
+    ("min", "max"), ("big", "small"), ("left", "right"), ("north", "south"), ("east", "west"),
+    ("positive", "negative"), ("valid", "invalid"), ("active", "inactive"),
+    ("public", "private"), ("input", "output"), ("import", "export"), ("load", "unload"),
+    ("connect", "disconnect"), ("mount", "unmount"), ("win", "lose"), ("accept", "reject"),
+    ("hot", "cold"), ("fast", "slow"), ("long", "short"), ("old", "new"), ("early", "late"),
+    ("full", "empty"), ("high", "low"), ("cheap", "expensive"), ("heavy", "light"),
+    ("odd", "even"), ("inbound", "outbound"), ("synchronous", "asynchronous"),
+    ("mutable", "immutable"), ("encrypted", "unencrypted"), ("primary", "secondary"),
+    ("parent", "child"), ("client", "server"), ("sender", "receiver"),
+    ("encoder", "decoder"), ("sum", "difference"), ("product", "quotient"),
+    ("above", "below"), ("inside", "outside"), ("internal", "external"),
+)  # fmt: skip
+FAMILY_OF: dict[str, int] = {label: i for i, pair in enumerate(ANTONYM_PAIRS) for label in pair}
 
 # Sentence-initial words that are not proper nouns. Anything else capitalized at the start
 # of a sentence is treated as a possible name and compared.
