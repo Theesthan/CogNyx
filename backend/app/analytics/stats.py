@@ -85,9 +85,7 @@ def bootstrap_ci(
         return None
     rng = random.Random(seed)  # noqa: S311 - statistics, not security
     n = len(data)
-    stats = sorted(
-        statistic([data[rng.randrange(n)] for _ in range(n)]) for _ in range(resamples)
-    )
+    stats = sorted(statistic([data[rng.randrange(n)] for _ in range(n)]) for _ in range(resamples))
     low = stats[int(0.025 * (resamples - 1))]
     high = stats[int(math.ceil(0.975 * (resamples - 1)))]
     return low, high

@@ -101,9 +101,7 @@ def test_every_attempt_costs_rejected_drafts_retries_and_cancellations() -> None
 
 
 def test_replay_rows_are_not_metered_but_are_modeled_and_labeled_replay() -> None:
-    rows = [
-        row(mode="replay", usage_source="fixture", cost_usd=None, harness_overhead_tokens=0)
-    ]
+    rows = [row(mode="replay", usage_source="fixture", cost_usd=None, harness_overhead_tokens=0)]
     report = build_cost_report(rows)
     assert report.mode == "replay"
     assert report.as_metered.c_total_usd is None
