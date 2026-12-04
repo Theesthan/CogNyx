@@ -18,13 +18,14 @@ from app.analytics.metrics import Metrics, Tracing
 from app.api import admin, chat, health
 from app.auth import KeyStore
 from app.cache.factory import build_cache_from_env
-from app.cascade import StrongOnlyCascade
+from app.cascade.engine import CascadeConfig, VerifiedCascade
+from app.cascade.judge import DeterministicJudge
 from app.config import REPO_ROOT, Settings, load_manifest, load_settings
 from app.policies import BudgetGuard, Limits, RateLimiter, RequestPolicy
 from app.providers.base import ProviderAdapter
 from app.providers.replay import ReplayAdapter
 from app.reliability import AdmissionController, CircuitBreaker, GuardedProvider, RetryPolicy
-from app.router import DirectStrongRouter
+from app.router.policy import PolicyConfig, RoutingPolicy
 
 FIXTURE_DIR = REPO_ROOT / "data" / "fixtures"
 FRONTEND_DIR = REPO_ROOT / "frontend"
@@ -52,6 +53,35 @@ def build_provider(settings: Settings) -> tuple[ProviderAdapter, str]:
     return ClaudeCliAdapter(), "claude_cli"
 
 
+def build_router(settings: Settings) -> RoutingPolicy:
+    """The conservative P0 policy (PRD section 8): a FIXED small route, not a learned one.
+
+    No trained router exists (the pilot had insufficient label variance), and presenting a
+    hard-coded decision as a learned one would be a fabricated number. The policy still
+    refuses to draft a task no validator can check, so fixing the route widens what is
+    ATTEMPTED, never what is accepted.
+    """
+    return RoutingPolicy(PolicyConfig(mode="fixed", fixed_route="small"))
+
+
+def build_cascade(provider: ProviderAdapter, settings: Settings) -> VerifiedCascade:
+    """The buffered verified cascade (J04), on the request path.
+
+    One provider serves both roles: the model is chosen per request by model_id. A draft is
+    buffered in full and must pass the hard validators and the judge before it is served; a
+    rejected draft is discarded, never served because the strong model then failed.
+    """
+    return VerifiedCascade(
+        small=provider,
+        strong=provider,
+        judge=DeterministicJudge(),
+        config=CascadeConfig(
+            small_model_id=settings.small_model,
+            strong_model_id=settings.strong_model,
+        ),
+    )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     manifest = load_manifest()
@@ -74,8 +104,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.key_store = KeyStore.from_plain_keys(settings.api_keys, settings.admin_api_keys)
     app.state.ledger = Ledger(path=settings.ledger_path)
     app.state.cache = build_cache_from_env(settings, app.state.model_revision)
-    app.state.router = DirectStrongRouter()
-    app.state.cascade = StrongOnlyCascade(strong=guarded)
+    app.state.router = build_router(settings)
+    app.state.cascade = build_cascade(guarded, settings)
 
     app.state.admission = RequestPolicy(
         limits=Limits(

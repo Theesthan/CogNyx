@@ -286,3 +286,75 @@ def test_an_admin_key_is_a_separate_tenant_and_does_not_inherit_rows() -> None:
     )
     scoped = client.get("/api/traces/rid_t", headers=auth("sk-ops-33333333"))
     assert scoped.json()["attempts"] == [], "admin is a tenant too: no implicit cross-read"
+
+
+# --- the gateway must actually run the verified cascade ----------------------
+
+
+def test_a_verifiable_request_drafts_with_the_small_model_and_serves_it() -> None:
+    """main.py shipped StrongOnlyCascade, so the gateway never drafted: J04 was built and
+    left off the request path. A request whose output a validator CAN check must be
+    attempted on the small model first."""
+    s = replace(Settings(), api_keys=KEYS, execution_mode="replay")
+    app = create_app(s)
+    recorded = _record_models(app)
+    client = TestClient(app)
+    body = {
+        "model": "cognyx-auto",
+        "messages": [{"role": "user", "content": "Give me a JSON object."}],
+        "response_format": {"type": "json_object"},
+    }
+    resp = client.post("/v1/chat/completions", json=body, headers=auth(KEYS[0]))
+    assert resp.status_code == 200, resp.text
+    assert recorded and recorded[0] == s.small_model, recorded
+
+
+def test_an_unverifiable_request_never_pays_for_a_doomed_draft() -> None:
+    s = replace(Settings(), api_keys=KEYS, execution_mode="replay")
+    app = create_app(s)
+    recorded = _record_models(app)
+    client = TestClient(app)
+    resp = client.post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
+    assert resp.status_code == 200, resp.text
+    assert recorded == [s.strong_model], recorded
+
+
+def _record_models(app: Any) -> list[str]:
+    """Swap in a provider that answers everything and remembers which model was asked."""
+    from app.providers.base import CompletionResult, Timings
+
+    seen: list[str] = []
+
+    class Recorder:
+        async def generate(self, request: Any, deadline: Any) -> CompletionResult:
+            seen.append(request.model_id)
+            return CompletionResult(
+                model_id=request.model_id,
+                model_revision=request.model_revision,
+                text='{"ok": true}',
+                finish_reason="stop",
+                input_tokens=5,
+                output_tokens=3,
+                harness_overhead_tokens=0,
+                cost_usd=None,
+                usage_source="fixture",
+                execution_mode="replay",
+                timings=Timings(),
+            )
+
+        async def stream(self, request: Any, deadline: Any):  # type: ignore[no-untyped-def]
+            raise NotImplementedError
+
+        async def health(self):  # type: ignore[no-untyped-def]
+            raise NotImplementedError
+
+        def estimate_cost(self, input_tokens: int, output_tokens: int) -> float | None:
+            return None
+
+    # The same builders main.py uses, so this exercises production wiring and not a
+    # test-only path through it.
+    from app.main import build_cascade, build_router
+
+    app.state.router = build_router(app.state.settings)
+    app.state.cascade = build_cascade(Recorder(), app.state.settings)
+    return seen
