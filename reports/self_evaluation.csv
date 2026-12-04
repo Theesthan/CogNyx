@@ -6,5 +6,5 @@ G4,NO DATA,,-,0,,,-,retention >= 98% and loss <= 2 pp,NO DATA,no paired cognyx a
 G5,NO DATA,,-,0,,,-,modeled cost reduction >= 60%,NO DATA,no cognyx and strong-only ledgers supplied
 G6,NO DATA,,-,0,,,-,p95 <= 15 ms (features + predict),NO DATA,reports/router_latency.json absent (Track B)
 G7,NO DATA,,-,0,,,-,100% of successful structured responses schema-compliant; valid rate >= 95%,NO DATA,reports/structured_eval.json absent (Track B)
-G8,NO DATA,,-,0,,,-,"load 1/10/25/50 clean (n>=200 each), faults green",NO DATA,reports/load_test.json or the fault suite result is missing
+G8,c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 4; faults 28/28,,1600 requests,1600,,,replay,"load 1/10/25/50 clean (n>=200 each), faults green",FAIL,replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)
 G9,NO DATA,,-,0,,,-,"P1 judge, drift, Pareto, ONNX",NO DATA,P1 is out of scope for this build

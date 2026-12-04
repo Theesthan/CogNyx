@@ -41,7 +41,8 @@ Operator steps:
    "passes" means. If a different model is acceptable, change the pinned pair in the run
    manifest, record why, and expect the cache to be invalidated by the policy change.
 4. When the provider returns, the breaker closes after one successful probe. Check that
-   `breaker_state` is `closed` and the error rate recovered before announcing recovery.
+   the breaker state is `closed` (`GuardedProvider.stats()`; not yet exposed on an endpoint)
+   and the error rate recovered before announcing recovery.
 
 Saturation (HTTP 429 with `retry-after`) is not an outage: the bounded queue is full and
 load was shed. Raise capacity or lower client concurrency; do not raise the queue bound

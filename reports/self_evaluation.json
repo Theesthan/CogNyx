@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T10:44:48Z",
-  "git_commit": "2788d97e856d6cfbafd8424f9ca4367399d25c07",
+  "generated_at": "2026-12-04T13:28:51Z",
+  "git_commit": "7764b064d8e7501b629f019115810f1b4badcfc1",
   "manifest_sha256": "9219f06f5543c65fc090715a62a1a2d30e12517160ce10c0fe8eb8772b8ec2aa",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
@@ -173,14 +173,109 @@
     },
     {
       "gate": "G8",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 4; faults 28/28",
+      "denominator": "1600 requests",
+      "n": 1600,
+      "mode": "replay",
       "target": "load 1/10/25/50 clean (n>=200 each), faults green",
-      "verdict": "NO DATA",
-      "note": "reports/load_test.json or the fault suite result is missing",
-      "detail": {},
+      "verdict": "FAIL",
+      "note": "replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)",
+      "detail": {
+        "levels": {
+          "1": {
+            "concurrency": 1,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 6.630299845710397,
+              "p95": 9.015199961140752,
+              "p99": 12.426600093021989,
+              "p99_descriptive_only": true
+            },
+            "rps": 144.3620397836483,
+            "wall_s": 2.7708115000277758,
+            "peak_working_set_mb_so_far": 65.159168,
+            "isolation_leaks": 1,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "10": {
+            "concurrency": 10,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 6.702400045469403,
+              "p95": 13.622000114992261,
+              "p99": 18.96309992298484,
+              "p99_descriptive_only": true
+            },
+            "rps": 132.54776690684434,
+            "wall_s": 3.0177799998782575,
+            "peak_working_set_mb_so_far": 65.343488,
+            "isolation_leaks": 1,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "25": {
+            "concurrency": 25,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 6.730400025844574,
+              "p95": 9.39629995264113,
+              "p99": 12.996000004932284,
+              "p99_descriptive_only": true
+            },
+            "rps": 141.77970319825667,
+            "wall_s": 2.821278299903497,
+            "peak_working_set_mb_so_far": 65.417216,
+            "isolation_leaks": 1,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "50": {
+            "concurrency": 50,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 6.341900210827589,
+              "p95": 8.474300149828196,
+              "p99": 11.09689986333251,
+              "p99_descriptive_only": true
+            },
+            "rps": 151.84667766882887,
+            "wall_s": 2.634236100129783,
+            "peak_working_set_mb_so_far": 65.4336,
+            "isolation_leaks": 1,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          }
+        }
+      },
       "numerator": null,
       "ci_low": null,
       "ci_high": null

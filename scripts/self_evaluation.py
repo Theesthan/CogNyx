@@ -337,10 +337,11 @@ def gate_g8(i: Inputs) -> GateRow:
     )
     ok = clean and i.fault_suite.green
     total = sum(int(levels[c]["n"]) for c in G8_LEVELS)
+    leaks = sum(int(levels[c]["isolation_leaks"]) for c in G8_LEVELS)
     measured = "; ".join(f"c{c} err {levels[c]['error_rate']:.3f}" for c in G8_LEVELS)
     return GateRow(
         "G8",
-        f"{measured}; faults {i.fault_suite.passed}/{i.fault_suite.total}",
+        f"{measured}; isolation leaks {leaks}; faults {i.fault_suite.passed}/{i.fault_suite.total}",
         f"{total} requests",
         total,
         mode,
