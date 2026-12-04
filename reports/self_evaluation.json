@@ -1,0 +1,205 @@
+{
+  "generated_at": "2026-12-04T10:44:48Z",
+  "git_commit": "2788d97e856d6cfbafd8424f9ca4367399d25c07",
+  "manifest_sha256": "9219f06f5543c65fc090715a62a1a2d30e12517160ce10c0fe8eb8772b8ec2aa",
+  "python": "3.13.13",
+  "price_table_version": "2026-12-04",
+  "suites": [
+    {
+      "name": "test_admin.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_auth.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_claude_cli.py",
+      "passed": 6,
+      "failed": 0,
+      "total": 6
+    },
+    {
+      "name": "test_contracts.py",
+      "passed": 20,
+      "failed": 0,
+      "total": 20
+    },
+    {
+      "name": "test_faults.py",
+      "passed": 28,
+      "failed": 0,
+      "total": 28
+    },
+    {
+      "name": "test_metrics.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_policies.py",
+      "passed": 27,
+      "failed": 0,
+      "total": 27
+    },
+    {
+      "name": "test_reports.py",
+      "passed": 24,
+      "failed": 0,
+      "total": 24
+    },
+    {
+      "name": "test_self_evaluation.py",
+      "passed": 12,
+      "failed": 0,
+      "total": 12
+    },
+    {
+      "name": "test_stats.py",
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    {
+      "name": "test_summary.py",
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    }
+  ],
+  "gates": [
+    {
+      "gate": "G1",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "all contract fixtures pass",
+      "verdict": "NO DATA",
+      "note": "tests/test_sdk.py not present or not run (Track A)",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G2",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "0 cross-tenant hits; all fault/scope/limit tests pass",
+      "verdict": "NO DATA",
+      "note": "tests/test_cache_isolation.py absent (Track A): no data",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G3",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": ">=100 negatives, 0 false hits, recall >= 70%",
+      "verdict": "NO DATA",
+      "note": "reports/cache_eval.json absent (Track A)",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G4",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "retention >= 98% and loss <= 2 pp",
+      "verdict": "NO DATA",
+      "note": "no paired cognyx and strong-only ledgers supplied",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G5",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "modeled cost reduction >= 60%",
+      "verdict": "NO DATA",
+      "note": "no cognyx and strong-only ledgers supplied",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G6",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "p95 <= 15 ms (features + predict)",
+      "verdict": "NO DATA",
+      "note": "reports/router_latency.json absent (Track B)",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G7",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "100% of successful structured responses schema-compliant; valid rate >= 95%",
+      "verdict": "NO DATA",
+      "note": "reports/structured_eval.json absent (Track B)",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G8",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "load 1/10/25/50 clean (n>=200 each), faults green",
+      "verdict": "NO DATA",
+      "note": "reports/load_test.json or the fault suite result is missing",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G9",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "P1 judge, drift, Pareto, ONNX",
+      "verdict": "NO DATA",
+      "note": "P1 is out of scope for this build",
+      "detail": {},
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    }
+  ],
+  "exit_code": 0,
+  "note": "FAIL and NO DATA are published results. Only a failing test suite sets exit 1."
+}

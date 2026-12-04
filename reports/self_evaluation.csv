@@ -1,0 +1,10 @@
+gate,measured,numerator,denominator,n,ci_low,ci_high,mode,target,verdict,note
+G1,NO DATA,,-,0,,,-,all contract fixtures pass,NO DATA,tests/test_sdk.py not present or not run (Track A)
+G2,NO DATA,,-,0,,,-,0 cross-tenant hits; all fault/scope/limit tests pass,NO DATA,tests/test_cache_isolation.py absent (Track A): no data
+G3,NO DATA,,-,0,,,-,">=100 negatives, 0 false hits, recall >= 70%",NO DATA,reports/cache_eval.json absent (Track A)
+G4,NO DATA,,-,0,,,-,retention >= 98% and loss <= 2 pp,NO DATA,no paired cognyx and strong-only ledgers supplied
+G5,NO DATA,,-,0,,,-,modeled cost reduction >= 60%,NO DATA,no cognyx and strong-only ledgers supplied
+G6,NO DATA,,-,0,,,-,p95 <= 15 ms (features + predict),NO DATA,reports/router_latency.json absent (Track B)
+G7,NO DATA,,-,0,,,-,100% of successful structured responses schema-compliant; valid rate >= 95%,NO DATA,reports/structured_eval.json absent (Track B)
+G8,NO DATA,,-,0,,,-,"load 1/10/25/50 clean (n>=200 each), faults green",NO DATA,reports/load_test.json or the fault suite result is missing
+G9,NO DATA,,-,0,,,-,"P1 judge, drift, Pareto, ONNX",NO DATA,P1 is out of scope for this build
