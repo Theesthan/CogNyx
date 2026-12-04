@@ -45,3 +45,6 @@ Thumbs.db
 # Track A: fetched model files (pinned and hashed in artifacts/embedding/MANIFEST.json)
 artifacts/embedding/**/tokenizer.json
 artifacts/embedding/**/config.json
+
+# Compose secrets (Track C)
+secrets/

@@ -1,0 +1,125 @@
+{
+  "mode": "replay",
+  "auth_scope_scheme": "app.auth tenant scopes (projection of the merged state)",
+  "what_this_measures": "gateway overhead only, in-process via the ASGI transport, replay provider with zero provider latency. Not model latency, TTFT or live end-to-end latency.",
+  "hardware": {
+    "stated": {
+      "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+      "ram_gb": 15.7,
+      "gpu": "NVIDIA MX550 2GB (unused for inference)",
+      "os": "Windows 11",
+      "free_disk_gb_at_setup": 4.1
+    },
+    "measured_os": "Windows-11-10.0.26200-SP0",
+    "measured_cpu_count": 12,
+    "python": "3.13.13",
+    "note": "Intel i5-1235U, 10 cores, 15.7 GB RAM, Windows 11 per the run manifest"
+  },
+  "config": {
+    "requests_per_level": 400,
+    "warmup_requests": 20,
+    "provider_max_concurrency": 8,
+    "provider_max_queue": 64,
+    "tenants": 2
+  },
+  "levels": {
+    "1": {
+      "concurrency": 1,
+      "n": 400,
+      "ok": 400,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 400
+      },
+      "latency_ms": {
+        "p50": 5.438300082460046,
+        "p95": 9.135199943557382,
+        "p99": 14.796299859881401,
+        "p99_descriptive_only": true
+      },
+      "rps": 191.1493182481537,
+      "wall_s": 2.092604900011793,
+      "peak_working_set_mb_so_far": 65.171456,
+      "isolation_leaks": 0,
+      "requests_without_ledger_rows": 0,
+      "queue_bounded": true,
+      "peak_queue_depth_so_far": 1,
+      "shed_total_so_far": 0
+    },
+    "10": {
+      "concurrency": 10,
+      "n": 400,
+      "ok": 400,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 400
+      },
+      "latency_ms": {
+        "p50": 6.186499958857894,
+        "p95": 8.077299920842052,
+        "p99": 11.113899992778897,
+        "p99_descriptive_only": true
+      },
+      "rps": 155.94568053103,
+      "wall_s": 2.5649957000277936,
+      "peak_working_set_mb_so_far": 65.507328,
+      "isolation_leaks": 0,
+      "requests_without_ledger_rows": 0,
+      "queue_bounded": true,
+      "peak_queue_depth_so_far": 1,
+      "shed_total_so_far": 0
+    },
+    "25": {
+      "concurrency": 25,
+      "n": 400,
+      "ok": 400,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 400
+      },
+      "latency_ms": {
+        "p50": 5.09830005466938,
+        "p95": 6.715199910104275,
+        "p99": 7.97539995983243,
+        "p99_descriptive_only": true
+      },
+      "rps": 193.93029214072087,
+      "wall_s": 2.062596800038591,
+      "peak_working_set_mb_so_far": 65.589248,
+      "isolation_leaks": 0,
+      "requests_without_ledger_rows": 0,
+      "queue_bounded": true,
+      "peak_queue_depth_so_far": 1,
+      "shed_total_so_far": 0
+    },
+    "50": {
+      "concurrency": 50,
+      "n": 400,
+      "ok": 400,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 400
+      },
+      "latency_ms": {
+        "p50": 4.071899922564626,
+        "p95": 7.490500109270215,
+        "p99": 58.910399908199906,
+        "p99_descriptive_only": true
+      },
+      "rps": 168.9416489796025,
+      "wall_s": 2.3676814001519233,
+      "peak_working_set_mb_so_far": 65.744896,
+      "isolation_leaks": 0,
+      "requests_without_ledger_rows": 0,
+      "queue_bounded": true,
+      "peak_queue_depth_so_far": 1,
+      "shed_total_so_far": 0
+    }
+  },
+  "caveats": [
+    "p99 on fewer than 1000 samples is descriptive only.",
+    "peak memory is the whole harness process (client + app), monotonic across levels.",
+    "concurrency interleaves at awaits on one event loop; the replay provider never blocks."
+  ],
+  "generated_at": "2026-12-04T10:49:17Z"
+}
