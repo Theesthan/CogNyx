@@ -18,6 +18,14 @@ dev = [
     "mypy>=1.13",
 ]
 
+# Track A: the semantic cache. ONNX Runtime plus the Rust tokenizers library only; torch,
+# transformers and sentence-transformers are deliberately NOT used (disk budget).
+cache = [
+    "onnxruntime>=1.20",
+    "tokenizers>=0.20",
+    "numpy>=1.26",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
