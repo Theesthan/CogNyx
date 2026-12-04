@@ -39,7 +39,6 @@ from app.providers.replay import ReplayMissError
 from app.router import Router
 from app.schemas import CacheVerdict, ChatCompletionRequest, RouteDecision
 
-
 # --- typed errors ------------------------------------------------------------
 
 
@@ -409,7 +408,9 @@ async def race_disconnect[T](
 # --- fail-safe wrappers ------------------------------------------------------
 
 
-async def guarded_call[T](factory: Callable[[], Awaitable[T]], *, timeout_s: float, fallback: T) -> T:
+async def guarded_call[T](
+    factory: Callable[[], Awaitable[T]], *, timeout_s: float, fallback: T
+) -> T:
     """Any failure or timeout yields the caller's explicit fallback. Cancellation is a
     BaseException and is never swallowed."""
     try:
