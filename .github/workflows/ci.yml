@@ -25,7 +25,7 @@ jobs:
       - name: lint
         run: uv run ruff check .
       - name: types
-        run: uv run mypy app
+        run: uv run mypy app app_eval
       - name: tests
         run: uv run pytest -q
       - name: no live provider call escaped into CI

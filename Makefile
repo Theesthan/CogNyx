@@ -10,7 +10,7 @@ lint:
 	cd backend && uv run ruff check .
 
 types:
-	cd backend && uv run mypy app
+	cd backend && uv run mypy app app_eval
 
 serve:
 	cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8800 --reload
