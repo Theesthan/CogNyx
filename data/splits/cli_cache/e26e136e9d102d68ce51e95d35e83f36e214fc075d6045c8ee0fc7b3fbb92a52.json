@@ -1,0 +1,1 @@
+{"text": "{\"sum\":42,\"is_even\":true}", "input_tokens": 2, "output_tokens": 16, "harness_overhead_tokens": 19783, "cost_usd_first_call": 0.07929599999999999, "model_id": "claude-sonnet-5-5"}

@@ -8,6 +8,9 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
     "httpx>=0.27",
+    "jsonschema>=4.23",
+    "numpy>=2.0",
+    "lightgbm>=4.5",
 ]
 
 [project.optional-dependencies]
@@ -16,6 +19,8 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.7",
     "mypy>=1.13",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
 ]
 
 # Track A: the semantic cache. ONNX Runtime plus the Rust tokenizers library only; torch,
@@ -54,7 +59,12 @@ disallow_untyped_defs = true
 module = "tests.*"
 disallow_untyped_defs = false
 
-# onnxruntime ships no type stubs; the two small wrappers in app/cache are fully typed.
+# Neither Track A's nor Track B's third-party libraries ship type stubs. Both override
+# blocks must survive the merge: the app code wrapping them stays fully typed.
 [[tool.mypy.overrides]]
 module = "onnxruntime"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["lightgbm", "sklearn.*", "scipy.*", "jsonschema.*"]
 ignore_missing_imports = true
