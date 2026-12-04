@@ -416,3 +416,102 @@ def test_a_perfect_judge_lowers_tau_but_a_latency_cap_can_veto_every_attempt() -
         max_latency_ratio=0.7,
     )
     assert math.isinf(tight.tau)  # every attempt pushes mean latency above 0.75x of strong-only
+
+
+# --- models and artifacts ----------------------------------------------------
+
+import lightgbm as lgb  # noqa: E402
+
+from app.router import artifacts as A  # noqa: E402
+from app.router import classifier as M  # noqa: E402
+
+
+def test_constant_model_scores_its_base_rate() -> None:
+    model = M.ConstantModel(p=0.7)
+    assert M.CalibratedModel(model, C.PlattScaler(1.0, 0.0)).predict_proba([0.0] * 18) == (
+        pytest.approx(0.7)
+    )
+
+
+def test_token_count_heuristic_is_monotone_decreasing_in_length() -> None:
+    model = M.TokenCountModel()
+    short, long_ = [10.0] + [0.0] * 17, [1000.0] + [0.0] * 17
+    assert model.score(short) > model.score(long_)
+
+
+def test_linear_model_standardises_then_applies_coefficients() -> None:
+    model = M.LinearModel(mean=[1.0, 2.0], scale=[2.0, 4.0], coef=[0.5, -1.0], intercept=0.25)
+    assert model.score([3.0, 6.0]) == pytest.approx(0.5 * 1.0 - 1.0 * 1.0 + 0.25)
+    assert M.model_from_doc(model.to_doc()) == model
+
+
+def test_lightgbm_model_round_trips_as_text_never_pickle() -> None:
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=(300, 4))
+    y = (x[:, 0] + 0.2 * rng.normal(size=300) > 0).astype(int)
+    booster = lgb.train(
+        {"objective": "binary", "num_leaves": 4, "min_data_in_leaf": 5, "verbosity": -1, "seed": 1},
+        lgb.Dataset(x, label=y),
+        num_boost_round=20,
+    )
+    model = M.LightGbmModel(model_str=booster.model_to_string())
+    doc = model.to_doc()
+    assert doc["kind"] == "lightgbm_text"
+    json.dumps(doc)  # plain JSON, no binary payload
+    again = M.model_from_doc(doc)
+    row = list(x[0])
+    assert again.score(row) == pytest.approx(model.score(row))
+    assert model.score(list(x[y == 1][0])) > model.score(list(x[y == 0][0]))
+
+
+def test_unknown_model_kind_is_refused() -> None:
+    with pytest.raises(ValueError, match="kind"):
+        M.model_from_doc({"kind": "pickle", "blob": "00"})
+
+
+def test_ood_envelope_counts_features_outside_the_expanded_training_range() -> None:
+    rows = [[0.0, 10.0], [1.0, 20.0], [2.0, 30.0]]
+    env = M.fit_envelope(rows, margin=0.5)
+    assert env.violations([1.0, 20.0]) == 0
+    assert env.violations([2.9, 20.0]) == 0  # inside hi + 0.5 * range
+    assert env.violations([3.5, 20.0]) == 1
+    assert env.violations([-5.0, 99.0]) == 2
+
+
+def _artifact_doc(vocab: F.DomainVocab) -> dict[str, object]:
+    return {
+        "status": "pilot",
+        "model": M.ConstantModel(p=0.5).to_doc(),
+        "scaler": C.PlattScaler(1.0, 0.0).to_dict(),
+        "tau": 0.6,
+        "envelope": {"lo": [0.0] * 18, "hi": [1.0] * 18, "margin": 0.5},
+        "feature_schema_hash": F.FEATURE_SCHEMA_HASH,
+        "vocab_sha256": vocab.sha256,
+    }
+
+
+def test_artifact_round_trips_and_verifies_hashes(tmp_path: Path) -> None:
+    vocab = F.fit_domain_vocab(["a b", "a b"], min_df=2)
+    A.save_artifact(tmp_path, _artifact_doc(vocab), vocab)
+    loaded = A.load_artifact(tmp_path)
+    assert loaded.status == "pilot"
+    assert loaded.tau == 0.6
+    assert loaded.vocab == vocab
+    assert len(loaded.sha256) == 64
+    assert loaded.predict([0.0] * 18) == pytest.approx(0.5)
+
+
+def test_artifact_load_rejects_edits_and_a_stale_feature_schema(tmp_path: Path) -> None:
+    vocab = F.fit_domain_vocab(["a b", "a b"], min_df=2)
+    A.save_artifact(tmp_path, _artifact_doc(vocab), vocab)
+    path = tmp_path / "router_model.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["tau"] = 0.01  # someone lowered the threshold by hand
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="hash"):
+        A.load_artifact(tmp_path)
+
+    stale = _artifact_doc(vocab) | {"feature_schema_hash": "0" * 64}
+    A.save_artifact(tmp_path, stale, vocab)
+    with pytest.raises(ValueError, match="feature schema"):
+        A.load_artifact(tmp_path)
