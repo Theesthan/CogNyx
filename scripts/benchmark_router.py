@@ -147,6 +147,42 @@ def hardware() -> dict[str, Any]:
     }
 
 
+def write_gate_evidence(doc: dict[str, Any], sized_run: dict[str, Any], sized: float) -> Path:
+    """Publish reports/router_latency.json, which scripts/self_evaluation.py reads for G6.
+
+    The detailed artifact stays in artifacts/router/; the gate EVIDENCE belongs in reports/,
+    where this repo keeps published numbers. The evidence names the model it timed, because
+    the production-sized run carries synthetic weights and a bare millisecond figure would
+    read as a measurement of the shipped router.
+    """
+    mixture = sized_run["mixture_equal_weight"]
+    evidence = {
+        "gate": "G6",
+        "mode": "replay",
+        "execution_mode": "replay",
+        "p50_ms": mixture["p50_ms"],
+        "p95_ms": sized,
+        "p99_ms": mixture["p99_ms"],
+        "n": mixture["n"],
+        "model": sized_run["model"],
+        "weights": "synthetic",
+        "excluded": doc["excluded"],
+        "hardware": doc["hardware"],
+        "note": (
+            "Feature extraction plus predict only, warm, single thread, in process. The "
+            "production-sized model carries SYNTHETIC weights, so this measures the latency "
+            "of a model of that SHAPE and never the trained router, which does not exist: "
+            "the pilot had insufficient label variance to train one. The machine was not "
+            "guaranteed idle, and repeated runs on it have varied by more than 2x."
+        ),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    out = ROOT / "reports" / "router_latency.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return out
+
+
 def main() -> int:
     global REPS  # noqa: PLW0603
     ap = argparse.ArgumentParser(description=__doc__)
@@ -182,6 +218,7 @@ def main() -> int:
         "excluded": "embedding, NLI, provider, request parsing, network",
     }
     args.out.write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+    write_gate_evidence(doc, runs[0], sized)
     print(json.dumps(doc["hardware"], indent=1))
     for run in runs:
         print(f"\n{run['model']} [{run['status']}]")

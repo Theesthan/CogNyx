@@ -143,6 +143,12 @@ def gate_g3(i: Inputs) -> GateRow:
     mode = str(d.get("mode", "replay"))
     if neg < GATE_TARGETS["G3_min_negatives"] or para <= 0:
         return _no_data("G3", t, f"only {neg} negatives and {para} paraphrases", mode=mode)
+    if not d.get("models_present", False):
+        # An exact-only run says nothing about semantic reuse: its recall is meaningless and
+        # its zero false hits are trivially zero. Refuse to grade it rather than pass it.
+        return _no_data(
+            "G3", t, "the pinned semantic models were absent: exact-only run", mode=mode
+        )
     ci = wilson_interval(fh, neg)
     recall = rate(hits, para)
     ok = fh == 0 and recall.value is not None and recall.value >= GATE_TARGETS["G3_min_recall"]
@@ -277,6 +283,13 @@ def gate_g6(i: Inputs) -> GateRow:
         return _no_data("G6", t, "reports/router_latency.json absent (Track B)")
     p95 = float(d["p95_ms"])
     ok = p95 <= GATE_TARGETS["G6"]
+    # The latency is real; the model behind it may not be. A production-sized benchmark run
+    # on SYNTHETIC weights measures the shape of the model, never the shipped router, and a
+    # row that printed only the milliseconds would read as the latter.
+    model = str(d.get("model", "")) or "unnamed model"
+    note = f"measured on: {model}."
+    if str(d.get("weights", "")).lower() == "synthetic" or "synthetic" in model.lower():
+        note += " SYNTHETIC weights: a latency measurement only, not the trained router."
     return GateRow(
         "G6",
         f"p95 {p95:.2f} ms",
@@ -285,6 +298,7 @@ def gate_g6(i: Inputs) -> GateRow:
         str(d.get("mode", "replay")),
         t,
         "PASS" if ok else "FAIL",
+        note=note,
     )
 
 

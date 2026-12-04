@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T13:28:51Z",
-  "git_commit": "7764b064d8e7501b629f019115810f1b4badcfc1",
-  "manifest_sha256": "9219f06f5543c65fc090715a62a1a2d30e12517160ce10c0fe8eb8772b8ec2aa",
+  "generated_at": "2026-12-04T19:57:51Z",
+  "git_commit": "c04e820e0910aaa721d25731122ae3fa571bc41b",
+  "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
   "suites": [
@@ -18,10 +18,34 @@
       "total": 17
     },
     {
-      "name": "test_claude_cli.py",
-      "passed": 6,
+      "name": "test_cache_isolation.py",
+      "passed": 12,
       "failed": 0,
-      "total": 6
+      "total": 12
+    },
+    {
+      "name": "test_cache_units.py",
+      "passed": 161,
+      "failed": 0,
+      "total": 161
+    },
+    {
+      "name": "test_cascade.py",
+      "passed": 72,
+      "failed": 0,
+      "total": 72
+    },
+    {
+      "name": "test_cascade_engine.py",
+      "passed": 25,
+      "failed": 0,
+      "total": 25
+    },
+    {
+      "name": "test_claude_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "total": 11
     },
     {
       "name": "test_contracts.py",
@@ -30,10 +54,28 @@
       "total": 20
     },
     {
+      "name": "test_eval_runner.py",
+      "passed": 15,
+      "failed": 0,
+      "total": 15
+    },
+    {
+      "name": "test_evalset.py",
+      "passed": 12,
+      "failed": 0,
+      "total": 12
+    },
+    {
       "name": "test_faults.py",
       "passed": 28,
       "failed": 0,
       "total": 28
+    },
+    {
+      "name": "test_integration_wiring.py",
+      "passed": 18,
+      "failed": 0,
+      "total": 18
     },
     {
       "name": "test_metrics.py",
@@ -54,10 +96,22 @@
       "total": 24
     },
     {
-      "name": "test_self_evaluation.py",
-      "passed": 12,
+      "name": "test_router.py",
+      "passed": 101,
       "failed": 0,
-      "total": 12
+      "total": 101
+    },
+    {
+      "name": "test_sdk.py",
+      "passed": 52,
+      "failed": 0,
+      "total": 52
+    },
+    {
+      "name": "test_self_evaluation.py",
+      "passed": 14,
+      "failed": 0,
+      "total": 14
     },
     {
       "name": "test_stats.py",
@@ -75,13 +129,13 @@
   "gates": [
     {
       "gate": "G1",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "52/52 tests",
+      "denominator": "tests",
+      "n": 52,
+      "mode": "replay",
       "target": "all contract fixtures pass",
-      "verdict": "NO DATA",
-      "note": "tests/test_sdk.py not present or not run (Track A)",
+      "verdict": "PASS",
+      "note": "replay fixtures only; live mode was not exercised",
       "detail": {},
       "numerator": null,
       "ci_low": null,
@@ -89,13 +143,13 @@
     },
     {
       "gate": "G2",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "40/40 tests",
+      "denominator": "tests",
+      "n": 40,
+      "mode": "replay",
       "target": "0 cross-tenant hits; all fault/scope/limit tests pass",
-      "verdict": "NO DATA",
-      "note": "tests/test_cache_isolation.py absent (Track A): no data",
+      "verdict": "PASS",
+      "note": "",
       "detail": {},
       "numerator": null,
       "ci_low": null,
@@ -103,17 +157,30 @@
     },
     {
       "gate": "G3",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "0 false hits; recall 0.61",
+      "denominator": "244 negatives; 92 paraphrases",
+      "n": 244,
+      "mode": "replay",
       "target": ">=100 negatives, 0 false hits, recall >= 70%",
-      "verdict": "NO DATA",
-      "note": "reports/cache_eval.json absent (Track A)",
-      "detail": {},
-      "numerator": null,
-      "ci_low": null,
-      "ci_high": null
+      "verdict": "FAIL",
+      "note": "Zero observed false hits is not proof of zero risk.",
+      "detail": {
+        "false_hit_ci": [
+          0.0,
+          0.015499661916827669
+        ],
+        "recall": {
+          "numerator": 56,
+          "denominator": 92,
+          "n": 92,
+          "value": 0.6086956521739131,
+          "ci_low": 0.5065341915409213,
+          "ci_high": 0.7021437673100305
+        }
+      },
+      "numerator": 0,
+      "ci_low": 0.0,
+      "ci_high": 0.015499661916827669
     },
     {
       "gate": "G4",
@@ -145,13 +212,13 @@
     },
     {
       "gate": "G6",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "p95 46.49 ms",
+      "denominator": "6000 predictions",
+      "n": 6000,
+      "mode": "replay",
       "target": "p95 <= 15 ms (features + predict)",
-      "verdict": "NO DATA",
-      "note": "reports/router_latency.json absent (Track B)",
+      "verdict": "FAIL",
+      "note": "measured on: production-sized LightGBM, SYNTHETIC weights (latency only). SYNTHETIC weights: a latency measurement only, not the trained router.",
       "detail": {},
       "numerator": null,
       "ci_low": null,
@@ -173,12 +240,12 @@
     },
     {
       "gate": "G8",
-      "measured": "c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 4; faults 28/28",
+      "measured": "c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 0; faults 28/28",
       "denominator": "1600 requests",
       "n": 1600,
       "mode": "replay",
       "target": "load 1/10/25/50 clean (n>=200 each), faults green",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "note": "replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)",
       "detail": {
         "levels": {
@@ -191,15 +258,15 @@
               "200": 400
             },
             "latency_ms": {
-              "p50": 6.630299845710397,
-              "p95": 9.015199961140752,
-              "p99": 12.426600093021989,
+              "p50": 2.5231000036001205,
+              "p95": 4.526000004261732,
+              "p99": 5.138400010764599,
               "p99_descriptive_only": true
             },
-            "rps": 144.3620397836483,
-            "wall_s": 2.7708115000277758,
-            "peak_working_set_mb_so_far": 65.159168,
-            "isolation_leaks": 1,
+            "rps": 354.2007455581669,
+            "wall_s": 1.129303100053221,
+            "peak_working_set_mb_so_far": 95.633408,
+            "isolation_leaks": 0,
             "requests_without_ledger_rows": 0,
             "queue_bounded": true,
             "peak_queue_depth_so_far": 1,
@@ -214,15 +281,15 @@
               "200": 400
             },
             "latency_ms": {
-              "p50": 6.702400045469403,
-              "p95": 13.622000114992261,
-              "p99": 18.96309992298484,
+              "p50": 2.3910999298095703,
+              "p95": 3.66239994764328,
+              "p99": 4.204299999400973,
               "p99_descriptive_only": true
             },
-            "rps": 132.54776690684434,
-            "wall_s": 3.0177799998782575,
-            "peak_working_set_mb_so_far": 65.343488,
-            "isolation_leaks": 1,
+            "rps": 387.2772454435675,
+            "wall_s": 1.0328517998568714,
+            "peak_working_set_mb_so_far": 95.956992,
+            "isolation_leaks": 0,
             "requests_without_ledger_rows": 0,
             "queue_bounded": true,
             "peak_queue_depth_so_far": 1,
@@ -237,15 +304,15 @@
               "200": 400
             },
             "latency_ms": {
-              "p50": 6.730400025844574,
-              "p95": 9.39629995264113,
-              "p99": 12.996000004932284,
+              "p50": 2.3008999414741993,
+              "p95": 3.4731999039649963,
+              "p99": 4.168300190940499,
               "p99_descriptive_only": true
             },
-            "rps": 141.77970319825667,
-            "wall_s": 2.821278299903497,
-            "peak_working_set_mb_so_far": 65.417216,
-            "isolation_leaks": 1,
+            "rps": 401.85387250496046,
+            "wall_s": 0.9953866999130696,
+            "peak_working_set_mb_so_far": 95.977472,
+            "isolation_leaks": 0,
             "requests_without_ledger_rows": 0,
             "queue_bounded": true,
             "peak_queue_depth_so_far": 1,
@@ -260,15 +327,15 @@
               "200": 400
             },
             "latency_ms": {
-              "p50": 6.341900210827589,
-              "p95": 8.474300149828196,
-              "p99": 11.09689986333251,
+              "p50": 2.2934998851269484,
+              "p95": 3.5260000731796026,
+              "p99": 4.291499964892864,
               "p99_descriptive_only": true
             },
-            "rps": 151.84667766882887,
-            "wall_s": 2.634236100129783,
-            "peak_working_set_mb_so_far": 65.4336,
-            "isolation_leaks": 1,
+            "rps": 401.3686268824296,
+            "wall_s": 0.9965900999959558,
+            "peak_working_set_mb_so_far": 96.161792,
+            "isolation_leaks": 0,
             "requests_without_ledger_rows": 0,
             "queue_bounded": true,
             "peak_queue_depth_so_far": 1,

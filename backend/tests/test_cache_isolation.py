@@ -21,6 +21,7 @@ import importlib.util
 import json
 import math
 import statistics
+import time
 from collections import Counter
 from dataclasses import dataclass, replace
 from typing import Any
@@ -270,6 +271,39 @@ def report(title: str, outcomes: list[Outcome]) -> Summary:
     return s
 
 
+def write_g3_evidence(s: Summary) -> dict[str, Any]:
+    """Publish reports/cache_eval.json, the G3 evidence scripts/self_evaluation.py reads.
+
+    execution_mode is replay: every answer here is fixture text, never a model generation.
+    Whether the pinned MiniLM and NLI models are real is a DIFFERENT axis, reported
+    separately, because an exact-only run cannot establish anything about semantic reuse and
+    its recall number would be meaningless. The reader fails closed on models_present=false.
+    """
+    doc: dict[str, Any] = {
+        "gate": "G3",
+        "mode": "replay",
+        "execution_mode": "replay",
+        "semantic_mode": MODE_LABEL,
+        "models_present": HAVE_MODELS,
+        "split": "heldout",
+        "negatives": len(s.negatives),
+        "eligible_negatives": len(s.exercised),
+        "false_hits": len(s.false_hits),
+        "paraphrases": len(s.paraphrases),
+        "paraphrase_hits": sum(o.correct_hit for o in s.paraphrases),
+        "cross_pair_hits": len(s.cross_pair_hits),
+        "note": (
+            "Zero observed false hits is not proof of zero risk: it is a count over a "
+            "finite, template-generated set, reported with its denominator."
+        ),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    path = REPO_ROOT / "reports" / "cache_eval.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    return doc
+
+
 @pytest.fixture(scope="module")
 def heldout() -> tuple[LayeredCache, list[Outcome]]:
     return run_split("heldout")
@@ -334,6 +368,28 @@ def test_g3_zero_false_hits_on_heldout_negatives(
     assert not s.false_hits, [o.pair["pair_id"] for o in s.false_hits]
     # A paraphrase that hits an entry stored by a different pair asking the same thing is a
     # shared-index effect, not a safety failure; it is printed above and not asserted.
+
+
+def test_g3_evidence_is_published_for_the_gate_reader(
+    heldout: tuple[LayeredCache, list[Outcome]],
+) -> None:
+    """Write reports/cache_eval.json, which scripts/self_evaluation.py reads for G3.
+
+    The measurement and its published evidence come from the SAME run here, so the file can
+    never drift from the number the suite asserts. Without this file G3 reads NO DATA, which
+    is correct behaviour and not a passing grade.
+    """
+    s = summarize(heldout[1])
+    doc = write_g3_evidence(s)
+    assert doc["negatives"] >= 100
+    assert doc["false_hits"] == len(s.false_hits)
+    assert doc["paraphrases"] == len(s.paraphrases)
+    assert doc["paraphrase_hits"] == sum(o.correct_hit for o in s.paraphrases)
+    assert doc["mode"] == "replay", "execution_mode is the stamp; fixtures are replay"
+    assert doc["semantic_mode"] == MODE_LABEL
+    assert doc["models_present"] is HAVE_MODELS
+    on_disk = json.loads((REPO_ROOT / "reports" / "cache_eval.json").read_text(encoding="utf-8"))
+    assert on_disk == doc
 
 
 def test_guard_intent_negatives_never_reach_a_hit(

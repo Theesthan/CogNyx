@@ -1,0 +1,16 @@
+{
+  "gate": "G3",
+  "mode": "replay",
+  "execution_mode": "replay",
+  "semantic_mode": "semantic ON: real MiniLM + real NLI",
+  "models_present": true,
+  "split": "heldout",
+  "negatives": 244,
+  "eligible_negatives": 171,
+  "false_hits": 0,
+  "paraphrases": 92,
+  "paraphrase_hits": 56,
+  "cross_pair_hits": 2,
+  "note": "Zero observed false hits is not proof of zero risk: it is a count over a finite, template-generated set, reported with its denominator.",
+  "generated_at": "2026-12-04T19:59:36Z"
+}

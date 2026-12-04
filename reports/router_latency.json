@@ -1,0 +1,28 @@
+{
+  "gate": "G6",
+  "mode": "replay",
+  "execution_mode": "replay",
+  "p50_ms": 6.5288,
+  "p95_ms": 46.4898,
+  "p99_ms": 65.9613,
+  "n": 6000,
+  "model": "production-sized LightGBM, SYNTHETIC weights (latency only)",
+  "weights": "synthetic",
+  "excluded": "embedding, NLI, provider, request parsing, network",
+  "hardware": {
+    "cpu_reported_by_os": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "logical_cores": 12,
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.13",
+    "recorded_in_manifest": {
+      "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+      "ram_gb": 15.7,
+      "gpu": "NVIDIA MX550 2GB (unused for inference)",
+      "os": "Windows 11",
+      "free_disk_gb_at_setup": 4.1
+    },
+    "note": "single thread, in process, machine otherwise idle was NOT guaranteed"
+  },
+  "note": "Feature extraction plus predict only, warm, single thread, in process. The production-sized model carries SYNTHETIC weights, so this measures the latency of a model of that SHAPE and never the trained router, which does not exist: the pilot had insufficient label variance to train one. The machine was not guaranteed idle, and repeated runs on it have varied by more than 2x.",
+  "generated_at": "2026-12-04T19:53:23Z"
+}

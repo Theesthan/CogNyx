@@ -141,6 +141,7 @@ def test_g3_needs_at_least_100_negatives(ev: Any) -> None:
                 "paraphrase_hits": 8,
                 "paraphrases": 10,
                 "mode": "replay",
+                "models_present": True,
             }
         )
     )
@@ -153,6 +154,7 @@ def test_g3_needs_at_least_100_negatives(ev: Any) -> None:
                 "paraphrase_hits": 8,
                 "paraphrases": 10,
                 "mode": "replay",
+                "models_present": True,
             }
         )
     )
@@ -168,6 +170,7 @@ def test_g3_needs_at_least_100_negatives(ev: Any) -> None:
                 "paraphrase_hits": 8,
                 "paraphrases": 10,
                 "mode": "replay",
+                "models_present": True,
             }
         )
     )
@@ -240,3 +243,44 @@ def test_csv_rows_include_numerator_denominator_and_ci_columns(ev: Any) -> None:
     first = csv_text.splitlines()[0]
     for col in ("gate", "measured", "numerator", "denominator", "n", "ci_low", "ci_high", "mode"):
         assert col in first
+
+
+def test_g3_fails_closed_when_the_semantic_models_were_absent(ev: Any) -> None:
+    """An exact-only run cannot establish anything about semantic reuse: its paraphrase
+    recall is meaningless and its zero false hits are trivially zero. The evidence says
+    which run it was, and the reader must refuse to grade it."""
+    exact_only = ev.evaluate_gates(
+        ev.Inputs(
+            cache_eval={
+                "false_hits": 0,
+                "negatives": 244,
+                "paraphrase_hits": 0,
+                "paraphrases": 92,
+                "mode": "replay",
+                "models_present": False,
+            }
+        )
+    )
+    row = {r.gate: r for r in exact_only}["G3"]
+    assert row.verdict == "NO DATA", row
+    assert "model" in row.measured.lower() or "model" in (row.note or "").lower()
+
+
+def test_g6_carries_the_synthetic_weights_caveat_into_the_row(ev: Any) -> None:
+    """The production-sized router benchmark times a model with SYNTHETIC weights: the
+    latency is real, the model was never trained. A row that prints only "p95 124 ms" would
+    read as a measurement of the shipped router, which it is not."""
+    rows = ev.evaluate_gates(
+        ev.Inputs(
+            router_latency={
+                "p95_ms": 124.4193,
+                "n": 2000,
+                "mode": "replay",
+                "model": "production-sized LightGBM, SYNTHETIC weights (latency only)",
+                "weights": "synthetic",
+            }
+        )
+    )
+    g6 = {r.gate: r for r in rows}["G6"]
+    assert g6.verdict == "FAIL"
+    assert "synthetic" in (g6.note or "").lower(), g6.note
