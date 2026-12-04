@@ -1,0 +1,31 @@
+{
+  "note": "U0 smoke fixture. Recorded shapes for the contract tests. execution_mode=replay and usage_source=fixture, so nothing here can be mistaken for a model measurement.",
+  "entries": [
+    {
+      "request": {
+        "model_id": "claude-sonnet-5-5",
+        "model_revision": "cli-unversioned",
+        "messages": [{"role": "user", "content": "2+2?"}],
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_output_tokens": null,
+        "stop": null,
+        "response_format": null
+      },
+      "response": {"text": "4", "input_tokens": 7, "output_tokens": 1, "cost_usd": null}
+    },
+    {
+      "request": {
+        "model_id": "claude-haiku-5-5",
+        "model_revision": "cli-unversioned",
+        "messages": [{"role": "user", "content": "2+2?"}],
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_output_tokens": null,
+        "stop": null,
+        "response_format": null
+      },
+      "response": {"text": "4", "input_tokens": 7, "output_tokens": 1, "cost_usd": null}
+    }
+  ]
+}

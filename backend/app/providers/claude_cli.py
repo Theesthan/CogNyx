@@ -1,0 +1,253 @@
+"""Claude Code CLI as a model provider (ADR 0001).
+
+The CLI is the maintainer's zero-key path to a real small/strong pair, because the build
+machine cannot host weights. What it costs is measured, not assumed:
+
+- ~19.6k input tokens of harness preamble per call, reported here as
+  `harness_overhead_tokens` and never folded into the user's prompt tokens.
+- `cache_read_input_tokens` is 0 on every call: the preamble is not byte-stable across
+  processes, so the 1h ephemeral cache can never be reused. Every call pays it again.
+- ~21s of process boot against ~1.7s of API time, which is why a disk cache keyed by a
+  content hash exists: a rerun of the same request costs nothing and takes milliseconds.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import tempfile
+from collections.abc import AsyncIterator, Awaitable, Callable
+from pathlib import Path
+
+from app.providers.base import (
+    CompletionResult,
+    Deadline,
+    HealthStatus,
+    ProviderError,
+    ProviderRequest,
+    StreamEvent,
+    Timings,
+)
+
+Runner = Callable[[list[str], str, dict[str, str]], Awaitable[tuple[int, str, str]]]
+
+# Measured in ADR 0001. --tools "" drops the built-in tool definitions, --strict-mcp-config
+# skips MCP servers, and an empty hooks object stops plugin hooks, which together cut boot
+# from ~35s to ~21s. MAX_THINKING_TOKENS=0 stops haiku spending its output budget thinking.
+BASE_FLAGS = (
+    "-p",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--settings",
+    '{"hooks":{}}',
+    "--output-format",
+    "json",
+)
+
+SYSTEM_PROMPT = (
+    "You are a model being evaluated through an API gateway. Answer the user's request "
+    "directly and completely. No preamble, no commentary, no questions back."
+)
+
+
+async def _subprocess_runner(
+    argv: list[str], cwd: str, env: dict[str, str]
+) -> tuple[int, str, str]:
+    """Run the CLI. stdout is captured separately because stderr carries hook noise
+    that would corrupt a merged JSON stream (measured)."""
+    proc = await asyncio.create_subprocess_exec(  # noqa: S603
+        *argv,
+        cwd=cwd,
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await proc.communicate()
+    return proc.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
+class ClaudeCliAdapter:
+    name = "claude_cli"
+
+    def __init__(
+        self,
+        runner: Runner | None = None,
+        cache_dir: Path | None = None,
+        executable: str = "claude",
+    ) -> None:
+        self._runner: Runner = runner or _subprocess_runner
+        self._cache_dir = cache_dir
+        self._executable = executable
+        if self._cache_dir is not None:
+            self._cache_dir.mkdir(parents=True, exist_ok=True)
+
+    # --- cache ---------------------------------------------------------------
+
+    def _cache_path(self, request: ProviderRequest) -> Path | None:
+        if self._cache_dir is None:
+            return None
+        return self._cache_dir / f"{request.cache_key()}.json"
+
+    def _read_cache(self, request: ProviderRequest) -> CompletionResult | None:
+        path = self._cache_path(request)
+        if path is None or not path.exists():
+            return None
+        with path.open(encoding="utf-8") as fh:
+            doc = json.load(fh)
+        return CompletionResult(
+            model_id=request.model_id,
+            model_revision=request.model_revision,
+            text=doc["text"],
+            finish_reason="stop",
+            input_tokens=doc["input_tokens"],
+            output_tokens=doc["output_tokens"],
+            harness_overhead_tokens=doc["harness_overhead_tokens"],
+            # Already paid once. Billing it again would double count the same spend.
+            cost_usd=0.0,
+            usage_source="fixture",
+            execution_mode="live",
+            timings=Timings(),
+        )
+
+    def _write_cache(self, request: ProviderRequest, result: CompletionResult) -> None:
+        path = self._cache_path(request)
+        if path is None:
+            return
+        with path.open("w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "text": result.text,
+                    "input_tokens": result.input_tokens,
+                    "output_tokens": result.output_tokens,
+                    "harness_overhead_tokens": result.harness_overhead_tokens,
+                    "cost_usd_first_call": result.cost_usd,
+                    "model_id": request.model_id,
+                },
+                fh,
+            )
+
+    # --- generation ----------------------------------------------------------
+
+    def _argv(self, request: ProviderRequest) -> list[str]:
+        prompt = self._render_prompt(request)
+        return [
+            self._executable,
+            *BASE_FLAGS,
+            "--model",
+            request.model_id,
+            "--system-prompt",
+            SYSTEM_PROMPT,
+            prompt,
+        ]
+
+    @staticmethod
+    def _render_prompt(request: ProviderRequest) -> str:
+        """Flatten the messages. System messages are prepended as data, clearly fenced,
+        so a system instruction cannot be mistaken for the harness's own system prompt."""
+        parts: list[str] = []
+        for message in request.messages:
+            role = message["role"]
+            if role == "system":
+                parts.append(f"[context]\n{message['content']}\n[/context]")
+            elif role == "assistant":
+                parts.append(f"[previous assistant turn]\n{message['content']}")
+            else:
+                parts.append(message["content"])
+        if request.response_format is not None:
+            parts.append("Respond with JSON only. No prose, no code fence.")
+        return "\n\n".join(parts)
+
+    async def generate(self, request: ProviderRequest, deadline: Deadline) -> CompletionResult:
+        if deadline.expired():
+            msg = "deadline expired before the provider was invoked"
+            raise ProviderError(msg)
+
+        cached = self._read_cache(request)
+        if cached is not None:
+            return cached
+
+        env = {**os.environ, "MAX_THINKING_TOKENS": "0"}
+        if request.max_output_tokens is not None:
+            env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(request.max_output_tokens)
+
+        # An empty working directory: the CLI would otherwise load project context.
+        with tempfile.TemporaryDirectory(prefix="cognyx-cli-") as cwd:
+            code, stdout, stderr = await self._runner(self._argv(request), cwd, env)
+
+        if code != 0:
+            msg = f"claude CLI exited {code}: {stderr.strip()[:300]}"
+            raise ProviderError(msg)
+        try:
+            envelope = json.loads(stdout)
+        except ValueError as exc:
+            msg = f"claude CLI returned unparseable output: {stdout[:200]!r}"
+            raise ProviderError(msg) from exc
+        if envelope.get("is_error"):
+            msg = f"claude CLI reported an error: {str(envelope.get('result'))[:200]}"
+            raise ProviderError(msg)
+        if "result" not in envelope or "usage" not in envelope:
+            msg = "claude CLI envelope is missing result or usage; refusing to guess"
+            raise ProviderError(msg)
+
+        usage = envelope["usage"]
+        preamble = int(usage.get("cache_creation_input_tokens", 0)) + int(
+            usage.get("cache_read_input_tokens", 0)
+        )
+        result = CompletionResult(
+            model_id=request.model_id,
+            model_revision=request.model_revision,
+            text=str(envelope["result"]),
+            finish_reason="length" if envelope.get("stop_reason") == "max_tokens" else "stop",
+            input_tokens=int(usage.get("input_tokens", 0)),
+            output_tokens=int(usage.get("output_tokens", 0)),
+            harness_overhead_tokens=preamble,
+            cost_usd=envelope.get("total_cost_usd"),
+            usage_source="provider",
+            execution_mode="live",
+            timings=Timings(
+                provider_ms=float(envelope.get("duration_api_ms", 0.0)),
+                total_ms=float(envelope.get("duration_ms", 0.0)),
+            ),
+        )
+        self._write_cache(request, result)
+        return result
+
+    async def stream(
+        self, request: ProviderRequest, deadline: Deadline
+    ) -> AsyncIterator[StreamEvent]:
+        """Chunked emission of a completed response, not live generation.
+
+        The CLI is invoked per request, so there is no token stream to forward. Saying
+        otherwise in the docs or the UI would be a false claim about this provider.
+        """
+        result = await self.generate(request, deadline)
+        yield StreamEvent(delta=result.text)
+        yield StreamEvent(finish_reason=result.finish_reason)
+
+    async def health(self) -> HealthStatus:
+        try:
+            code, out, err = await self._runner(
+                [self._executable, "--version"], tempfile.gettempdir(), dict(os.environ)
+            )
+        except OSError as exc:
+            return HealthStatus(
+                ok=False, detail=f"claude CLI not runnable: {exc}", execution_mode="live"
+            )
+        if code != 0:
+            return HealthStatus(
+                ok=False, detail=f"claude --version exited {code}", execution_mode="live"
+            )
+        return HealthStatus(
+            ok=True, detail=f"claude CLI {out.strip()[:40]}", execution_mode="live"
+        )
+
+    def estimate_cost(self, input_tokens: int, output_tokens: int) -> float | None:
+        """No price table is hard-coded here.
+
+        The CLI reports list cost per call and that is what the ledger records. A modeled
+        per-token column belongs to the reporting layer, which owns the price table and
+        must state that the harness preamble is excluded from it (ADR 0001).
+        """
+        return None

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "created": "2026-12-04",
+  "execution_mode_default": "replay",
+  "model_revision": "cli-unversioned",
+  "pair": {
+    "small": {"model_id": "claude-haiku-5-5", "provider": "claude_cli"},
+    "strong": {"model_id": "claude-sonnet-5-5", "provider": "claude_cli"}
+  },
+  "revision_note": "The Claude Code CLI exposes a canonical model name but no weight revision hash, so model_revision is the literal string cli-unversioned. Any claim that depends on a pinned revision must say this. See docs/adr/0001-claude-cli-as-provider.md.",
+  "price_table_version": "2026-12-04",
+  "price_source": "total_cost_usd reported by the CLI, costBasis=list",
+  "harness_overhead_note": "Measured 19579 to 27199 input tokens of CLI preamble per call, cache_read 0 on every call. Reported separately from request tokens.",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB (unused for inference)",
+    "os": "Windows 11",
+    "free_disk_gb_at_setup": 4.1
+  },
+  "seeds": {"router_train": 20261204, "splits": 20261204},
+  "artifacts": {}
+}
