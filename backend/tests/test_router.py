@@ -616,10 +616,10 @@ def test_uncertain_labels_carry_no_y(
 
 # --- routing policy ----------------------------------------------------------
 
+from app.router import Router  # noqa: E402
 from app.router import policy as P  # noqa: E402
 from app.router.artifacts import RouterArtifact  # noqa: E402
 from app.schemas import ChatCompletionRequest, ChatMessage, JsonSchemaFormat  # noqa: E402
-from app.router import Router  # noqa: E402
 
 VOCAB = F.fit_domain_vocab(["return json", "return json"], min_df=2)
 
@@ -785,3 +785,38 @@ def test_fixed_route_mode_still_honours_the_hard_guards() -> None:
         policy(None, mode="fixed", fixed_route="strong").decide_with_context(req(), None).reason
         == "fixed_route_strong"
     )
+
+
+# --- pair assembly (the row collect_pairs.py writes) -------------------------
+
+PROMPT_ROW = {
+    "prompt_id": "p00", "group": "qa_capitals", "prompt_sha256": "ab" * 32, "task": "qa",
+    "source": "cognyx-pilot-authored", "license": "CC0-1.0", "prompt": "Capital of Canada?",
+    "expected": {"answers": ["ottawa"]},
+}
+
+
+def _call(text: str, model: str, error: str | None = None) -> dict[str, object]:
+    return {"model_id": model, "model_revision": "cli-unversioned", "text": text,
+            "finish_reason": "stop", "input_tokens": 3, "output_tokens": 2,
+            "harness_overhead_tokens": 19_000, "cost_usd": 0.004, "usage_source": "provider",
+            "wall_ms": 21_000.0, "provider_ms": 1_600.0, "from_cache": False, "error": error}
+
+
+def test_pair_row_carries_every_field_the_prd_requires() -> None:
+    row = L.build_pair(PROMPT_ROW, _call("Ottawa", "small"), _call("Ottawa.", "strong"))
+    assert row["y"] == 1
+    assert row["uncertain"] is False
+    for key in ("prompt_id", "group", "prompt_sha256", "source", "license", "task", "models",
+                "small", "strong", "y", "uncertain", "label_reason", "evaluator", "mode"):
+        assert key in row, key
+    assert row["models"] == {"small": {"id": "small", "revision": "cli-unversioned"},
+                             "strong": {"id": "strong", "revision": "cli-unversioned"}}
+    assert row["small"]["text"] == "Ottawa"
+    assert row["small"]["cost_usd"] == 0.004
+    assert row["mode"] == "live"
+
+
+def test_pair_row_for_a_failed_call_is_uncertain_with_no_label() -> None:
+    row = L.build_pair(PROMPT_ROW, _call("", "small", error="ProviderError"), _call("x", "strong"))
+    assert (row["y"], row["uncertain"], row["label_reason"]) == (None, True, "provider_failure")

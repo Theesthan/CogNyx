@@ -137,3 +137,49 @@ def make_label(
     if not strong.correct:
         return Label(None, True, "strong_incorrect_reference_unreliable")
     return Label(1, False, "both_correct")
+
+
+def _side(call: dict[str, Any]) -> dict[str, Any]:
+    keys = (
+        "text",
+        "finish_reason",
+        "input_tokens",
+        "output_tokens",
+        "harness_overhead_tokens",
+        "cost_usd",
+        "usage_source",
+        "wall_ms",
+        "provider_ms",
+        "from_cache",
+        "error",
+    )
+    return {k: call.get(k) for k in keys}
+
+
+def build_pair(
+    prompt: dict[str, Any], small: dict[str, Any], strong: dict[str, Any]
+) -> dict[str, Any]:
+    """One labeled pair row from two independently graded calls. `error` set means the call
+    produced no usable output; its text is then not graded."""
+    sg = None if small.get("error") else grade(prompt["task"], prompt["expected"], small["text"])
+    xg = None if strong.get("error") else grade(prompt["task"], prompt["expected"], strong["text"])
+    label = make_label(sg, xg, str(small.get("finish_reason")), str(strong.get("finish_reason")))
+    return {
+        "prompt_id": prompt["prompt_id"],
+        "group": prompt["group"],
+        "prompt_sha256": prompt["prompt_sha256"],
+        "source": prompt["source"],
+        "license": prompt["license"],
+        "task": prompt["task"],
+        "mode": "live",
+        "models": {
+            "small": {"id": small["model_id"], "revision": small["model_revision"]},
+            "strong": {"id": strong["model_id"], "revision": strong["model_revision"]},
+        },
+        "small": {**_side(small), "grade": sg.__dict__ if sg else None},
+        "strong": {**_side(strong), "grade": xg.__dict__ if xg else None},
+        "y": label.y,
+        "uncertain": label.uncertain,
+        "label_reason": label.reason,
+        "evaluator": sg.evaluator if sg else None,
+    }
