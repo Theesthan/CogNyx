@@ -165,9 +165,7 @@ def test_guard_bypasses_with_a_stable_reason(text: str, reason: str) -> None:
 
 def test_guard_bypasses_fullwidth_obfuscation_of_a_time_word() -> None:
     # NFKC folds fullwidth letters, so the time-sensitive check still fires.
-    assert check_request(make_input("what is the weather ｔｏｄａｙ")).reason == (
-        "time_sensitive"
-    )
+    assert check_request(make_input("what is the weather ｔｏｄａｙ")).reason == ("time_sensitive")
 
 
 def test_guard_bypasses_sampling_tools_and_unknown_model() -> None:
@@ -433,3 +431,390 @@ async def test_no_raw_text_is_logged_or_held_beyond_the_answer(
         await cache.lookup_input(make_input("something else entirely"))
     assert secret_prompt not in caplog.text
     assert secret_prompt not in repr(cache.entry_for_test(exact_key(inp)))
+
+
+# --- entity guard ------------------------------------------------------------
+
+from app.cache.entities import extract, mismatch  # noqa: E402
+
+
+def _ent(text: str):  # type: ignore[no-untyped-def]
+    got = extract(text)
+    assert got is not None, f"extraction was uncertain for {text!r}"
+    return got
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("Convert 5 km to miles", "Convert 5 kilometers to miles"),
+        ("How long is 5km?", "How long is 5 km?"),
+        ("What is ten plus two?", "What is 10 + 2?"),
+        ("What is the capital of France?", "Which city is the capital of France?"),
+        ("What does the `os.getcwd()` call return?", "What does `os.getcwd()` return?"),
+        ("Is 5 greater than 3?", "Is 5 more than 3?"),
+        ("Read /etc/hosts please", "Please read /etc/hosts"),
+        ("Why is the sky blue?", "What makes the sky blue?"),
+        ("Why does it not work?", "Why doesn't it work?"),
+        ("What is 1,000 plus 5?", "What is 1000 + 5?"),
+        ("Explain TCP", "Describe TCP"),
+    ],
+)
+def test_entities_agree_on_true_paraphrases(a: str, b: str) -> None:
+    assert mismatch(_ent(a), _ent(b)) is None
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "reason"),
+    [
+        ("Convert 5 km to miles", "Convert 5 miles to km", "numbers"),
+        ("How long is 5 km?", "How long is 50 km?", "numbers"),
+        ("Is 5 greater than 3?", "Is 3 greater than 5?", "numbers"),
+        ("Is 5 greater than 3?", "Is 5 less than 3?", "operators"),
+        ("Convert miles to km", "Convert km to miles", "units"),
+        ("What happened on January 5?", "What happened on February 5?", "dates"),
+        ("Meeting on 2024-01-05", "Meeting on 2024-01-06", "dates"),
+        ("What is the capital of France?", "What is the capital of Germany?", "proper"),
+        ("How do I enable logging?", "How do I disable logging?", "actions"),
+        ("How do I do this with sudo?", "How do I do this without sudo?", "negation"),
+        ("Why is it working?", "Why is it not working?", "negation"),
+        ("What does `get_user` return?", "What does `get_users` return?", "code"),
+        ("Open /etc/hosts", "Open /etc/passwd", "paths"),
+        ("What is error ORD-1234?", "What is error ORD-1235?", "identifiers"),
+        ("Explain HTTP", "Explain HTTPS", "identifiers"),
+        ("Is Alice taller than Bob?", "Is Bob taller than Alice?", "proper"),
+        ("Is x == 3?", "Is x != 3?", "operators"),
+        ("What is two plus three?", "What is two minus three?", "operators"),
+    ],
+)
+def test_entities_reject_meaning_changes(a: str, b: str, reason: str) -> None:
+    got = mismatch(_ent(a), _ent(b))
+    assert got == f"entity_{reason}", (a, b, got)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is x٣ plus 2?",  # Arabic-Indic digit
+        "Explain `unclosed code",
+        'Explain "unbalanced quote',
+        "word " * 400,
+        "Is 1e5 bigger than 2.3.4?",
+        "今天 5 km",
+        "café ​ 5",
+    ],
+)
+def test_uncertain_extraction_returns_none(text: str) -> None:
+    assert extract(text) is None
+
+
+# --- semantic cache, with deterministic fakes for the models -----------------
+
+import asyncio  # noqa: E402
+import time  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from app.cache.guard import check_semantic  # noqa: E402
+from app.cache.keys import text_digest  # noqa: E402
+from app.cache.layered import LayeredCache  # noqa: E402
+from app.cache.nli import ExactTextFallbackScorer, NliScores  # noqa: E402
+from app.cache.semantic import SemanticCache, SemanticPolicy  # noqa: E402
+
+TASKS = {text_digest(SYSTEM): "qa"}
+POLICY = SemanticPolicy(
+    opted_in_tenants=frozenset({"tenantA", "tenantB"}), tasks=TASKS, timeout_s=0.5
+)
+
+
+def unit(*parts: float) -> np.ndarray:
+    v = np.zeros(384, dtype=np.float32)
+    v[: len(parts)] = parts
+    return v / np.linalg.norm(v)
+
+
+class FakeEmbedder:
+    name = "fake-embedder"
+
+    def __init__(self, vectors: dict[str, np.ndarray], delay: float = 0.0, fail: bool = False):
+        self.vectors, self.delay, self.fail, self.calls = vectors, delay, fail, 0
+
+    def embed(self, texts):  # type: ignore[no-untyped-def]
+        self.calls += 1
+        if self.delay:
+            time.sleep(self.delay)
+        if self.fail:
+            raise RuntimeError("boom")
+        return np.stack([self.vectors[t] for t in texts])
+
+
+class FakeNli:
+    kind = "nli_model"
+    name = "fake-nli"
+
+    def __init__(self, ab=(0.99, 0.0), ba=(0.99, 0.0), delay: float = 0.0, fail: bool = False):  # type: ignore[no-untyped-def]
+        self.ab, self.ba, self.delay, self.fail = ab, ba, delay, fail
+        self.pairs: list[tuple[str, str]] = []
+
+    def score_pairs(self, pairs):  # type: ignore[no-untyped-def]
+        self.pairs.extend(pairs)
+        if self.delay:
+            time.sleep(self.delay)
+        if self.fail:
+            raise RuntimeError("boom")
+        out = []
+        for i, _ in enumerate(pairs):
+            ent, con = self.ab if i % 2 == 0 else self.ba
+            out.append(NliScores(ent, con, 1.0 - ent - con))
+        return out
+
+
+A_Q, B_Q = "What is the capital of France?", "Which city is the capital of France?"
+VECS = {
+    A_Q: unit(1.0, 0.0),
+    B_Q: unit(1.0, 0.1),  # cosine about 0.995
+    "far": unit(0.0, 1.0),
+    "What is the capital of Germany?": unit(1.0, 0.1),  # embeds close, entity differs
+    "What is the capital of Spain?": unit(1.0, 0.1),
+    "Why is the sky blue?": unit(1.0, 0.1),
+}
+
+
+def sem(nli: FakeNli | None = None, emb: FakeEmbedder | None = None, **policy: object):  # type: ignore[no-untyped-def]
+    nli = nli or FakeNli()
+    emb = emb or FakeEmbedder(VECS)
+    pol = replace(POLICY, **policy) if policy else POLICY  # type: ignore[arg-type]
+    return SemanticCache(CTX, emb, nli, pol), emb, nli
+
+
+async def seeded(**kw):  # type: ignore[no-untyped-def]
+    cache, emb, nli = sem(**kw)
+    assert await cache.store_input(make_input(A_Q), "Paris.")
+    emb.calls = 0
+    nli.pairs.clear()
+    return cache, emb, nli
+
+
+async def test_semantic_hit_runs_both_nli_directions_and_fills_the_verdict() -> None:
+    cache, _, nli = await seeded()
+    got = await cache.lookup_input(make_input(B_Q))
+    v = got.verdict
+    assert v.hit and v.kind == "semantic" and got.text == "Paris."
+    assert v.candidate_score is not None and v.candidate_score >= 0.9
+    assert v.latency_ms is not None and v.provenance
+    assert "fake-embedder" in v.provenance and "fake-nli" in v.provenance
+    assert got.inference_ran
+    assert nli.pairs == [(A_Q, B_Q), (B_Q, A_Q)], "both directions, premise first then swapped"
+
+
+async def test_no_high_cosine_bypass_one_failing_direction_rejects() -> None:
+    cache, _, nli = await seeded()
+    cache._nli = FakeNli(ab=(0.99, 0.0), ba=(0.40, 0.0))  # type: ignore[attr-defined]
+    cache._nli.name = nli.name  # type: ignore[attr-defined]
+    got = await cache.lookup_input(make_input(A_Q.replace("What", "What")))  # cosine 1.0 query
+    # identical text: the exact layer would hit, but the semantic layer alone must still
+    # run NLI and reject on the weak direction
+    assert not got.verdict.hit
+    assert got.verdict.reason == "nli_not_entailed"
+    assert got.verdict.candidate_score is not None and got.verdict.candidate_score > 0.99
+    assert len(cache._nli.pairs) == 2  # type: ignore[attr-defined]
+
+
+async def test_contradiction_above_ceiling_rejects() -> None:
+    cache, _, _ = await seeded(nli=FakeNli(ab=(0.99, 0.0), ba=(0.90, 0.3)))
+    got = await cache.lookup_input(make_input(B_Q))
+    assert got.verdict.reason == "nli_contradiction"
+
+
+async def test_nli_timeout_and_error_fail_closed() -> None:
+    cache, _, _ = await seeded(nli=FakeNli(delay=0.4), timeout_s=0.05)
+    slow = await cache.lookup_input(make_input(B_Q))
+    assert not slow.verdict.hit and slow.verdict.reason == "nli_timeout"
+    cache2, _, _ = await seeded(nli=FakeNli(fail=True))
+    bad = await cache2.lookup_input(make_input(B_Q))
+    assert not bad.verdict.hit and bad.verdict.reason == "nli_error"
+
+
+async def test_embedder_timeout_and_error_fail_closed() -> None:
+    cache, emb, _ = await seeded()
+    emb.delay = 0.4
+    cache.policy = replace(cache.policy, timeout_s=0.05)
+    assert (await cache.lookup_input(make_input(B_Q))).verdict.reason == "embed_timeout"
+    emb.delay, emb.fail = 0.0, True
+    cache.policy = replace(cache.policy, timeout_s=0.5)
+    assert (await cache.lookup_input(make_input(B_Q))).verdict.reason == "embed_error"
+
+
+async def test_below_threshold_never_reaches_nli() -> None:
+    cache, emb, nli = await seeded()
+    emb.vectors["far"] = unit(0.0, 1.0)
+    got = await cache.lookup_input(make_input("far"))
+    assert got.verdict.reason == "below_threshold"
+    assert got.verdict.candidate_score is not None and got.verdict.candidate_score < 0.9
+    assert nli.pairs == []
+
+
+async def test_entity_mismatch_above_threshold_is_rejected_before_nli() -> None:
+    cache, _, nli = await seeded()
+    got = await cache.lookup_input(make_input("What is the capital of Germany?"))
+    assert not got.verdict.hit
+    assert got.verdict.reason == "entity_proper"
+    assert got.verdict.candidate_score and got.verdict.candidate_score > 0.9
+    assert nli.pairs == []
+
+
+async def test_uncertain_entity_extraction_rejects() -> None:
+    cache, emb, nli = await seeded()
+    odd = "Explain `unclosed code"
+    emb.vectors[odd] = unit(1.0, 0.1)
+    got = await cache.lookup_input(make_input(odd))
+    assert got.verdict.reason == "entity_uncertain"
+    assert nli.pairs == []
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ({"tenant_scope": "tenantC"}, "semantic_not_opted_in"),
+        (
+            {"messages": (("system", SYSTEM), ("user", "hi"), ("assistant", "yo"), ("user", B_Q))},
+            "semantic_not_stateless",
+        ),
+        ({"messages": (("user", B_Q),)}, "semantic_not_stateless"),
+        (
+            {"messages": (("system", "You are a pirate."), ("user", B_Q))},
+            "semantic_system_not_allowlisted",
+        ),
+        ({"messages": (("system", SYSTEM), ("user", B_Q * 30))}, "semantic_query_too_long"),
+        ({"temperature": 0.3}, "bypass:creative_sampling"),
+        ({"system_version": "sys-v2"}, "no_candidates"),
+        ({"policy_version": "pol-2"}, "no_candidates"),
+        ({"model_revision": "rev-2"}, "no_candidates"),
+        ({"resolved_model": "x|y"}, "no_candidates"),
+        ({"alias": "claude-haiku-5-5"}, "no_candidates"),
+        ({"locale": "fr"}, "no_candidates"),
+        ({"epoch": "9"}, "no_candidates"),
+        ({"max_tokens": 5}, "no_candidates"),
+        ({"response_format": '{"type":"json_object"}'}, "no_candidates"),
+        ({"tenant_scope": "tenantB"}, "no_candidates"),
+    ],
+)
+async def test_candidates_must_match_every_filter_before_search(
+    change: dict[str, object], reason: str
+) -> None:
+    cache, emb, nli = await seeded()
+    emb.vectors[B_Q * 30] = unit(1.0, 0.1)
+    got = await cache.lookup_input(replace(make_input(B_Q), **change))  # type: ignore[arg-type]
+    assert not got.verdict.hit
+    assert got.verdict.reason == reason
+    assert nli.pairs == [] and emb.calls == 0 or reason == "semantic_query_too_long"
+
+
+async def test_a_changed_allowlisted_system_prompt_is_a_different_partition() -> None:
+    other = "You are a concise factual assistant. Answer in one word."
+    pol = replace(POLICY, tasks={**TASKS, text_digest(other): "qa"})
+    cache = SemanticCache(CTX, FakeEmbedder(VECS), FakeNli(), pol)
+    await cache.store_input(make_input(A_Q), "Paris.")
+    moved = make_input(B_Q, messages=(("system", other), ("user", B_Q)))
+    assert (await cache.lookup_input(moved)).verdict.reason == "no_candidates"
+
+
+async def test_semantic_store_refuses_ineligible_and_unsafe_material() -> None:
+    cache, _, _ = sem()
+    assert not await cache.store_input(make_input(A_Q, tenant_scope="tenantC"), "x")
+    assert not await cache.store_input(make_input(A_Q), "")
+    assert not await cache.store_input(make_input(A_Q), "mail jane@example.com")
+    assert not await cache.store_input(make_input(A_Q, temperature=0.5), "x")
+    assert cache.size == 0
+
+
+async def test_cached_semantic_entry_is_untrusted_on_read() -> None:
+    cache, _, _ = await seeded()
+    part = next(iter(cache._parts.values()))  # type: ignore[attr-defined]
+    part.records[0].text = "Berlin."  # hash not updated
+    assert (await cache.lookup_input(make_input(B_Q))).verdict.reason == "integrity_failed"
+    cache2, _, _ = await seeded()
+    next(iter(cache2._parts.values())).records[0].tenant = "tenantB"  # type: ignore[attr-defined]
+    assert (await cache2.lookup_input(make_input(B_Q))).verdict.reason == "scope_mismatch"
+
+
+async def test_semantic_ttl_kill_switch_deletion_and_staleness() -> None:
+    clock = FakeClock()
+    cache = SemanticCache(
+        CTX, FakeEmbedder(VECS), FakeNli(), replace(POLICY, ttl_s=10), clock=clock
+    )
+    await cache.store_input(make_input(A_Q), "Paris.")
+    clock.now += 11
+    assert (await cache.lookup_input(make_input(B_Q))).verdict.reason == "expired"
+    cache, _, _ = await seeded()
+    cache.set_enabled(False)
+    assert (await cache.lookup_input(make_input(B_Q))).verdict.reason == "kill_switch"
+    assert not await cache.store_input(make_input(B_Q), "x")
+    cache.set_enabled(True)
+    assert cache.delete_tenant("tenantA") == 1 and cache.size == 0
+    cache, _, _ = await seeded()
+    assert cache.purge_stale(replace(CTX, policy_version="pol-9")) == 1 and cache.size == 0
+
+
+async def test_semantic_capacity_is_bounded() -> None:
+    cache, emb, _ = sem(max_per_partition=2)
+    for i in range(4):
+        q = f"What is the capital of country number {i}?"
+        emb.vectors[q] = unit(1.0, 0.01 * i)
+        await cache.store_input(make_input(q), "x")
+    assert cache.size == 2
+
+
+async def test_fallback_scorer_is_labelled_not_nli_and_rejects_all_but_identical_text() -> None:
+    scorer = ExactTextFallbackScorer()
+    assert scorer.kind == "NOT_NLI_exact_text_fallback" and "NOT" in scorer.name
+    cache = SemanticCache(CTX, FakeEmbedder(VECS), scorer, POLICY)
+    await cache.store_input(make_input(A_Q), "Paris.")
+    para = await cache.lookup_input(make_input(B_Q))
+    assert not para.verdict.hit and para.verdict.reason == "nli_not_entailed"
+    cache2 = SemanticCache(
+        CTX, FakeEmbedder({**VECS, "What is the  capital of France?": VECS[A_Q]}), scorer, POLICY
+    )
+    await cache2.store_input(make_input(A_Q), "Paris.")
+    hit = await cache2.lookup_input(make_input("What is the  capital of France?"))
+    assert hit.verdict.hit and "NOT_NLI_exact_text_fallback" in hit.verdict.reason
+
+
+# --- layered ------------------------------------------------------------------
+
+
+async def test_layered_exact_first_then_semantic_and_bypass_is_final() -> None:
+    sc, emb, nli = sem()
+    layered = LayeredCache(exact_cache(), sc)
+    assert await layered.store_input(make_input(A_Q), "Paris.")
+    emb.calls = 0
+    exact = await layered.lookup_input(make_input(A_Q))
+    assert exact.verdict.kind == "exact" and emb.calls == 0, "an exact hit never embeds"
+    near = await layered.lookup_input(make_input(B_Q))
+    assert near.verdict.kind == "semantic" and near.text == "Paris."
+    bypass = await layered.lookup_input(make_input("What is the weather today?"))
+    assert bypass.verdict.reason == "bypass:time_sensitive" and emb.calls == 1
+    layered.set_enabled(False)
+    assert (await layered.lookup_input(make_input(A_Q))).verdict.reason == "kill_switch"
+    layered.set_enabled(True)
+    assert layered.delete_tenant("tenantA") == 2
+    assert not (await layered.lookup_input(make_input(A_Q))).verdict.hit
+
+
+async def test_layered_protocol_surface_on_chat_requests() -> None:
+    layered = LayeredCache(exact_cache(), None)
+    req = ChatCompletionRequest.model_validate(
+        {"model": "cognyx-auto", "messages": [{"role": "user", "content": "Define entropy."}]}
+    )
+    assert await layered.store(req, "tenantA", "Disorder.")
+    assert (await layered.lookup(req, "tenantA")).hit
+    assert not (await layered.lookup(req, "tenantB")).hit
+    assert (await layered.lookup_served(req, "tenantA")).text == "Disorder."
+
+
+def test_check_semantic_is_a_pure_function() -> None:
+    gate = check_semantic(
+        make_input(B_Q), opted_in=frozenset({"tenantA"}), tasks=TASKS, max_query_chars=400
+    )
+    assert gate.allowed and gate.task == "qa"
+    assert asyncio.get_event_loop_policy() is not None

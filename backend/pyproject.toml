@@ -53,3 +53,8 @@ disallow_untyped_defs = true
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
+
+# onnxruntime ships no type stubs; the two small wrappers in app/cache are fully typed.
+[[tool.mypy.overrides]]
+module = "onnxruntime"
+ignore_missing_imports = true
