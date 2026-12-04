@@ -79,7 +79,8 @@ context and output size caps, budget caps with conservative reservations, the ci
 `GET /api/metrics/summary` and `GET /api/traces/{request_id}`, OpenTelemetry spans per stage and
 attempt, low-cardinality Prometheus metrics, the two-column cost report from ADR 0001, the fault
 suite (timeout, 429, 5xx, malformed provider JSON, cancelled stream, worker failure), the load
-harness at concurrency 1/10/25, `self_evaluation.py`, and the Next.js dashboard: cascade
+harness at concurrency 1/10/25, `self_evaluation.py`, and the static dashboard (plain HTML plus ES modules plus hand-rolled SVG, zero
+`node_modules`): cascade
 inspector, metrics summary with denominators, route distribution, honest empty states.
 
 **Exit evidence:** G5 as a two-column pilot, G8 (clean errors and cancellation, no isolation
