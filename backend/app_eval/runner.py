@@ -42,6 +42,44 @@ def evalset_sha256(path: Path = EVALSET) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def select_pilot(entries: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Pick a pilot subset that is balanced across tasks AND spread across groups.
+
+    Taking the first N per task would hand the math slice nothing but multiplication,
+    which is the easiest group, and overstate the small model. Round-robin over groups
+    instead: the pilot touches every template before it takes a second item from any.
+    Deterministic, because a pilot nobody can reproduce is not evidence.
+    """
+    if limit <= 0 or limit >= len(entries):
+        return entries
+
+    by_task: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for entry in entries:
+        task = str(entry["task"])
+        group = str(entry["group"])
+        by_task.setdefault(task, {}).setdefault(group, []).append(entry)
+
+    tasks = sorted(by_task)
+    per_task = limit // len(tasks)
+    remainder = limit - per_task * len(tasks)
+
+    picked: list[dict[str, Any]] = []
+    for index, task in enumerate(tasks):
+        want = per_task + (1 if index < remainder else 0)
+        groups = [list(by_task[task][g]) for g in sorted(by_task[task])]
+        taken: list[dict[str, Any]] = []
+        depth = 0
+        while len(taken) < want and any(len(g) > depth for g in groups):
+            for group_items in groups:
+                if len(taken) >= want:
+                    break
+                if len(group_items) > depth:
+                    taken.append(group_items[depth])
+            depth += 1
+        picked.extend(taken)
+    return picked
+
+
 async def run_one(
     entry: dict[str, Any],
     provider: ProviderAdapter,

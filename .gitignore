@@ -20,6 +20,10 @@ out/
 !.env.example
 *.pem
 
+# The provider disk cache holds real recorded model outputs. Untracked by default:
+# publishing them is the maintainer's call, not a side effect of a cache write.
+artifacts/provider_cache/
+
 # Model weights and large artifacts (hashes are tracked, weights are not)
 artifacts/**/*.bin
 artifacts/**/*.onnx

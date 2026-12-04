@@ -27,6 +27,7 @@ from app_eval.runner import (  # noqa: E402
     evalset_sha256,
     load_evalset,
     run_items,
+    select_pilot,
     write_report,
 )
 
@@ -50,13 +51,7 @@ async def main_async(args: argparse.Namespace) -> int:
     if args.tasks:
         wanted = set(args.tasks.split(","))
         entries = [e for e in entries if e["task"] in wanted]
-    if args.limit:
-        # Take evenly across tasks so a pilot is not all one task.
-        by_task: dict[str, list[dict[str, object]]] = {}
-        for entry in entries:
-            by_task.setdefault(str(entry["task"]), []).append(entry)
-        per = max(1, args.limit // max(1, len(by_task)))
-        entries = [e for items in by_task.values() for e in items[:per]]
+    entries = select_pilot(entries, args.limit)
 
     model_id, mode = pick_model(args.target)
     if mode == "replay":

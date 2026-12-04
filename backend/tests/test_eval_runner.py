@@ -186,3 +186,63 @@ def test_report_does_not_claim_a_cost_it_does_not_have(tmp_path: Path) -> None:
     assert doc["cost"]["rows_with_known_cost"] == 1
     assert doc["cost"]["rows_with_unknown_cost"] == 1
     assert doc["cost"]["total_is_partial"] is True
+
+
+# --- pilot selection ---------------------------------------------------------
+
+
+def _synthetic_evalset() -> list[dict[str, object]]:
+    """4 tasks, 6 groups each, 5 items per group: the real set's shape."""
+    out: list[dict[str, object]] = []
+    for task in ("qa", "code", "math", "json"):
+        for group_index in range(6):
+            for item_index in range(5):
+                out.append(
+                    {
+                        "id": f"{task}-{group_index}-{item_index}",
+                        "task": task,
+                        "group": f"{task}/g{group_index}",
+                    }
+                )
+    return out
+
+
+def test_pilot_is_balanced_across_tasks() -> None:
+    from collections import Counter
+
+    from app_eval.runner import select_pilot
+
+    picked = select_pilot(_synthetic_evalset(), limit=40)
+    counts = Counter(str(p["task"]) for p in picked)
+    assert len(picked) == 40
+    assert set(counts.values()) == {10}, counts
+
+
+def test_pilot_spreads_across_groups_not_just_the_first_ones() -> None:
+    from app_eval.runner import select_pilot
+
+    picked = select_pilot(_synthetic_evalset(), limit=40)
+    for task in ("qa", "code", "math", "json"):
+        groups = {str(p["group"]) for p in picked if p["task"] == task}
+        # 10 items over 6 groups must touch every group, or the pilot measures one
+        # template rather than the task.
+        assert len(groups) == 6, f"{task} touched only {sorted(groups)}"
+
+
+def test_pilot_is_deterministic_and_takes_everything_when_limit_is_zero() -> None:
+    from app_eval.runner import select_pilot
+
+    entries = _synthetic_evalset()
+    assert select_pilot(entries, limit=0) == entries
+    assert select_pilot(entries, limit=10_000) == entries
+    first = [p["id"] for p in select_pilot(entries, limit=12)]
+    second = [p["id"] for p in select_pilot(entries, limit=12)]
+    assert first == second
+
+
+def test_pilot_never_duplicates_an_item() -> None:
+    from app_eval.runner import select_pilot
+
+    picked = select_pilot(_synthetic_evalset(), limit=40)
+    ids = [str(p["id"]) for p in picked]
+    assert len(set(ids)) == len(ids)
