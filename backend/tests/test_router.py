@@ -515,3 +515,273 @@ def test_artifact_load_rejects_edits_and_a_stale_feature_schema(tmp_path: Path) 
     A.save_artifact(tmp_path, stale, vocab)
     with pytest.raises(ValueError, match="feature schema"):
         A.load_artifact(tmp_path)
+
+
+# --- honest labels -----------------------------------------------------------
+
+from app.router import labeling as L  # noqa: E402
+
+PERSON = {
+    "type": "object",
+    "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
+    "required": ["name", "age"],
+    "additionalProperties": False,
+}
+
+
+def test_qa_grading_is_normalised_exact_match_and_flags_verbose_answers() -> None:
+    exp = {"answers": ["eiffel tower"]}
+    assert L.grade("qa", exp, "The Eiffel Tower.").correct is True
+    wrong = L.grade("qa", exp, "Big Ben")
+    assert (wrong.correct, wrong.uncertain) == (False, False)
+    verbose = L.grade("qa", exp, "I believe it is the Eiffel Tower in Paris, built in 1889")
+    assert (verbose.correct, verbose.uncertain) == (False, True)  # contains it, cannot grade
+
+
+def test_literal_matching_keeps_case_and_strips_only_code_decoration() -> None:
+    exp = {"answers": ["[1, 2, 3]"], "match": "literal"}
+    assert L.grade("code", exp, "`[1, 2, 3]`").correct is True
+    assert L.grade("code", exp, "[1,2,3]").correct is False
+    assert L.grade("code", {"answers": ["True"], "match": "literal"}, "true").correct is False
+
+
+def test_math_grading_uses_a_numeric_tolerance_and_flags_ambiguous_extraction() -> None:
+    exp = {"value": 42, "tol": 1e-6}
+    assert L.grade("math", exp, "42").correct is True
+    assert L.grade("math", exp, "42.0").correct is True
+    assert L.grade("math", exp, "1,042").correct is False
+    assert L.grade("math", {"value": 1234, "tol": 1e-6}, "1,234").correct is True
+    assert L.grade("math", exp, "The answer is 42").correct is True
+    many = L.grade("math", exp, "first 7, then 42")
+    assert (many.correct, many.uncertain) == (True, True)
+    nothing = L.grade("math", exp, "I cannot say")
+    assert (nothing.correct, nothing.uncertain) == (False, False)
+
+
+def test_json_grading_needs_schema_compliance_and_correct_field_values() -> None:
+    exp = {"schema": PERSON, "fields": {"name": "Ada", "age": 36}}
+    assert L.grade("json", exp, '{"name": "Ada", "age": 36}').correct is True
+    assert L.grade("json", exp, '{"name": "Ada", "age": "36"}').correct is False  # schema
+    assert L.grade("json", exp, '{"name": "Bob", "age": 36}').correct is False  # value
+    assert L.grade("json", exp, '```json\n{"name": "Ada", "age": 36}\n```').correct is False
+
+
+def test_unknown_task_is_refused_not_guessed() -> None:
+    with pytest.raises(ValueError, match="task"):
+        L.grade("poetry", {}, "roses")
+
+
+def _g(correct: bool, uncertain: bool = False) -> L.Grade:
+    return L.Grade(correct=correct, uncertain=uncertain, evaluator="t", note="")
+
+
+def test_label_one_needs_both_models_correct() -> None:
+    label = L.make_label(_g(True), _g(True), "stop", "stop")
+    assert (label.y, label.uncertain, label.reason) == (1, False, "both_correct")
+
+
+def test_small_wrong_is_label_zero_whatever_the_strong_model_did() -> None:
+    assert L.make_label(_g(False), _g(True), "stop", "stop").y == 0
+    both_wrong = L.make_label(_g(False), _g(False), "stop", "stop")
+    assert (both_wrong.y, both_wrong.uncertain) == (0, False)  # strong is not assumed correct
+
+
+def test_small_right_but_strong_wrong_or_unsure_is_uncertain_not_a_positive() -> None:
+    wrong = L.make_label(_g(True), _g(False), "stop", "stop")
+    assert (wrong.y, wrong.uncertain, wrong.reason) == (
+        None,
+        True,
+        "strong_incorrect_reference_unreliable",
+    )
+    unsure = L.make_label(_g(True), _g(False, True), "stop", "stop")
+    assert (unsure.y, unsure.uncertain) == (None, True)
+
+
+@pytest.mark.parametrize(
+    ("small", "strong", "sf", "xf", "reason"),
+    [
+        (None, _g(True), "stop", "stop", "provider_failure"),
+        (_g(True), None, "stop", "stop", "provider_failure"),
+        (_g(True), _g(True), "length", "stop", "truncated"),
+        (_g(True), _g(True), "stop", "length", "truncated"),
+        (_g(False, True), _g(True), "stop", "stop", "small_grade_uncertain"),
+    ],
+)
+def test_uncertain_labels_carry_no_y(
+    small: L.Grade | None, strong: L.Grade | None, sf: str, xf: str, reason: str
+) -> None:
+    label = L.make_label(small, strong, sf, xf)
+    assert (label.y, label.uncertain, label.reason) == (None, True, reason)
+
+
+# --- routing policy ----------------------------------------------------------
+
+from app.router import policy as P  # noqa: E402
+from app.router.artifacts import RouterArtifact  # noqa: E402
+from app.schemas import ChatCompletionRequest, ChatMessage, JsonSchemaFormat  # noqa: E402
+from app.router import Router  # noqa: E402
+
+VOCAB = F.fit_domain_vocab(["return json", "return json"], min_df=2)
+
+
+def artifact(
+    *, status: str = "trained", tau: float = 0.5, hi_tokens: float = 1e4, intercept: float = 3.0
+) -> RouterArtifact:
+    model = M.LinearModel(
+        mean=[0.0] * 18, scale=[1.0] * 18, coef=[-0.1] + [0.0] * 17, intercept=intercept
+    )
+    env = M.Envelope(lo=[0.0] * 18, hi=[hi_tokens] + [1e4] * 17, margin=0.0)
+    return RouterArtifact(
+        status=status,
+        model=M.CalibratedModel(model, C.PlattScaler(1.0, 0.0)),
+        tau=tau,
+        envelope=env,
+        vocab=VOCAB,
+        sha256="ab" * 32,
+        meta={},
+    )
+
+
+def req(
+    text: str = "return json", fmt: JsonSchemaFormat | None = JsonSchemaFormat(type="json_object")
+) -> ChatCompletionRequest:
+    return ChatCompletionRequest(
+        model="auto", messages=[ChatMessage(role="user", content=text)], response_format=fmt
+    )
+
+
+def policy(art: RouterArtifact | None = None, **cfg: object) -> P.RoutingPolicy:
+    return P.RoutingPolicy(P.PolicyConfig(**cfg), artifact=art)  # type: ignore[arg-type]
+
+
+def test_policy_satisfies_the_frozen_router_protocol() -> None:
+    assert isinstance(policy(), Router)
+
+
+async def test_frozen_decide_signature_returns_a_route_decision() -> None:
+    decision = await policy(artifact(), allow_pilot_artifact=True).decide(req(), None)
+    assert decision.route == "small"
+    assert decision.policy_version == P.POLICY_VERSION
+
+
+def test_learned_route_records_p_threshold_revision_and_a_reason_code() -> None:
+    d = policy(artifact()).decide_with_context(req(), None)
+    assert d.route == "small"
+    assert d.reason == "p_at_or_above_tau"
+    assert d.threshold == 0.5
+    assert d.p_small_success is not None and d.p_small_success > 0.5
+    assert d.model_revision == "ab" * 8
+    assert d.reason in P.REASON_CODES
+
+
+def test_below_tau_goes_strong_with_the_probability_attached() -> None:
+    long_text = "word " * 80  # ~80 tokens: sigmoid(3 - 8) is tiny
+    d = policy(
+        artifact(),
+    ).decide_with_context(req(long_text), None)
+    assert (d.route, d.reason) == ("strong", "p_below_tau")
+    assert d.p_small_success is not None and d.p_small_success < 0.5
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "reason"),
+    [
+        ({"small_available": False}, "small_model_missing"),
+        ({"strong_available": False}, "strong_model_missing"),
+    ],
+)
+def test_a_missing_model_goes_strong_with_its_reason(kwargs: dict[str, bool], reason: str) -> None:
+    d = policy(artifact(), **kwargs).decide_with_context(req(), None)
+    assert (d.route, d.reason) == ("strong", reason)
+
+
+def test_deadline_too_short_for_two_attempts_goes_strong() -> None:
+    p = policy(artifact(), min_two_attempt_s=45.0)
+    d = p.decide_with_context(req(), None, deadline_remaining_s=20.0)
+    assert (d.route, d.reason) == ("strong", "deadline_too_short_for_two_attempts")
+    assert p.decide_with_context(req(), None, deadline_remaining_s=90.0).route == "small"
+
+
+def test_a_hard_safety_policy_forces_strong() -> None:
+    p = P.RoutingPolicy(
+        P.PolicyConfig(),
+        artifact=artifact(),
+        safety_policy=lambda r: "weapon" in r.messages[0].content,
+    )
+    d = p.decide_with_context(req("return json about a weapon"), None)
+    assert (d.route, d.reason) == ("strong", "hard_safety_policy")
+
+
+def test_an_unverifiable_task_goes_strong() -> None:
+    d = policy(artifact()).decide_with_context(req("write a poem", fmt=None), None)
+    assert (d.route, d.reason) == ("strong", "unverifiable_task")
+
+
+def test_out_of_distribution_input_goes_strong() -> None:
+    p = policy(artifact(hi_tokens=3.0), ood_max_violations=0)
+    d = p.decide_with_context(req("return json please now"), None)
+    assert (d.route, d.reason) == ("strong", "out_of_distribution")
+
+
+def test_truncated_or_empty_input_goes_strong() -> None:
+    huge = req("x " * 40_000)
+    assert policy(artifact()).decide_with_context(huge, None).reason == "input_truncated"
+    blank = policy(artifact()).decide_with_context(req("   "), None)
+    assert blank.reason == "features_unavailable"
+
+
+def test_a_pilot_artifact_is_not_served_unless_explicitly_enabled() -> None:
+    d = policy(artifact(status="pilot")).decide_with_context(req(), None)
+    assert (d.route, d.reason) == ("strong", "router_pilot_not_enabled")
+    on = policy(artifact(status="pilot"), allow_pilot_artifact=True).decide_with_context(
+        req(), None
+    )
+    assert on.route == "small"
+
+
+def test_no_artifact_or_no_feasible_tau_means_strong_only() -> None:
+    assert policy(None).decide_with_context(req(), None).reason == "router_artifact_missing"
+    d = policy(artifact(tau=float("inf"))).decide_with_context(req(), None)
+    assert (d.route, d.reason, d.threshold) == ("strong", "no_feasible_tau", None)
+
+
+def test_supplied_features_are_validated_by_name() -> None:
+    feats = dict(zip(F.FEATURE_NAMES, [5.0] + [0.0] * 17, strict=True))
+    d = policy(artifact()).decide_with_context(req(), feats)
+    assert d.route == "small"
+    partial = {k: v for k, v in feats.items() if k != "number_count"}
+    assert policy(artifact()).decide_with_context(req(), partial).reason == "features_unavailable"
+
+
+def test_a_crashing_model_degrades_to_strong_with_a_reason() -> None:
+    class Boom:
+        def score(self, x: list[float]) -> float:
+            raise RuntimeError("model blew up")
+
+        def to_doc(self) -> dict[str, object]:
+            return {}
+
+    art = artifact()
+    art = RouterArtifact(
+        **{**art.__dict__, "model": M.CalibratedModel(Boom(), C.PlattScaler(1, 0))}
+    )
+    d = policy(art).decide_with_context(req(), None)
+    assert (d.route, d.reason) == ("strong", "router_error")
+
+
+def test_fixed_route_mode_still_honours_the_hard_guards() -> None:
+    p = policy(None, mode="fixed", fixed_route="small")
+    d = p.decide_with_context(req(), None)
+    assert (d.route, d.reason) == ("small", "fixed_route_small")
+    assert d.p_small_success is None and d.threshold is None
+    assert p.decide_with_context(req("poem", fmt=None), None).route == "strong"
+    assert (
+        policy(None, mode="fixed", fixed_route="small", small_available=False)
+        .decide_with_context(req(), None)
+        .route
+        == "strong"
+    )
+    assert (
+        policy(None, mode="fixed", fixed_route="strong").decide_with_context(req(), None).reason
+        == "fixed_route_strong"
+    )
