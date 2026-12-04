@@ -848,3 +848,31 @@ def test_semantic_reuse_refuses_text_whose_whitespace_may_carry_meaning(query: s
     )
     assert not gate.allowed
     assert gate.reason == "semantic_whitespace_sensitive"
+
+
+# --- factory ----------------------------------------------------------------------
+
+
+def test_factory_env_modes(monkeypatch: pytest.MonkeyPatch, tmp_path: object) -> None:
+    from app.cache import NoOpCache
+    from app.cache.factory import build_cache_from_env, cache_context
+    from app.config import Settings
+
+    settings = Settings()
+    monkeypatch.delenv("COGNYX_CACHE", raising=False)
+    assert isinstance(build_cache_from_env(settings, "r"), NoOpCache)
+    monkeypatch.setenv("COGNYX_CACHE", "exact")
+    assert isinstance(build_cache_from_env(settings, "r"), LayeredCache)
+    monkeypatch.setenv("COGNYX_CACHE", "bogus")
+    with pytest.raises(ValueError, match="COGNYX_CACHE"):
+        build_cache_from_env(settings, "r")
+    monkeypatch.setenv("COGNYX_CACHE", "semantic")
+    with pytest.raises(RuntimeError, match="opt-in"):
+        build_cache_from_env(settings, "r")
+    monkeypatch.setenv("COGNYX_SEMANTIC_TENANTS", "t1")
+    monkeypatch.setenv("COGNYX_SEMANTIC_TASKS", '{"qa": "fixed prompt"}')
+    monkeypatch.setenv("COGNYX_MODEL_DIR", str(tmp_path))
+    with pytest.raises(RuntimeError, match="pinned ONNX models"):
+        build_cache_from_env(settings, "r")
+    ctx = cache_context(settings, "r")
+    assert ctx.resolve("cognyx-auto") == f"{settings.small_model}|{settings.strong_model}"

@@ -239,9 +239,7 @@ class ClaudeCliAdapter:
             return HealthStatus(
                 ok=False, detail=f"claude --version exited {code}", execution_mode="live"
             )
-        return HealthStatus(
-            ok=True, detail=f"claude CLI {out.strip()[:40]}", execution_mode="live"
-        )
+        return HealthStatus(ok=True, detail=f"claude CLI {out.strip()[:40]}", execution_mode="live")
 
     def estimate_cost(self, input_tokens: int, output_tokens: int) -> float | None:
         """No price table is hard-coded here.

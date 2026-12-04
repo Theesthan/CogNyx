@@ -30,9 +30,7 @@ CREATE INDEX IF NOT EXISTS attempts_by_request ON attempts (request_id);
 
 _PLACEHOLDERS = ", ".join("?" for _ in _COLUMNS)
 # Values are always bound parameters; only the validated identifiers are interpolated.
-_INSERT_SQL = (
-    f"INSERT OR REPLACE INTO attempts ({', '.join(_COLUMNS)}) VALUES ({_PLACEHOLDERS})"  # noqa: S608
-)
+_INSERT_SQL = f"INSERT OR REPLACE INTO attempts ({', '.join(_COLUMNS)}) VALUES ({_PLACEHOLDERS})"  # noqa: S608
 
 
 class Ledger:
