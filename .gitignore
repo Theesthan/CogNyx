@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Next
+node_modules/
+.next/
+out/
+.vercel/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+
+# Model weights and large artifacts (hashes are tracked, weights are not)
+artifacts/**/*.bin
+artifacts/**/*.onnx
+artifacts/**/*.safetensors
+artifacts/**/*.txt.gz
+
+# Local state
+*.sqlite
+*.sqlite3
+*.db
+logs/
+.remember/
+.claude/state/*.local
+
+# OS
+.DS_Store
+Thumbs.db
