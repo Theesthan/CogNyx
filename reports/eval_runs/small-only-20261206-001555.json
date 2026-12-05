@@ -1,0 +1,1850 @@
+{
+  "target": "small-only",
+  "status_counts": {
+    "ok": 39,
+    "error": 1
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "claude-haiku-5-5",
+  "execution_mode": "live",
+  "evalset_sha256": "f9a6c7ed9f98be36e3b68e4a8464078937db2605dd4e8d2a0e9057a98847039a",
+  "created": "2026-12-06T00:15:55+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 40,
+    "micro": 0.8583333333333334,
+    "macro": 0.8583333333333334,
+    "per_task": {
+      "toolcall": {
+        "score": 0.8583333333333334,
+        "n": 40
+      }
+    },
+    "failures": 1
+  },
+  "cost": {
+    "total_usd": 0.250318,
+    "rows_with_known_cost": 39,
+    "rows_with_unknown_cost": 1,
+    "total_is_partial": true,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 70272.95709999453,
+    "p95": 118109.05630000343,
+    "n": 40,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "arith-create-invoice-01",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.0,
+      "status": "ok",
+      "detail": "not valid JSON: Extra data: line 1 column 4 (char 3)",
+      "answer": "315}",
+      "input_tokens": 10,
+      "output_tokens": 516,
+      "harness_overhead_tokens": 72842,
+      "cost_usd": 0.00568992,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 85232.12159999821
+    },
+    {
+      "id": "arith-create-invoice-02",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"globex\", \"total_cents\": 54731}",
+      "input_tokens": 2,
+      "output_tokens": 250,
+      "harness_overhead_tokens": 22895,
+      "cost_usd": 0.0047041999999999995,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 82126.99389999761
+    },
+    {
+      "id": "arith-create-invoice-03",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"initech\", \"total_cents\": 98281}",
+      "input_tokens": 6,
+      "output_tokens": 691,
+      "harness_overhead_tokens": 58047,
+      "cost_usd": 0.0119555,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 121979.12799999904
+    },
+    {
+      "id": "arith-create-invoice-04",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"umbrella\", \"total_cents\": 50431}",
+      "input_tokens": 2,
+      "output_tokens": 207,
+      "harness_overhead_tokens": 21879,
+      "cost_usd": 0.0044795,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 118109.05630000343
+    },
+    {
+      "id": "arith-create-invoice-05",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"hooli\", \"total_cents\": 107958}",
+      "input_tokens": 2,
+      "output_tokens": 193,
+      "harness_overhead_tokens": 21502,
+      "cost_usd": 0.0043971,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 83804.39530000149
+    },
+    {
+      "id": "arith-set-stock-01",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"WID-204\", \"quantity\": 338}",
+      "input_tokens": 2,
+      "output_tokens": 131,
+      "harness_overhead_tokens": 21512,
+      "cost_usd": 0.004368100000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 83674.50449999887
+    },
+    {
+      "id": "arith-set-stock-02",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"GAD-118\", \"quantity\": 1277}",
+      "input_tokens": 6,
+      "output_tokens": 289,
+      "harness_overhead_tokens": 43359,
+      "cost_usd": 0.0047282900000000004,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 109906.23790000245
+    },
+    {
+      "id": "arith-set-stock-03",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"BOLT-9\", \"quantity\": 3276}",
+      "input_tokens": 2,
+      "output_tokens": 124,
+      "harness_overhead_tokens": 20477,
+      "cost_usd": 0.0041576,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 106824.85370000359
+    },
+    {
+      "id": "arith-set-stock-04",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"set_stock\",\"sku\":\"NUT-33\",\"quantity\":677}",
+      "input_tokens": 2,
+      "output_tokens": 219,
+      "harness_overhead_tokens": 20030,
+      "cost_usd": 0.0041157,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 104010.70020000043
+    },
+    {
+      "id": "arith-set-stock-05",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.0,
+      "status": "ok",
+      "detail": "not valid JSON: Expecting value: line 1 column 1 (char 0)",
+      "answer": "stock\", \"sku\": \"CAB-7\", \"quantity\": 1075}",
+      "input_tokens": 8,
+      "output_tokens": 688,
+      "harness_overhead_tokens": 60562,
+      "cost_usd": 0.008638010000000002,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 106276.19460000278
+    },
+    {
+      "id": "arith-run-command-01",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.6666666666666666,
+      "status": "ok",
+      "detail": "2/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"make release\", \"timeout_s\": 4809}",
+      "input_tokens": 2,
+      "output_tokens": 198,
+      "harness_overhead_tokens": 22691,
+      "cost_usd": 0.0046374,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 77379.5265000008
+    },
+    {
+      "id": "arith-run-command-02",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.0,
+      "status": "ok",
+      "detail": "not valid JSON: Expecting value: line 1 column 1 (char 0)",
+      "answer": "command\": \"pytest -x\", \"timeout_s\": 11546}",
+      "input_tokens": 8,
+      "output_tokens": 625,
+      "harness_overhead_tokens": 68482,
+      "cost_usd": 0.009688910000000002,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 78218.62710000278
+    },
+    {
+      "id": "arith-run-command-03",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.6666666666666666,
+      "status": "ok",
+      "detail": "2/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"npm run build\", \"timeout_s\": 6135}",
+      "input_tokens": 8,
+      "output_tokens": 619,
+      "harness_overhead_tokens": 64056,
+      "cost_usd": 0.009080960000000003,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 82767.53029999963
+    },
+    {
+      "id": "arith-run-command-04",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"cargo test\", \"timeout_s\": 10651}",
+      "input_tokens": 2,
+      "output_tokens": 182,
+      "harness_overhead_tokens": 20038,
+      "cost_usd": 0.0040988,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 81453.32580000104
+    },
+    {
+      "id": "arith-run-command-05",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.0,
+      "status": "ok",
+      "detail": "not valid JSON: Extra data: line 1 column 7 (char 6)",
+      "answer": "\"tool\": \"run_command\", \"command\": \"terraform apply\", \"timeout_s\": 8280}",
+      "input_tokens": 6,
+      "output_tokens": 351,
+      "harness_overhead_tokens": 41947,
+      "cost_usd": 0.004611030000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 91011.15350000327
+    },
+    {
+      "id": "arith-db-query-01",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"db_query\",\"table\":\"events\",\"limit\":6537}",
+      "input_tokens": 2,
+      "output_tokens": 193,
+      "harness_overhead_tokens": 20432,
+      "cost_usd": 0.0041830999999999995,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 86102.94509999949
+    },
+    {
+      "id": "arith-db-query-02",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"orders\", \"limit\": 10991}",
+      "input_tokens": 2,
+      "output_tokens": 205,
+      "harness_overhead_tokens": 22678,
+      "cost_usd": 0.0046383,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 70272.95709999453
+    },
+    {
+      "id": "arith-db-query-03",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"sessions\", \"limit\": 37448}",
+      "input_tokens": 2,
+      "output_tokens": 234,
+      "harness_overhead_tokens": 21937,
+      "cost_usd": 0.0045046,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 70643.62000000256
+    },
+    {
+      "id": "arith-db-query-04",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"invoices\", \"limit\": 4142}",
+      "input_tokens": 2,
+      "output_tokens": 218,
+      "harness_overhead_tokens": 21944,
+      "cost_usd": 0.004498000000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 68401.13129999372
+    },
+    {
+      "id": "arith-db-query-05",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"db_query\",\"table\":\"users\",\"limit\":8106}",
+      "input_tokens": 2,
+      "output_tokens": 174,
+      "harness_overhead_tokens": 21516,
+      "cost_usd": 0.0043904,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 65823.94909999857
+    },
+    {
+      "id": "arith-schedule-event-01",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Launch review\", \"date\": \"2027-01-05\"}",
+      "input_tokens": 6,
+      "output_tokens": 291,
+      "harness_overhead_tokens": 49265,
+      "cost_usd": 0.0053494200000000006,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 58868.89990000054
+    },
+    {
+      "id": "arith-schedule-event-02",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Audit\", \"date\": \"2027-03-13\"}",
+      "input_tokens": 2,
+      "output_tokens": 230,
+      "harness_overhead_tokens": 22635,
+      "cost_usd": 0.0046422,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 65056.533999995736
+    },
+    {
+      "id": "arith-schedule-event-03",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Renewal\", \"date\": \"2028-03-01\"}",
+      "input_tokens": 2,
+      "output_tokens": 214,
+      "harness_overhead_tokens": 24701,
+      "cost_usd": 0.0050474000000000005,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 71238.06189999596
+    },
+    {
+      "id": "arith-schedule-event-04",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Retro\", \"date\": \"2027-04-07\"}",
+      "input_tokens": 4,
+      "output_tokens": 506,
+      "harness_overhead_tokens": 42990,
+      "cost_usd": 0.0088514,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 75161.52570000122
+    },
+    {
+      "id": "arith-schedule-event-05",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.0,
+      "status": "error",
+      "detail": "claude CLI reported an error: API Error: Claude's response exceeded the 256 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.",
+      "answer": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "harness_overhead_tokens": 0,
+      "cost_usd": null,
+      "usage_source": "unknown",
+      "execution_mode": "live",
+      "latency_ms": 70246.24150000454
+    },
+    {
+      "id": "arith-set-limit-01",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"upload\", \"bytes\": 3757891584}",
+      "input_tokens": 6,
+      "output_tokens": 767,
+      "harness_overhead_tokens": 68259,
+      "cost_usd": 0.0140359,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 66546.25259999739
+    },
+    {
+      "id": "arith-set-limit-02",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"cache\", \"bytes\": 2015887360}",
+      "input_tokens": 6,
+      "output_tokens": 288,
+      "harness_overhead_tokens": 50393,
+      "cost_usd": 0.00546636,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 61477.07269999955
+    },
+    {
+      "id": "arith-set-limit-03",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"heap\", \"bytes\": 6477053952}",
+      "input_tokens": 10,
+      "output_tokens": 800,
+      "harness_overhead_tokens": 92539,
+      "cost_usd": 0.014519610000000002,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 64010.0289999973
+    },
+    {
+      "id": "arith-set-limit-04",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"disk-quota\", \"bytes\": 13689867264}",
+      "input_tokens": 2,
+      "output_tokens": 245,
+      "harness_overhead_tokens": 23039,
+      "cost_usd": 0.0047305,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 61476.874200001475
+    },
+    {
+      "id": "arith-set-limit-05",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"buffer\", \"bytes\": 2147484672}",
+      "input_tokens": 6,
+      "output_tokens": 718,
+      "harness_overhead_tokens": 69303,
+      "cost_usd": 0.0142202,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 66198.30200000433
+    },
+    {
+      "id": "arith-transfer-budget-01",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"platform\", \"amount\": 33784}",
+      "input_tokens": 2,
+      "output_tokens": 206,
+      "harness_overhead_tokens": 22951,
+      "cost_usd": 0.0046934,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 58326.10160000331
+    },
+    {
+      "id": "arith-transfer-budget-02",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"data\", \"amount\": 39582}",
+      "input_tokens": 2,
+      "output_tokens": 148,
+      "harness_overhead_tokens": 25022,
+      "cost_usd": 0.0050786,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 63222.82180000184
+    },
+    {
+      "id": "arith-transfer-budget-03",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"security\", \"amount\": 20676}",
+      "input_tokens": 2,
+      "output_tokens": 246,
+      "harness_overhead_tokens": 22670,
+      "cost_usd": 0.0046572,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 63535.91370000504
+    },
+    {
+      "id": "arith-transfer-budget-04",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"mobile\", \"amount\": 76664}",
+      "input_tokens": 2,
+      "output_tokens": 189,
+      "harness_overhead_tokens": 24735,
+      "cost_usd": 0.0050417,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 57778.739999994286
+    },
+    {
+      "id": "arith-transfer-budget-05",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"transfer_budget\",\"team\":\"growth\",\"amount\":23482}",
+      "input_tokens": 2,
+      "output_tokens": 243,
+      "harness_overhead_tokens": 21498,
+      "cost_usd": 0.0044212999999999995,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 65299.837300000945
+    },
+    {
+      "id": "arith-scale-service-01",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"api\",\"replicas\":26}",
+      "input_tokens": 2,
+      "output_tokens": 202,
+      "harness_overhead_tokens": 24729,
+      "cost_usd": 0.005047,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 65254.52950000181
+    },
+    {
+      "id": "arith-scale-service-02",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"scale_service\", \"service\": \"worker\", \"replicas\": 43}",
+      "input_tokens": 6,
+      "output_tokens": 729,
+      "harness_overhead_tokens": 60195,
+      "cost_usd": 0.0124041,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 64164.348999998765
+    },
+    {
+      "id": "arith-scale-service-03",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"gateway\",\"replicas\":24}",
+      "input_tokens": 8,
+      "output_tokens": 540,
+      "harness_overhead_tokens": 74626,
+      "cost_usd": 0.010486090000000002,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 67136.12179999473
+    },
+    {
+      "id": "arith-scale-service-04",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"search\",\"replicas\":45}",
+      "input_tokens": 2,
+      "output_tokens": 226,
+      "harness_overhead_tokens": 24927,
+      "cost_usd": 0.005098600000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 54899.859600001946
+    },
+    {
+      "id": "arith-scale-service-05",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "claude-haiku-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"scale_service\", \"service\": \"ingest\", \"replicas\": 34}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24735,
+      "cost_usd": 0.0049617,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 55965.83520000422
+    }
+  ]
+}
