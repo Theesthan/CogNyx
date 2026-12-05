@@ -1,0 +1,83 @@
+{
+  "target": "replay",
+  "status_counts": {
+    "error": 2
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "claude-sonnet-5-5",
+  "execution_mode": "replay",
+  "evalset_sha256": "beeaaf4f476c889220f2b21b1bcb083b252b57504877c9d9c5d14bb68f7643c0",
+  "created": "2026-12-05T17:12:16+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 2,
+    "micro": 0.0,
+    "macro": 0.0,
+    "per_task": {
+      "toolcall": {
+        "score": 0.0,
+        "n": 2
+      }
+    },
+    "failures": 2
+  },
+  "cost": {
+    "total_usd": 0,
+    "rows_with_known_cost": 0,
+    "rows_with_unknown_cost": 2,
+    "total_is_partial": true,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 0.17150000348920003,
+    "p95": 0.17150000348920003,
+    "n": 2,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "create-event-01",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "score": 0.0,
+      "status": "error",
+      "detail": "no replay entry for model=claude-sonnet-5-5 revision=cli-unversioned key=525575f21082",
+      "answer": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "harness_overhead_tokens": 0,
+      "cost_usd": null,
+      "usage_source": "unknown",
+      "execution_mode": "live",
+      "latency_ms": 0.17150000348920003
+    },
+    {
+      "id": "db-query-01",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "score": 0.0,
+      "status": "error",
+      "detail": "no replay entry for model=claude-sonnet-5-5 revision=cli-unversioned key=37c57869248e",
+      "answer": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "harness_overhead_tokens": 0,
+      "cost_usd": null,
+      "usage_source": "unknown",
+      "execution_mode": "live",
+      "latency_ms": 0.09370000043418258
+    }
+  ]
+}

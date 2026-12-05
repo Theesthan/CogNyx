@@ -33,6 +33,7 @@ from app.providers.replay import ReplayAdapter  # noqa: E402
 from app_eval.cascade_arm import build_cascade_arm  # noqa: E402
 from app_eval.ledger_export import export_arm  # noqa: E402
 from app_eval.runner import (  # noqa: E402
+    EVALSET,
     evalset_sha256,
     load_evalset,
     provider_request_for,
@@ -101,7 +102,8 @@ def write_gate_evidence(
 
 
 async def main_async(args: argparse.Namespace) -> int:
-    entries = load_evalset()
+    evalset = Path(args.evalset) if args.evalset else EVALSET
+    entries = load_evalset(evalset)
     if args.tasks:
         wanted = set(args.tasks.split(","))
         entries = [e for e in entries if e["task"] in wanted]
@@ -128,6 +130,7 @@ async def main_async(args: argparse.Namespace) -> int:
     manifest = load_manifest()
     revision = str(manifest.get("model_revision", "cli-unversioned"))
 
+    print(f"evalset={evalset.name} sha={evalset_sha256(evalset)[:12]}")
     print(f"target={args.target} model={model_id} mode={mode} items={len(entries)} "
           f"concurrency={args.concurrency}")
     if mode == "live":
@@ -176,7 +179,7 @@ async def main_async(args: argparse.Namespace) -> int:
         target=args.target,
         model_id=model_id,
         execution_mode=mode,
-        evalset_sha256=evalset_sha256(),
+        evalset_sha256=evalset_sha256(evalset),
         extra=extra,
     )
 
@@ -223,6 +226,9 @@ def main() -> int:
     )
     parser.add_argument("--ledger", default="", help="also write a ledger for the gates")
     parser.add_argument("--labels", default="", help="where to write {request_id: score}")
+    parser.add_argument(
+        "--evalset", default="", help="an alternate eval set (default: the chat-shaped one)"
+    )
     return asyncio.run(main_async(parser.parse_args()))
 
 
