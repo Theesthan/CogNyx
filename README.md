@@ -35,6 +35,11 @@ be the only unrecoverable failure.
 
 G9 is P1 and out of scope for this build. NO DATA is reported as NO DATA, never as a pass.
 
+**G4, G5 and G7 above predate the fix for defect 5 below, and are not yet re-measured.** 6 of
+40 rows in each chat-mix arm spent more than their output cap and were scored on a spliced final
+turn. After the fix, strong-only's 0.900 is at most 0.750, and G5 moves by however many accepted
+drafts become escalations.
+
 ### Why G5 fails, and why that is a finding rather than a bug
 
 The router refuses to draft a task no validator can check, so 30 of the 40 evaluated items went
@@ -72,11 +77,11 @@ direct to strong.
 - The as-metered cost column reads n/a for the comparison because replayed calls were already
   paid for once; billing them again would double count. The modeled column is the comparison.
 
-## Four defects the evaluation found in itself
+## Five defects the evaluation found in itself
 
-Each was found by running the harness, and each was fixed with a test that failed first. Together
-they were worth 0.20 of apparent model quality: haiku scored 0.648, then 0.773, then 0.848 on the
-same answers.
+Each was found by running the harness, and each was fixed with a test that failed first. The
+first four were worth 0.20 of apparent model quality: haiku scored 0.648, then 0.773, then 0.848
+on the same answers. The fifth ran the other way and inflated scores.
 
 1. JSON fixtures cannot express an int dict key, so a correct `invert_dict` was marked wrong.
 2. `exact_match` had no accent folding, so a correctly accented answer scored 0.
@@ -84,12 +89,18 @@ same answers.
    discarded answers already paid for and scored them as model failures.
 4. The evidence ledgers are append-only, so re-exporting an arm doubled its rows and inverted G5
    into a 37% cost *increase*.
+5. The CLI does not honor `MAX_THINKING_TOKENS=0`: both models think, and thinking counts
+   against the item's output cap. When the cap hit mid-answer, the CLI injected a "resume" turn
+   and kept only that last turn, which the adapter returned as a complete answer (`315}` for an
+   invoice). A continuation that happened to start at the JSON scored as a clean pass, so on the
+   arithmetic tool-call set haiku read 0.858 instead of 0.592. An answer that spends more than
+   its cap is now `finish_reason=length` with no text, which the cascade already rejects.
 
 ## Run it
 
 ```bash
 uv sync --extra dev --extra cache     # from backend/
-make test                             # 691 passed, 1 skipped (an opt-in live call)
+make test                             # 791 passed, 1 skipped (an opt-in live call)
 make gates                            # regenerates the table above
 python -m app.cache.models            # fetch and verify the pinned ONNX weights
 ```
