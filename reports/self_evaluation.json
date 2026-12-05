@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T14:06:56Z",
-  "git_commit": "2de096e86883ade32cd89a1fd4b3026ca801bd5a",
+  "generated_at": "2026-12-05T19:16:30Z",
+  "git_commit": "e16883eb50b8f4b9f52c59f3975e7a8a6f47fd57",
   "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
@@ -63,26 +63,26 @@
     },
     {
       "gate": "G4",
-      "measured": "retention 1.006; loss -0.62 pp",
+      "measured": "retention 1.046; loss -4.17 pp",
       "denominator": "40 paired requests",
       "n": 40,
       "mode": "live",
       "target": "retention >= 98% and loss <= 2 pp",
       "verdict": "PASS",
-      "note": "0 cognyx failures counted as quality failures; 0 unlabeled excluded",
+      "note": "1 cognyx failures counted as quality failures; 0 unlabeled excluded",
       "detail": {
         "n_paired": 40,
         "n_unlabeled": 0,
-        "n_failed_cognyx": 0,
+        "n_failed_cognyx": 1,
         "n_failed_strong": 0,
-        "q_cognyx": 1.0,
-        "q_strong": 0.99375,
-        "retention": 1.0062893081761006,
-        "retention_ci_low": 1.0,
-        "retention_ci_high": 1.019108280254777,
-        "absolute_loss_pp": -0.6249999999999978,
-        "loss_ci_low_pp": -1.875,
-        "loss_ci_high_pp": 0.0
+        "q_cognyx": 0.95,
+        "q_strong": 0.9083333333333334,
+        "retention": 1.0458715596330272,
+        "retention_ci_low": 0.9911504424778762,
+        "retention_ci_high": 1.1238095238095238,
+        "absolute_loss_pp": -4.166666666666652,
+        "loss_ci_low_pp": -10.833333333333332,
+        "loss_ci_high_pp": 0.8333333333333334
       },
       "numerator": null,
       "ci_low": null,
@@ -90,13 +90,13 @@
     },
     {
       "gate": "G5",
-      "measured": "modeled 0.754 [0.641,0.831]; as metered n/a",
-      "denominator": "40 identical requests",
-      "n": 40,
+      "measured": "modeled 0.382 [0.192,0.574]; as metered n/a",
+      "denominator": "39 identical requests",
+      "n": 39,
       "mode": "live",
       "target": "modeled cost reduction >= 60%",
-      "verdict": "PASS",
-      "note": "0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
+      "verdict": "FAIL",
+      "note": "0 missing counterfactuals, 1 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
       "detail": {
         "as_metered": {
           "column": "as_metered",
@@ -113,19 +113,19 @@
         "modeled": {
           "column": "modeled",
           "mode": "live",
-          "n_eligible": 40,
+          "n_eligible": 39,
           "n_missing_counterfactual": 0,
-          "n_unknown_cost": 0,
-          "cognyx_total_usd": 0.0033668,
-          "baseline_total_usd": 0.01367,
-          "reduction": 0.7537088514996342,
-          "ci_low": 0.6413830678960604,
-          "ci_high": 0.8314930555555555
+          "n_unknown_cost": 1,
+          "cognyx_total_usd": 0.0263799,
+          "baseline_total_usd": 0.042666,
+          "reduction": 0.3817114329911405,
+          "ci_low": 0.19194751032100432,
+          "ci_high": 0.5737140736027151
         }
       },
       "numerator": null,
-      "ci_low": 0.6413830678960604,
-      "ci_high": 0.8314930555555555
+      "ci_low": 0.19194751032100432,
+      "ci_high": 0.5737140736027151
     },
     {
       "gate": "G6",
@@ -143,7 +143,7 @@
     },
     {
       "gate": "G7",
-      "measured": "valid 1.000; 40/40 compliant",
+      "measured": "valid 0.975; 39/39 compliant",
       "denominator": "40 structured tasks",
       "n": 40,
       "mode": "live",
@@ -152,17 +152,17 @@
       "note": "",
       "detail": {
         "valid_rate": {
-          "numerator": 40,
+          "numerator": 39,
           "denominator": 40,
           "n": 40,
-          "value": 1.0,
-          "ci_low": 0.9123783988027135,
-          "ci_high": 1.0
+          "value": 0.975,
+          "ci_low": 0.8711863103652591,
+          "ci_high": 0.9955731684973186
         }
       },
-      "numerator": 40,
-      "ci_low": 0.9123783988027135,
-      "ci_high": 1.0
+      "numerator": 39,
+      "ci_low": 0.8711863103652591,
+      "ci_high": 0.9955731684973186
     },
     {
       "gate": "G8",

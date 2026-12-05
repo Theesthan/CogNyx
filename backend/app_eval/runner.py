@@ -171,11 +171,18 @@ async def run_one(
             "latency_ms": (time.monotonic() - started) * 1000.0,
         }
     check = run_check(result.text, dict(entry["check"]))
+    # A truncated answer is scored on what it says, but labeled, so a cap overrun is never
+    # read later as the model computing a wrong value.
+    detail = (
+        check.detail
+        if result.finish_reason == "stop"
+        else f"finish_reason={result.finish_reason}: {check.detail}"
+    )
     return {
         **base,
         "score": check.score,
         "status": "ok",
-        "detail": check.detail,
+        "detail": detail,
         "answer": result.text[:2000],
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,

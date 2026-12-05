@@ -32,15 +32,42 @@ from app.providers.base import (
     StreamEvent,
     Timings,
 )
+from app.schemas import FinishReason
 
 Runner = Callable[[list[str], str, dict[str, str]], Awaitable[tuple[int, str, str]]]
 
 # Measured in ADR 0001. --tools "" drops the built-in tool definitions, --strict-mcp-config
 # skips MCP servers, and an empty hooks object stops plugin hooks, which together cut boot
-# from ~35s to ~21s. MAX_THINKING_TOKENS=0 stops haiku spending its output budget thinking.
+# from ~35s to ~21s. MAX_THINKING_TOKENS=0 was meant to stop the models spending their output
+# budget thinking. Measured 2026-12-06 with a stream-json probe: it does NOT. Both haiku and
+# sonnet still emit thinking blocks, and the thinking counts against the output cap.
 log = logging.getLogger("cognyx.provider.claude_cli")
 
 _JSON_ONLY = "Respond with JSON only. No prose, no code fence."
+
+
+def _honest_finish(
+    request: ProviderRequest, text: str, output_tokens: int, finish: FinishReason
+) -> tuple[str, FinishReason]:
+    """What an API with this output cap would have returned.
+
+    One API turn can never exceed the cap, so more output tokens than the cap means the CLI
+    hit it and ran another turn ("Output token limit hit. Resume directly"), and `result`
+    holds only that LAST turn: measured returning '315}' for a complete invoice answer, and
+    clean JSON where the cut fell before it. Either is a splice, not the model's answer
+    under this cap. The truncated head is not in the envelope, so there is no faithful text
+    to return: empty text and finish_reason=length, which the cascade already rejects.
+    """
+    cap = request.max_output_tokens
+    if cap is not None and output_tokens > cap:
+        log.warning(
+            "claude CLI spent %d output tokens against a cap of %d and continued past it; "
+            "returning finish_reason=length instead of the spliced final turn",
+            output_tokens,
+            cap,
+        )
+        return "", "length"
+    return text, finish
 
 
 def _format_instruction(fmt: dict[str, object]) -> str:
@@ -137,11 +164,16 @@ class ClaudeCliAdapter:
             return None
         with path.open(encoding="utf-8") as fh:
             doc = json.load(fh)
+        # Entries written before finish_reason was stored default to stop, and the cap
+        # check runs again, so a splice cached before the fix still replays as length.
+        text, finish = _honest_finish(
+            request, doc["text"], int(doc["output_tokens"]), doc.get("finish_reason", "stop")
+        )
         return CompletionResult(
             model_id=request.model_id,
             model_revision=request.model_revision,
-            text=doc["text"],
-            finish_reason="stop",
+            text=text,
+            finish_reason=finish,
             input_tokens=doc["input_tokens"],
             output_tokens=doc["output_tokens"],
             harness_overhead_tokens=doc["harness_overhead_tokens"],
@@ -160,6 +192,7 @@ class ClaudeCliAdapter:
             json.dump(
                 {
                     "text": result.text,
+                    "finish_reason": result.finish_reason,
                     "input_tokens": result.input_tokens,
                     "output_tokens": result.output_tokens,
                     "harness_overhead_tokens": result.harness_overhead_tokens,
@@ -287,13 +320,20 @@ class ClaudeCliAdapter:
         preamble = int(usage.get("cache_creation_input_tokens", 0)) + int(
             usage.get("cache_read_input_tokens", 0)
         )
+        output_tokens = int(usage.get("output_tokens", 0))
+        text, finish = _honest_finish(
+            request,
+            str(envelope["result"]),
+            output_tokens,
+            "length" if envelope.get("stop_reason") == "max_tokens" else "stop",
+        )
         result = CompletionResult(
             model_id=request.model_id,
             model_revision=request.model_revision,
-            text=str(envelope["result"]),
-            finish_reason="length" if envelope.get("stop_reason") == "max_tokens" else "stop",
+            text=text,
+            finish_reason=finish,
             input_tokens=int(usage.get("input_tokens", 0)),
-            output_tokens=int(usage.get("output_tokens", 0)),
+            output_tokens=output_tokens,
             harness_overhead_tokens=preamble,
             cost_usd=envelope.get("total_cost_usd"),
             usage_source="provider",

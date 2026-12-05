@@ -2,9 +2,9 @@ gate,measured,numerator,denominator,n,ci_low,ci_high,mode,target,verdict,note
 G1,NO DATA,,-,0,,,-,all contract fixtures pass,NO DATA,tests/test_sdk.py not present or not run (Track A)
 G2,NO DATA,,-,0,,,-,0 cross-tenant hits; all fault/scope/limit tests pass,NO DATA,tests/test_cache_isolation.py absent (Track A): no data
 G3,0 false hits; recall 0.61,0,244 negatives; 92 paraphrases,244,0.0,0.015499661916827669,replay,">=100 negatives, 0 false hits, recall >= 70%",FAIL,Zero observed false hits is not proof of zero risk.
-G4,retention 1.006; loss -0.62 pp,,40 paired requests,40,,,live,retention >= 98% and loss <= 2 pp,PASS,0 cognyx failures counted as quality failures; 0 unlabeled excluded
-G5,"modeled 0.754 [0.641,0.831]; as metered n/a",,40 identical requests,40,0.6413830678960604,0.8314930555555555,live,modeled cost reduction >= 60%,PASS,"0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed."
+G4,retention 1.046; loss -4.17 pp,,40 paired requests,40,,,live,retention >= 98% and loss <= 2 pp,PASS,1 cognyx failures counted as quality failures; 0 unlabeled excluded
+G5,"modeled 0.382 [0.192,0.574]; as metered n/a",,39 identical requests,39,0.19194751032100432,0.5737140736027151,live,modeled cost reduction >= 60%,FAIL,"0 missing counterfactuals, 1 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed."
 G6,p95 46.49 ms,,6000 predictions,6000,,,replay,p95 <= 15 ms (features + predict),FAIL,"measured on: production-sized LightGBM, SYNTHETIC weights (latency only). SYNTHETIC weights: a latency measurement only, not the trained router."
-G7,valid 1.000; 40/40 compliant,40,40 structured tasks,40,0.9123783988027135,1.0,live,100% of successful structured responses schema-compliant; valid rate >= 95%,PASS,
+G7,valid 0.975; 39/39 compliant,39,40 structured tasks,40,0.8711863103652591,0.9955731684973186,live,100% of successful structured responses schema-compliant; valid rate >= 95%,PASS,
 G8,NO DATA,,-,0,,,-,"load 1/10/25/50 clean (n>=200 each), faults green",NO DATA,reports/load_test.json or the fault suite result is missing
 G9,NO DATA,,-,0,,,-,"P1 judge, drift, Pareto, ONNX",NO DATA,P1 is out of scope for this build

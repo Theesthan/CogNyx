@@ -106,6 +106,21 @@ async def test_a_wrong_answer_scores_zero_without_erroring() -> None:
     assert all(r["status"] == "ok" for r in rows)
 
 
+async def test_a_length_finish_is_named_so_it_is_not_read_as_a_wrong_value() -> None:
+    from dataclasses import replace
+
+    from app_eval.runner import run_items
+
+    class Truncating(ScriptedProvider):
+        async def generate(self, request: ProviderRequest, deadline: Deadline) -> CompletionResult:
+            return replace(await super().generate(request, deadline), finish_reason="length")
+
+    rows = await run_items(ITEMS[:1], Truncating({}), model_id="m", model_revision="r")
+    assert rows[0]["score"] == 0.0
+    assert rows[0]["detail"].startswith("finish_reason=length: ")
+    assert rows[0]["cost_usd"] == pytest.approx(0.0039)
+
+
 async def test_a_provider_failure_is_a_zero_and_keeps_its_cost_visible() -> None:
     from app_eval.runner import run_items
 
