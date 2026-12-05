@@ -98,6 +98,74 @@ async def test_caches_by_content_hash_so_a_rerun_is_free(tmp_path) -> None:
     assert second.usage_source == "fixture"
 
 
+# Captured live on arith-run-command-02: thinking ate the 256-token cap mid-answer, the CLI
+# injected "Output token limit hit. Resume directly", and `result` kept ONLY the second
+# turn. The adapter used to return that tail as a complete answer with finish_reason=stop.
+CONTINUED_ENVELOPE = {
+    "result": '-x", "timeout_s": 11546}',
+    "stop_reason": "end_turn",
+    "num_turns": 2,
+    "total_cost_usd": 0.0097,
+    "duration_api_ms": 9000,
+    "duration_ms": 78218,
+    "usage": {
+        "input_tokens": 8,
+        "output_tokens": 504,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 68482,
+    },
+}
+CAPPED = replace(REQ, max_output_tokens=256)
+
+
+async def test_an_answer_continued_past_the_cap_is_length_truncated_not_spliced() -> None:
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    adapter = ClaudeCliAdapter(runner=fake_runner(CONTINUED_ENVELOPE))
+    result = await adapter.generate(CAPPED, Deadline.after(seconds=30))
+
+    # An API with max_tokens=256 would have cut the answer here. The tail of a
+    # continuation is not the model's answer, and no faithful head exists to return.
+    assert (result.finish_reason, result.text) == ("length", "")
+    # Still an attempt that cost money: the tokens and the spend stay on the record.
+    assert result.output_tokens == 504
+    assert result.cost_usd == pytest.approx(0.0097)
+
+
+async def test_a_continuation_cached_before_the_fix_still_replays_as_length(tmp_path) -> None:
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    stale = {
+        "text": CONTINUED_ENVELOPE["result"],
+        "input_tokens": 8,
+        "output_tokens": 504,
+        "harness_overhead_tokens": 68482,
+        "cost_usd_first_call": 0.0097,
+        "model_id": CAPPED.model_id,
+    }
+    (tmp_path / f"{CAPPED.cache_key()}.json").write_text(json.dumps(stale), encoding="utf-8")
+    runner = fake_runner(REAL_ENVELOPE)
+    result = await ClaudeCliAdapter(runner=runner, cache_dir=tmp_path).generate(
+        CAPPED, Deadline.after(seconds=30)
+    )
+
+    assert runner.calls == []  # type: ignore[attr-defined]
+    assert (result.finish_reason, result.text) == ("length", "")
+
+
+async def test_a_genuine_length_finish_survives_a_cache_replay(tmp_path) -> None:
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    adapter = ClaudeCliAdapter(
+        runner=fake_runner({**REAL_ENVELOPE, "stop_reason": "max_tokens"}), cache_dir=tmp_path
+    )
+    first = await adapter.generate(REQ, Deadline.after(seconds=30))
+    replay = await adapter.generate(REQ, Deadline.after(seconds=30))
+
+    assert first.finish_reason == replay.finish_reason == "length"
+    assert replay.text == "527"
+
+
 async def test_a_failed_call_raises_and_never_invents_text() -> None:
     from app.providers.claude_cli import ClaudeCliAdapter
 
