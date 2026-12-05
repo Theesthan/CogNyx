@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import replace
 
 import pytest
 
@@ -266,3 +267,43 @@ async def test_a_nonzero_exit_with_no_usable_envelope_still_raises() -> None:
         adapter = ClaudeCliAdapter(runner=fake_runner(payload, exit_code=1, stderr="boom"))
         with pytest.raises(ProviderError):
             await adapter.generate(REQ, Deadline.after(seconds=30))
+
+
+def test_a_json_schema_request_puts_the_schema_in_the_prompt() -> None:
+    """The adapter said only "Respond with JSON only" and never sent the schema, so a model
+    could not know the field names. Running a tool-call eval on that would have measured
+    this prompt rendering rather than the models."""
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    spec = {
+        "type": "object",
+        "properties": {"tool": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["tool", "path"],
+    }
+    request = replace(
+        REQ,
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": "read_file", "schema": spec},
+        },
+    )
+    prompt = ClaudeCliAdapter._render_prompt(request)
+    assert '"required"' in prompt and '"path"' in prompt, prompt
+    assert "read_file" in prompt
+
+
+def test_a_json_object_request_is_unchanged() -> None:
+    """json_object carries no schema, so the instruction stays exactly as it was and no
+    previously recorded fixture is invalidated."""
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    request = replace(REQ, response_format={"type": "json_object"})
+    prompt = ClaudeCliAdapter._render_prompt(request)
+    assert prompt.endswith("Respond with JSON only. No prose, no code fence.")
+    assert "{" not in prompt.split("Respond with JSON only")[-1]
+
+
+def test_a_plain_request_gets_no_json_instruction() -> None:
+    from app.providers.claude_cli import ClaudeCliAdapter
+
+    assert "JSON" not in ClaudeCliAdapter._render_prompt(REQ)

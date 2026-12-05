@@ -40,6 +40,30 @@ Runner = Callable[[list[str], str, dict[str, str]], Awaitable[tuple[int, str, st
 # from ~35s to ~21s. MAX_THINKING_TOKENS=0 stops haiku spending its output budget thinking.
 log = logging.getLogger("cognyx.provider.claude_cli")
 
+_JSON_ONLY = "Respond with JSON only. No prose, no code fence."
+
+
+def _format_instruction(fmt: dict[str, object]) -> str:
+    """What the model is told about the response format.
+
+    A json_schema request MUST carry its schema: without it the model cannot know the field
+    names, and an eval run that way would measure this rendering rather than the model.
+    json_object carries no schema, so its instruction is unchanged and no recorded fixture
+    is invalidated.
+    """
+    raw = fmt.get("json_schema") if fmt.get("type") == "json_schema" else None
+    if not isinstance(raw, dict):
+        return _JSON_ONLY
+    inner = raw.get("schema")
+    spec = inner if isinstance(inner, dict) else raw
+    name = raw.get("name")
+    named = f" The object is the arguments for {name}." if isinstance(name, str) else ""
+    return (
+        f"{_JSON_ONLY} It must validate against this JSON Schema.{named}\n"
+        f"{json.dumps(spec, sort_keys=True)}"
+    )
+
+
 BASE_FLAGS = (
     "-p",
     "--tools",
@@ -173,7 +197,7 @@ class ClaudeCliAdapter:
             else:
                 parts.append(message["content"])
         if request.response_format is not None:
-            parts.append("Respond with JSON only. No prose, no code fence.")
+            parts.append(_format_instruction(request.response_format))
         return "\n\n".join(parts)
 
     async def generate(self, request: ProviderRequest, deadline: Deadline) -> CompletionResult:
