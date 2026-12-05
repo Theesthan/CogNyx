@@ -136,3 +136,31 @@ def test_schemas_use_only_keywords_both_validators_accept(items: list[dict]) -> 
         for where in (item["check"]["schema"], item["response_format"]["json_schema"]["schema"]):
             unknown = set(where) - SUPPORTED_SCHEMA_KEYWORDS
             assert not unknown, f"{item['id']}: {sorted(unknown)}"
+
+
+def test_every_literal_argument_is_quoted_in_the_prompt(items: list[dict]) -> None:
+    """Measured defect: all three imperfect items across both arms were ambiguity in MY
+    prompt, not model error. Both models wrote "Ticket closed." because the prompt ended
+    "...channel Ticket closed." and the period is sentence punctuation; haiku titled an
+    event "Book Design Review" because the prompt read "Book Design Review at ...".
+
+    So a literal string argument must appear in the prompt inside double quotes: that makes
+    its boundaries unambiguous, and an eval that is ambiguous measures the ambiguity.
+    """
+    for item in items:
+        prompt = item["messages"][-1]["content"]
+        for field, value in item["check"]["expected_fields"].items():
+            if field == "tool" or not isinstance(value, str):
+                continue
+            assert f'"{value}"' in prompt, (
+                f"{item['id']}: {field}={value!r} is not quoted in {prompt!r}"
+            )
+
+
+def test_numeric_arguments_appear_in_the_prompt(items: list[dict]) -> None:
+    for item in items:
+        prompt = item["messages"][-1]["content"]
+        for field, value in item["check"]["expected_fields"].items():
+            if isinstance(value, bool) or not isinstance(value, int):
+                continue
+            assert str(value) in prompt, f"{item['id']}: {field}={value} is not in the prompt"
