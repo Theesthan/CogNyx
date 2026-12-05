@@ -8,11 +8,14 @@ logic: it only builds dependencies and includes routers.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
 
+from app.analytics.cache_diagnostics import CacheObservation, CacheObservationStore
 from app.analytics.ledger import Ledger
 from app.analytics.metrics import Metrics, Tracing
 from app.api import admin, chat, health
@@ -37,7 +40,9 @@ MAX_CONCURRENCY = 8
 MAX_QUEUE = 64
 
 
-def build_provider(settings: Settings) -> tuple[ProviderAdapter, str]:
+def build_provider(
+    settings: Settings, on_observation: Callable[[CacheObservation], None] | None = None
+) -> tuple[ProviderAdapter, str]:
     """Returns the strong provider and its name.
 
     Replay is the default so a fresh clone and CI never touch a model. Live mode is
@@ -49,13 +54,15 @@ def build_provider(settings: Settings) -> tuple[ProviderAdapter, str]:
             adapter.load_dir(FIXTURE_DIR)
         return adapter, "replay"
     if settings.provider == "openai_compatible":
-        return _openai_provider(settings), "openai_compatible"
+        return _openai_provider(settings, on_observation), "openai_compatible"
     from app.providers.claude_cli import ClaudeCliAdapter
 
     return ClaudeCliAdapter(), "claude_cli"
 
 
-def _openai_provider(settings: Settings) -> ProviderAdapter:
+def _openai_provider(
+    settings: Settings, on_observation: Callable[[CacheObservation], None] | None = None
+) -> ProviderAdapter:
     """Any OpenAI-shaped /v1/chat/completions, selected by NAME from the allowlist.
 
     A missing key fails here rather than falling back to another provider: silently
@@ -73,7 +80,23 @@ def _openai_provider(settings: Settings) -> ProviderAdapter:
         upstream=settings.upstream,
         allowlist=UpstreamAllowlist(dict(settings.upstreams)),
         api_key=settings.upstream_api_key,
+        on_observation=on_observation,
     )
+
+
+class _RevalidatingStatic(StaticFiles):
+    """Serve the dashboard with `Cache-Control: no-cache`.
+
+    With only an ETag and no Cache-Control, a browser caches ES modules heuristically and
+    may never revalidate: measured here, an edited chart module stayed stale across a hard
+    reload and a fresh tab, so a fix that was live on disk was invisible in the page.
+    `no-cache` still allows a 304; it only forbids using the copy without asking.
+    """
+
+    def file_response(self, *args: object, **kwargs: object) -> Response:
+        response = super().file_response(*args, **kwargs)  # type: ignore[arg-type]
+        response.headers["cache-control"] = "no-cache"
+        return response
 
 
 def build_router(settings: Settings) -> RoutingPolicy:
@@ -110,7 +133,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     manifest = load_manifest()
 
     app = FastAPI(title="CogNyx", version="0.1.0", docs_url="/docs")
-    provider, provider_name = build_provider(settings)
+    # Built BEFORE the provider, because the provider is handed its sink.
+    observations = CacheObservationStore(
+        maxlen=settings.cache_diagnostics_max,
+        enabled=settings.cache_diagnostics,
+        head_chars=settings.cache_diagnostics_head_chars,
+    )
+    provider, provider_name = build_provider(settings, on_observation=observations.record)
+    app.state.cache_observations = observations
 
     app.state.settings = settings
     app.state.manifest = manifest
@@ -159,7 +189,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat.router)
     app.include_router(admin.router)
     if FRONTEND_DIR.is_dir():
-        app.mount("/dashboard", StaticFiles(directory=FRONTEND_DIR, html=True), name="dashboard")
+        app.mount(
+            "/dashboard", _RevalidatingStatic(directory=FRONTEND_DIR, html=True), name="dashboard"
+        )
 
     @app.get("/v1/models")
     async def list_models() -> dict[str, object]:

@@ -22,9 +22,12 @@ Two project rules shape the output:
 
 from __future__ import annotations
 
+import hashlib
 import re
+import threading
+from collections import deque
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from app.analytics.reports import DEFAULT_PRICE_TABLE, PriceTable
@@ -59,6 +62,9 @@ class CacheObservation:
     prefix: str
     input_tokens: int
     cache_read_tokens: int
+    # Of the FULL prefix, filled in by the store when it caps `prefix`. Detection compares
+    # digests, so capping what is RETAINED never turns into a blind spot.
+    prefix_digest: str = ""
 
 
 @dataclass(frozen=True)
@@ -67,7 +73,9 @@ class Invalidator:
 
     model_id: str
     request_ids: tuple[str, str]
-    first_difference_at: int
+    # None when the prefixes are identical within the retained window and diverge beyond
+    # it: still a varying prefix, with no offset to give.
+    first_difference_at: int | None
     wasted_input_tokens: int
     excerpt_a: str | None = field(default=None)
     excerpt_b: str | None = field(default=None)
@@ -167,12 +175,13 @@ def cache_report(
     }
 
 
-def _first_difference(a: str, b: str) -> int:
+def _first_difference(a: str, b: str) -> int | None:
+    """None when the retained heads are identical: they diverge past the window."""
     limit = min(len(a), len(b))
     for i in range(limit):
         if a[i] != b[i]:
             return i
-    return limit
+    return None if len(a) == len(b) else limit
 
 
 def find_invalidators(
@@ -196,7 +205,9 @@ def find_invalidators(
 
     found: list[Invalidator] = []
     for (model_id, _), rows in groups.items():
-        distinct = {r.prefix: r for r in rows}
+        # Keyed by the digest of the FULL prefix, not the retained head, so a pair that
+        # diverges beyond the window is still seen as two different prefixes.
+        distinct = {(r.prefix_digest or r.prefix): r for r in rows}
         if len(distinct) < 2:
             continue  # same bytes: not a varying prefix, whatever the hit rate was
         first, second = list(distinct.values())[:2]
@@ -209,8 +220,9 @@ def find_invalidators(
                 request_ids=(first.request_id, second.request_id),
                 first_difference_at=at,
                 wasted_input_tokens=second.input_tokens,
-                excerpt_a=_excerpt(first.prefix, at) if reveal_text else None,
-                excerpt_b=_excerpt(second.prefix, at) if reveal_text else None,
+                # No offset means the heads matched, so there is nothing to excerpt.
+                excerpt_a=_excerpt(first.prefix, at) if reveal_text and at is not None else None,
+                excerpt_b=_excerpt(second.prefix, at) if reveal_text and at is not None else None,
             )
         )
     return sorted(found, key=lambda i: i.wasted_input_tokens, reverse=True)
@@ -219,3 +231,43 @@ def find_invalidators(
 def _excerpt(prefix: str, at: int) -> str:
     """A bounded window around the divergence, credential-redacted. Opt-in only."""
     return redact_secrets(prefix[at : at + _EXCERPT_CHARS])
+
+
+class CacheObservationStore:
+    """A bounded, in-memory ring of recent observations.
+
+    Retention is a real decision, so it is stated rather than implied: an observation holds
+    the request's system prompt, because finding the byte that broke the cache means
+    comparing two prefixes character by character. That text is never written to disk and
+    never logged. It is capped at `maxlen` entries, and `enabled=False` records nothing at
+    all, which is what COGNYX_CACHE_DIAGNOSTICS=off selects.
+
+    Safe to call from any thread: a busy gateway records from the request path.
+    """
+
+    def __init__(
+        self, maxlen: int = 500, *, enabled: bool = True, head_chars: int = 4096
+    ) -> None:
+        self._rows: deque[CacheObservation] = deque(maxlen=maxlen)
+        self._lock = threading.Lock()
+        self._head_chars = head_chars
+        self.enabled = enabled
+
+    def record(self, observation: CacheObservation) -> None:
+        """Capping happens HERE, at the one choke point, so no caller can retain more by
+        passing more. The digest is taken of the full prefix before it is trimmed."""
+        if not self.enabled:
+            return
+        full = observation.prefix
+        stored = replace(
+            observation,
+            prefix=full[: self._head_chars],
+            prefix_digest=observation.prefix_digest
+            or hashlib.sha256(full.encode("utf-8")).hexdigest(),
+        )
+        with self._lock:
+            self._rows.append(stored)
+
+    def snapshot(self) -> list[CacheObservation]:
+        with self._lock:
+            return list(self._rows)

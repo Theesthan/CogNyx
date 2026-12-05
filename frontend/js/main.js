@@ -4,13 +4,17 @@ import { renderSummary } from "./summary.js";
 import { renderCost } from "./cost.js";
 import { renderRoutes, renderFailures } from "./routes.js";
 import { renderRequestList, renderTimeline } from "./inspector.js";
+import { renderCache, renderCacheUnavailable } from "./cache.js";
 
 const state = { selected: null, recent: [] };
 const $ = (id) => document.getElementById(id);
 const PANELS = ["panel-summary", "panel-cost", "panel-routes", "panel-failures"];
+// Not in PANELS: the diagnosis is admin-only, so a tenant key gets a 403 here. That is a
+// normal answer for that key and must never blank the rest of the dashboard.
+const CACHE_PANEL = "panel-cache";
 
 function setBusy(busy) {
-  for (const id of [...PANELS, "panel-inspector"]) {
+  for (const id of [...PANELS, "panel-inspector", CACHE_PANEL]) {
     $(id).setAttribute("aria-busy", String(busy));
   }
   $("refresh").disabled = busy;
@@ -42,6 +46,18 @@ async function selectRequest(requestId, key) {
   }
 }
 
+async function refreshCache(key) {
+  // Its own try/catch: a 403 means "not an admin key", which is information, not a failure.
+  try {
+    renderCache(await getJson("/api/cache/diagnosis", { key }));
+  } catch (err) {
+    const forbidden = err instanceof ApiError && (err.status === 403 || err.status === 401);
+    renderCacheUnavailable(forbidden
+      ? "An admin key is required: this diagnosis spans every tenant."
+      : (err instanceof ApiError ? err.message : "Unexpected error."));
+  }
+}
+
 async function refresh() {
   const key = $("api-key").value.trim();
   const params = { mode: $("mode-select").value, window_s: $("window-select").value };
@@ -62,6 +78,7 @@ async function refresh() {
     const first = state.selected ?? state.recent[0]?.request_id;
     if (first) await selectRequest(first, key);
     else $("timeline").replaceChildren(h("p", { class: "empty" }, "No request to inspect."));
+    await refreshCache(key);
     $("status").textContent = "";
   } catch (err) {
     setBadge(null);
@@ -70,7 +87,9 @@ async function refresh() {
       $("status").append(h("p", { class: "muted" }, "Choose replay or live in the Mode selector."));
     }
   } finally {
-    for (const id of [...PANELS, "panel-inspector"]) $(id).setAttribute("aria-busy", "false");
+    for (const id of [...PANELS, "panel-inspector", CACHE_PANEL]) {
+      $(id).setAttribute("aria-busy", "false");
+    }
     $("refresh").disabled = false;
   }
 }

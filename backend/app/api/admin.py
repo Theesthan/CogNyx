@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import time
 from collections.abc import Sequence
+from dataclasses import asdict
 from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
+from app.analytics.cache_diagnostics import cache_report, find_invalidators
 from app.analytics.metrics import Metrics
 from app.analytics.reports import cost_reports_by_mode
 from app.analytics.summary import inspect_request, summarize_ledger
@@ -206,6 +208,43 @@ async def cost_report(request: Request) -> JSONResponse:
             "comparison_note": (
                 "Cost reduction needs a strong-only baseline ledger over the identical "
                 "requests. None is attached here; scripts/self_evaluation.py computes it."
+            ),
+        }
+    )
+
+
+@router.get("/api/cache/diagnosis")
+async def cache_diagnosis(request: Request) -> JSONResponse:
+    """Is the prompt cache actually hitting, and if not, which byte broke it?
+
+    Admin only, for the same reason /metrics is: it aggregates every tenant's prefixes, so
+    a tenant must never read it. `?reveal=true` returns the differing text itself, which is
+    withheld by default because it is prompt content.
+    """
+    principal = _authenticate(request, SCOPE_METRICS)
+    if isinstance(principal, JSONResponse):
+        return principal
+    if SCOPE_ADMIN not in principal.scopes:
+        return GatewayError(
+            "forbidden", "the cache diagnosis spans every tenant: admin only"
+        ).to_response()
+    store = getattr(request.app.state, "cache_observations", None)
+    rows = store.snapshot() if store is not None else []
+    reveal = request.query_params.get("reveal", "").lower() == "true"
+    return JSONResponse(
+        content={
+            "enabled": bool(store is not None and store.enabled),
+            "report": cache_report(rows),
+            "invalidators": [asdict(i) for i in find_invalidators(rows, reveal_text=reveal)],
+            "retention": (
+                "Recent system prompts are kept in a bounded in-memory ring so two prefixes "
+                "can be compared. Never written to disk, never logged, and the differing "
+                "text is returned only with reveal=true."
+            ),
+            "note": (
+                "A cache read is a subset of the input tokens. An invalidator is two "
+                "requests whose prefixes are identical but for a varying value, neither of "
+                "which read from cache."
             ),
         }
     )

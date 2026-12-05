@@ -145,3 +145,52 @@ def test_the_worst_offender_is_reported_first() -> None:
     found = find_invalidators([cheap_a, cheap_b, costly_a, costly_b])
     assert len(found) == 2
     assert found[0].wasted_input_tokens > found[1].wasted_input_tokens
+
+
+# --- what is retained is capped at the choke point ---------------------------
+
+
+def test_the_store_caps_the_text_it_retains() -> None:
+    """At the default ring size, keeping prompts in full is roughly 15 MB of tenant system
+    prompts held in memory. The store caps what it keeps, and does it on record so no
+    caller can retain more by passing more."""
+    from app.analytics.cache_diagnostics import CacheObservationStore
+
+    store = CacheObservationStore(maxlen=10, head_chars=50)
+    store.record(obs("a", prefix="X" * 10_000))
+    kept = store.snapshot()[0]
+    assert len(kept.prefix) == 50
+    assert kept.prefix_digest, "the digest is of the FULL prefix, so detection still works"
+
+
+def test_two_prefixes_differing_beyond_the_window_are_still_flagged() -> None:
+    """Capping must not become a blind spot: identical heads with different full prefixes
+    are still a varying prefix, reported with no offset rather than silently dropped."""
+    from app.analytics.cache_diagnostics import CacheObservationStore
+
+    store = CacheObservationStore(maxlen=10, head_chars=20)
+    store.record(obs("a", prefix="SAME HEAD exactly..." + "tail-one"))
+    store.record(obs("b", prefix="SAME HEAD exactly..." + "tail-two"))
+    found = find_invalidators(store.snapshot())
+    assert len(found) == 1, found
+    assert found[0].first_difference_at is None
+    assert found[0].request_ids == ("a", "b")
+
+
+def test_a_difference_inside_the_window_still_reports_its_offset() -> None:
+    from app.analytics.cache_diagnostics import CacheObservationStore
+
+    store = CacheObservationStore(maxlen=10, head_chars=200)
+    store.record(obs("a", prefix="Run 111. Be terse."))
+    store.record(obs("b", prefix="Run 222. Be terse."))
+    found = find_invalidators(store.snapshot())
+    assert found[0].first_difference_at == len("Run ")
+
+
+def test_identical_prefixes_are_still_not_an_invalidator_after_capping() -> None:
+    from app.analytics.cache_diagnostics import CacheObservationStore
+
+    store = CacheObservationStore(maxlen=10, head_chars=5)
+    store.record(obs("a", prefix="SAME tail one"))
+    store.record(obs("b", prefix="SAME tail one"))
+    assert find_invalidators(store.snapshot()) == []

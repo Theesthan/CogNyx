@@ -34,7 +34,11 @@ export function barChart(rows, { denominator, title }) {
 export function rateBar(r, label) {
   const width = 300, x0 = 6, w = width - 12;
   const px = (v) => x0 + w * v;
-  const whisker = r.ci_low === null ? null : s("g", { stroke: "var(--ink)", "stroke-width": 1.5 },
+  // A rate with no interval may omit the keys entirely rather than set them to null, and
+  // `undefined === null` is false, so the whisker was drawn from NaN coordinates.
+  const hasCi = r.ci_low !== null && r.ci_low !== undefined
+    && r.ci_high !== null && r.ci_high !== undefined;
+  const whisker = !hasCi ? null : s("g", { stroke: "var(--ink)", "stroke-width": 1.5 },
     s("line", { x1: px(r.ci_low), x2: px(r.ci_high), y1: 13, y2: 13 }),
     s("line", { x1: px(r.ci_low), x2: px(r.ci_low), y1: 8, y2: 18 }),
     s("line", { x1: px(r.ci_high), x2: px(r.ci_high), y1: 8, y2: 18 }));

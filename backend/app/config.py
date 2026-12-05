@@ -50,6 +50,13 @@ class Settings:
     upstreams: tuple[tuple[str, str], ...] = field(default_factory=tuple)
     upstream: str = ""
     upstream_api_key: str = ""
+    # Prompt-cache diagnosis keeps recent system prompts in a bounded in-memory ring so two
+    # prefixes can be compared. Off disables the recording entirely.
+    cache_diagnostics: bool = True
+    cache_diagnostics_max: int = 500
+    # How much of each system prompt is retained. Enough to locate the usual invalidator
+    # near the head, without holding every tenant's prompt in full.
+    cache_diagnostics_head_chars: int = 4096
 
     @property
     def model_aliases(self) -> tuple[str, ...]:
@@ -108,6 +115,12 @@ def load_settings() -> Settings:
         upstreams=_env_upstreams(),
         upstream=os.environ.get("COGNYX_UPSTREAM", "").strip(),
         upstream_api_key=os.environ.get("COGNYX_UPSTREAM_API_KEY", "").strip(),
+        cache_diagnostics=os.environ.get("COGNYX_CACHE_DIAGNOSTICS", "on").strip().lower()
+        != "off",
+        cache_diagnostics_max=int(os.environ.get("COGNYX_CACHE_DIAGNOSTICS_MAX", "500")),
+        cache_diagnostics_head_chars=int(
+            os.environ.get("COGNYX_CACHE_DIAGNOSTICS_HEAD_CHARS", "4096")
+        ),
     )
 
 
