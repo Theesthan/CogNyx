@@ -414,3 +414,49 @@ def test_folding_accents_is_opt_in_and_an_unknown_step_still_raises() -> None:
     assert normalize("Brasília", ["lower"]) == "brasília", "not folded unless asked"
     with _pytest.raises(ValueError, match="unknown normalization step"):
         normalize("x", ["no_such_step"])
+
+
+# --- the request must carry the item's real constraint -----------------------
+
+
+def test_an_item_with_a_json_schema_sends_that_schema_not_json_object() -> None:
+    """The runner hardcoded response_format={"type":"json_object"} for json tasks, which is
+    only "must be valid JSON". The gateway can then accept a draft that parses but matches
+    nothing, and G7 certified the weaker guarantee. An item that declares a schema must
+    have that schema sent, or the cascade is never asked to check what we are measuring."""
+    from app_eval.runner import provider_request_for
+
+    spec = {"type": "object", "properties": {"tool": {"type": "string"}}, "required": ["tool"]}
+    entry = {
+        "id": "x",
+        "task": "toolcall",
+        "messages": [{"role": "user", "content": "do it"}],
+        "max_output_tokens": 128,
+        "response_format": {"type": "json_schema", "json_schema": {"name": "t", "schema": spec}},
+    }
+    request = provider_request_for(entry, "m", "rev")
+    assert request.response_format == entry["response_format"]
+
+
+def test_a_json_task_without_a_declared_format_keeps_the_json_object_default() -> None:
+    from app_eval.runner import provider_request_for
+
+    entry = {
+        "id": "y",
+        "task": "json",
+        "messages": [{"role": "user", "content": "extract"}],
+        "max_output_tokens": 128,
+    }
+    assert provider_request_for(entry, "m", "rev").response_format == {"type": "json_object"}
+
+
+def test_a_plain_task_still_sends_no_format() -> None:
+    from app_eval.runner import provider_request_for
+
+    entry = {
+        "id": "z",
+        "task": "qa",
+        "messages": [{"role": "user", "content": "capital of France?"}],
+        "max_output_tokens": 128,
+    }
+    assert provider_request_for(entry, "m", "rev").response_format is None

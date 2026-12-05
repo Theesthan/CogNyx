@@ -97,8 +97,19 @@ def provider_request_for(
         top_p=1.0,
         max_output_tokens=int(entry["max_output_tokens"]),
         stop=None,
-        response_format=({"type": "json_object"} if entry["task"] == "json" else None),
+        # An item's OWN declared format wins. The hardcoded json_object only ever meant
+        # "must be valid JSON", so a draft that parsed but matched nothing could be
+        # accepted and G7 certified the weaker guarantee. json_object remains the default
+        # for the chat set's json task, which declares no schema of its own.
+        response_format=_response_format(entry),
     )
+
+
+def _response_format(entry: dict[str, Any]) -> dict[str, Any] | None:
+    declared = entry.get("response_format")
+    if isinstance(declared, dict):
+        return declared
+    return {"type": "json_object"} if entry.get("task") == "json" else None
 
 
 async def run_one(
