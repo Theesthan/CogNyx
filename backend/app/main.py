@@ -21,7 +21,7 @@ from app.cache.factory import build_cache_from_env
 from app.cascade.engine import CascadeConfig, VerifiedCascade
 from app.cascade.judge import DeterministicJudge
 from app.config import REPO_ROOT, Settings, load_manifest, load_settings
-from app.policies import BudgetGuard, Limits, RateLimiter, RequestPolicy
+from app.policies import BudgetGuard, Limits, RateLimiter, RequestPolicy, UpstreamAllowlist
 from app.providers.base import ProviderAdapter
 from app.providers.replay import ReplayAdapter
 from app.reliability import AdmissionController, CircuitBreaker, GuardedProvider, RetryPolicy
@@ -48,9 +48,32 @@ def build_provider(settings: Settings) -> tuple[ProviderAdapter, str]:
         if FIXTURE_DIR.exists():
             adapter.load_dir(FIXTURE_DIR)
         return adapter, "replay"
+    if settings.provider == "openai_compatible":
+        return _openai_provider(settings), "openai_compatible"
     from app.providers.claude_cli import ClaudeCliAdapter
 
     return ClaudeCliAdapter(), "claude_cli"
+
+
+def _openai_provider(settings: Settings) -> ProviderAdapter:
+    """Any OpenAI-shaped /v1/chat/completions, selected by NAME from the allowlist.
+
+    A missing key fails here rather than falling back to another provider: silently
+    answering from a model the operator did not configure is worse than not starting.
+    """
+    from app.providers.openai_compatible import OpenAiCompatibleAdapter
+
+    if not settings.upstream_api_key:
+        msg = "COGNYX_UPSTREAM_API_KEY is required when COGNYX_PROVIDER=openai_compatible"
+        raise ValueError(msg)
+    if not settings.upstream:
+        msg = "COGNYX_UPSTREAM must name one of COGNYX_UPSTREAMS"
+        raise ValueError(msg)
+    return OpenAiCompatibleAdapter(
+        upstream=settings.upstream,
+        allowlist=UpstreamAllowlist(dict(settings.upstreams)),
+        api_key=settings.upstream_api_key,
+    )
 
 
 def build_router(settings: Settings) -> RoutingPolicy:

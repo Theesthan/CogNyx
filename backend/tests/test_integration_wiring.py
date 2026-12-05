@@ -12,13 +12,14 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from test_sdk import BODY, FakeCascade, auth
 
 from app.api import admin
 from app.auth import KeyStore
 from app.config import Settings
-from app.main import create_app
+from app.main import build_provider, create_app
 
 KEYS = ("sk-alpha-11111111", "sk-beta-22222222")
 
@@ -467,3 +468,61 @@ def test_a_missing_replay_entry_is_reported_as_replay_miss_not_provider_error() 
     resp = TestClient(app).post("/v1/chat/completions", json=BODY, headers=auth(KEYS[0]))
     assert resp.json()["error"]["code"] == "replay_miss", resp.text
     assert resp.status_code == 502
+
+
+# --- the OpenAI-compatible provider has to be selectable ---------------------
+
+
+def test_live_mode_can_be_pointed_at_an_openai_compatible_upstream() -> None:
+    """An adapter nobody can select is the same defect as a cascade nobody can reach."""
+    from app.providers.openai_compatible import OpenAiCompatibleAdapter
+
+    s = replace(
+        Settings(),
+        execution_mode="live",
+        provider="openai_compatible",
+        upstreams=(("local", "http://localhost:11434/v1"),),
+        upstream="local",
+        upstream_api_key="sk-test-key-1234",
+    )
+    adapter, name = build_provider(s)
+    assert isinstance(adapter, OpenAiCompatibleAdapter)
+    assert name == "openai_compatible"
+
+
+def test_replay_stays_the_default_so_a_fresh_clone_calls_nothing() -> None:
+    adapter, name = build_provider(replace(Settings()))
+    assert name == "replay"
+
+
+def test_the_claude_cli_remains_the_default_live_provider() -> None:
+    adapter, name = build_provider(replace(Settings(), execution_mode="live"))
+    assert name == "claude_cli"
+
+
+def test_a_missing_upstream_key_fails_loudly_not_silently() -> None:
+    s = replace(
+        Settings(),
+        execution_mode="live",
+        provider="openai_compatible",
+        upstreams=(("local", "http://localhost:11434/v1"),),
+        upstream="local",
+        upstream_api_key="",
+    )
+    with pytest.raises(ValueError, match="COGNYX_UPSTREAM_API_KEY"):
+        build_provider(s)
+
+
+def test_an_upstream_name_that_is_not_configured_fails_at_startup() -> None:
+    from app.auth import GatewayError
+
+    s = replace(
+        Settings(),
+        execution_mode="live",
+        provider="openai_compatible",
+        upstreams=(("local", "http://localhost:11434/v1"),),
+        upstream="somewhere-else",
+        upstream_api_key="sk-test-key-1234",
+    )
+    with pytest.raises((GatewayError, ValueError)):
+        build_provider(s)

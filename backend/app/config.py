@@ -6,6 +6,7 @@ import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 from app.schemas import ExecutionMode
 
@@ -42,6 +43,13 @@ class Settings:
     # preamble the provider will add. ADR 0001 measured 16,253 to 27,199 input tokens per
     # Claude CLI call, so live mode reserves against the high end. Replay adds no preamble.
     harness_overhead_reserve_tokens: int = 0
+    # Which live adapter to build. The Claude CLI stays the default so existing runs are
+    # unchanged; openai_compatible reaches any OpenAI-shaped /v1/chat/completions.
+    provider: Literal["claude_cli", "openai_compatible"] = "claude_cli"
+    # Upstreams are named in configuration. A request selects a NAME, never a URL.
+    upstreams: tuple[tuple[str, str], ...] = field(default_factory=tuple)
+    upstream: str = ""
+    upstream_api_key: str = ""
 
     @property
     def model_aliases(self) -> tuple[str, ...]:
@@ -59,6 +67,28 @@ def _env_mode() -> ExecutionMode:
 _BUDGET_VAR = "COGNYX_TENANT_BUDGET_USD"
 
 
+def _env_provider() -> Literal["claude_cli", "openai_compatible"]:
+    raw = os.environ.get("COGNYX_PROVIDER", "claude_cli").strip().lower()
+    if raw not in {"claude_cli", "openai_compatible"}:
+        msg = f"COGNYX_PROVIDER must be claude_cli or openai_compatible, got {raw!r}"
+        raise ValueError(msg)
+    return "openai_compatible" if raw == "openai_compatible" else "claude_cli"
+
+
+def _env_upstreams() -> tuple[tuple[str, str], ...]:
+    """COGNYX_UPSTREAMS is `name=url` pairs, comma separated. A name is what a route may
+    select; the URL never comes from a request."""
+    raw = os.environ.get("COGNYX_UPSTREAMS", "").strip()
+    pairs: list[tuple[str, str]] = []
+    for item in (part for part in raw.split(",") if part.strip()):
+        name, _, url = item.partition("=")
+        if not name.strip() or not url.strip():
+            msg = f"COGNYX_UPSTREAMS entries must be name=url, got {item!r}"
+            raise ValueError(msg)
+        pairs.append((name.strip(), url.strip()))
+    return tuple(pairs)
+
+
 def load_settings() -> Settings:
     keys = tuple(k for k in os.environ.get("COGNYX_API_KEYS", "").split(",") if k)
     admin = tuple(k for k in os.environ.get("COGNYX_ADMIN_API_KEYS", "").split(",") if k)
@@ -74,6 +104,10 @@ def load_settings() -> Settings:
         tokens_per_minute=int(os.environ.get("COGNYX_TPM", "4000000")),
         tenant_budget_usd=(float(budget) if (budget := os.environ.get(_BUDGET_VAR)) else None),
         harness_overhead_reserve_tokens=(28_000 if mode == "live" else 0),
+        provider=_env_provider(),
+        upstreams=_env_upstreams(),
+        upstream=os.environ.get("COGNYX_UPSTREAM", "").strip(),
+        upstream_api_key=os.environ.get("COGNYX_UPSTREAM_API_KEY", "").strip(),
     )
 
 
