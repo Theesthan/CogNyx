@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T13:13:39Z",
-  "git_commit": "7d85752e6f4779c62cd66800f53b0b27a99b8773",
+  "generated_at": "2026-12-05T14:06:56Z",
+  "git_commit": "2de096e86883ade32cd89a1fd4b3026ca801bd5a",
   "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
@@ -63,7 +63,7 @@
     },
     {
       "gate": "G4",
-      "measured": "retention 1.000; loss 0.00 pp",
+      "measured": "retention 1.006; loss -0.62 pp",
       "denominator": "40 paired requests",
       "n": 40,
       "mode": "live",
@@ -76,12 +76,12 @@
         "n_failed_cognyx": 0,
         "n_failed_strong": 0,
         "q_cognyx": 1.0,
-        "q_strong": 1.0,
-        "retention": 1.0,
+        "q_strong": 0.99375,
+        "retention": 1.0062893081761006,
         "retention_ci_low": 1.0,
-        "retention_ci_high": 1.0,
-        "absolute_loss_pp": 0.0,
-        "loss_ci_low_pp": 0.0,
+        "retention_ci_high": 1.019108280254777,
+        "absolute_loss_pp": -0.6249999999999978,
+        "loss_ci_low_pp": -1.875,
         "loss_ci_high_pp": 0.0
       },
       "numerator": null,
@@ -90,7 +90,7 @@
     },
     {
       "gate": "G5",
-      "measured": "modeled 0.844 [0.801,0.881]; as metered n/a",
+      "measured": "modeled 0.754 [0.641,0.831]; as metered n/a",
       "denominator": "40 identical requests",
       "n": 40,
       "mode": "live",
@@ -116,16 +116,16 @@
           "n_eligible": 40,
           "n_missing_counterfactual": 0,
           "n_unknown_cost": 0,
-          "cognyx_total_usd": 0.002066,
-          "baseline_total_usd": 0.01324,
-          "reduction": 0.8439577039274925,
-          "ci_low": 0.80096,
-          "ci_high": 0.8806184012066365
+          "cognyx_total_usd": 0.0033668,
+          "baseline_total_usd": 0.01367,
+          "reduction": 0.7537088514996342,
+          "ci_low": 0.6413830678960604,
+          "ci_high": 0.8314930555555555
         }
       },
       "numerator": null,
-      "ci_low": 0.80096,
-      "ci_high": 0.8806184012066365
+      "ci_low": 0.6413830678960604,
+      "ci_high": 0.8314930555555555
     },
     {
       "gate": "G6",
@@ -143,26 +143,26 @@
     },
     {
       "gate": "G7",
-      "measured": "valid 1.000; 10/10 compliant",
-      "denominator": "10 structured tasks",
-      "n": 10,
+      "measured": "valid 1.000; 40/40 compliant",
+      "denominator": "40 structured tasks",
+      "n": 40,
       "mode": "live",
       "target": "100% of successful structured responses schema-compliant; valid rate >= 95%",
       "verdict": "PASS",
       "note": "",
       "detail": {
         "valid_rate": {
-          "numerator": 10,
-          "denominator": 10,
-          "n": 10,
+          "numerator": 40,
+          "denominator": 40,
+          "n": 40,
           "value": 1.0,
-          "ci_low": 0.7224672001371107,
-          "ci_high": 0.9999999999999999
+          "ci_low": 0.9123783988027135,
+          "ci_high": 1.0
         }
       },
-      "numerator": 10,
-      "ci_low": 0.7224672001371107,
-      "ci_high": 0.9999999999999999
+      "numerator": 40,
+      "ci_low": 0.9123783988027135,
+      "ci_high": 1.0
     },
     {
       "gate": "G8",

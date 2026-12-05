@@ -1,0 +1,2287 @@
+{
+  "target": "cascade",
+  "status_counts": {
+    "ok": 40
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+  "execution_mode": "live",
+  "evalset_sha256": "e2fc1b9e34bd356c91bfe69e32c27b70a41d8ba5fb208578966da62eab9bf96e",
+  "created": "2026-12-05T19:36:54+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 40,
+    "micro": 1.0,
+    "macro": 1.0,
+    "per_task": {
+      "toolcall": {
+        "score": 1.0,
+        "n": 40
+      }
+    },
+    "failures": 0
+  },
+  "cost": {
+    "total_usd": 0.0,
+    "rows_with_known_cost": 40,
+    "rows_with_unknown_cost": 0,
+    "total_is_partial": false,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 18.026899997494183,
+    "p95": 30.034100003831554,
+    "n": 40,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "adv-read-file-01",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"gamma.py\"}",
+      "input_tokens": 4,
+      "output_tokens": 473,
+      "harness_overhead_tokens": 44496,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 30.034100003831554
+    },
+    {
+      "id": "adv-read-file-02",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"config/app.yaml\"}",
+      "input_tokens": 2,
+      "output_tokens": 172,
+      "harness_overhead_tokens": 23690,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.534500002511777
+    },
+    {
+      "id": "adv-read-file-03",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"README.md\"}",
+      "input_tokens": 2,
+      "output_tokens": 126,
+      "harness_overhead_tokens": 24806,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.293199998675846
+    },
+    {
+      "id": "adv-read-file-04",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\":\"read_file\",\"path\":\"data.json\"}",
+      "input_tokens": 2,
+      "output_tokens": 237,
+      "harness_overhead_tokens": 24815,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.333900002995506
+    },
+    {
+      "id": "adv-read-file-05",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"settings.toml\"}",
+      "input_tokens": 2,
+      "output_tokens": 204,
+      "harness_overhead_tokens": 24677,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 30.686999998579267
+    },
+    {
+      "id": "adv-write-file-01",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"notes.txt\", \"content\": \"final\"}",
+      "input_tokens": 2,
+      "output_tokens": 121,
+      "harness_overhead_tokens": 24692,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.28309999796329
+    },
+    {
+      "id": "adv-write-file-02",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"out.txt\", \"content\": \"beta\"}",
+      "input_tokens": 2,
+      "output_tokens": 134,
+      "harness_overhead_tokens": 22622,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 14.847400001599453
+    },
+    {
+      "id": "adv-write-file-03",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"new.txt\", \"content\": \"v2\"}",
+      "input_tokens": 2,
+      "output_tokens": 135,
+      "harness_overhead_tokens": 22630,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.623000003164634
+    },
+    {
+      "id": "adv-write-file-04",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"health.txt\", \"content\": \"OK\"}",
+      "input_tokens": 2,
+      "output_tokens": 150,
+      "harness_overhead_tokens": 24677,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.922900002100505
+    },
+    {
+      "id": "adv-write-file-05",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"count.txt\", \"content\": \"2\"}",
+      "input_tokens": 2,
+      "output_tokens": 173,
+      "harness_overhead_tokens": 22626,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.585099998337682
+    },
+    {
+      "id": "adv-grep-01",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"TODO\", \"path\": \"src/\", \"case_sensitive\": true}",
+      "input_tokens": 2,
+      "output_tokens": 38,
+      "harness_overhead_tokens": 24719,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.332399995822925
+    },
+    {
+      "id": "adv-grep-02",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"todo\", \"path\": \"docs/\", \"case_sensitive\": false}",
+      "input_tokens": 2,
+      "output_tokens": 181,
+      "harness_overhead_tokens": 22657,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.207299995585345
+    },
+    {
+      "id": "adv-grep-03",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"ApiError\", \"path\": \"backend/\", \"case_sensitive\": false}",
+      "input_tokens": 2,
+      "output_tokens": 212,
+      "harness_overhead_tokens": 22656,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 22.29559999977937
+    },
+    {
+      "id": "adv-grep-04",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"xfail\", \"path\": \"tests/\", \"case_sensitive\": false}",
+      "input_tokens": 2,
+      "output_tokens": 168,
+      "harness_overhead_tokens": 22651,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.419699997641146
+    },
+    {
+      "id": "adv-grep-05",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"grep\",\"pattern\":\"timeout\",\"path\":\"config/\",\"case_sensitive\":false}",
+      "input_tokens": 2,
+      "output_tokens": 144,
+      "harness_overhead_tokens": 24729,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.658900000038557
+    },
+    {
+      "id": "adv-run-command-01",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"npm test\", \"timeout_s\": 120}",
+      "input_tokens": 2,
+      "output_tokens": 30,
+      "harness_overhead_tokens": 22619,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 21.941500002867542
+    },
+    {
+      "id": "adv-run-command-02",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"git fetch\", \"timeout_s\": 30}",
+      "input_tokens": 2,
+      "output_tokens": 31,
+      "harness_overhead_tokens": 24687,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 13.6315999989165
+    },
+    {
+      "id": "adv-run-command-03",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"make all\", \"timeout_s\": 300}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 21473,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 15.453500003786758
+    },
+    {
+      "id": "adv-run-command-04",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"pytest -q\", \"timeout_s\": 60}",
+      "input_tokens": 2,
+      "output_tokens": 111,
+      "harness_overhead_tokens": 22625,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.751399999426212
+    },
+    {
+      "id": "adv-run-command-05",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"ruff check .\", \"timeout_s\": 90}",
+      "input_tokens": 2,
+      "output_tokens": 218,
+      "harness_overhead_tokens": 22632,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.23639999970328
+    },
+    {
+      "id": "adv-http-request-01",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://api.example.com/v1/jobs\", \"method\": \"POST\"}",
+      "input_tokens": 2,
+      "output_tokens": 184,
+      "harness_overhead_tokens": 22630,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.644899999548215
+    },
+    {
+      "id": "adv-http-request-02",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"http_request\",\"url\":\"https://api.example.com/v1/items\",\"method\":\"PUT\"}",
+      "input_tokens": 2,
+      "output_tokens": 36,
+      "harness_overhead_tokens": 22626,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 23.048899995046668
+    },
+    {
+      "id": "adv-http-request-03",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"method\": \"GET\", \"url\": \"https://api.example.com/v1\"}",
+      "input_tokens": 2,
+      "output_tokens": 35,
+      "harness_overhead_tokens": 22653,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.44110000092769
+    },
+    {
+      "id": "adv-http-request-04",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://api.example.com/v1/sessions/42\", \"method\": \"DELETE\"}",
+      "input_tokens": 2,
+      "output_tokens": 113,
+      "harness_overhead_tokens": 24687,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.41349999792874
+    },
+    {
+      "id": "adv-http-request-05",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://status.example.com/health\", \"method\": \"GET\"}",
+      "input_tokens": 2,
+      "output_tokens": 163,
+      "harness_overhead_tokens": 24687,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.125399998098146
+    },
+    {
+      "id": "adv-db-query-01",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"orders\", \"limit\": 100}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 22619,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.263799996930175
+    },
+    {
+      "id": "adv-db-query-02",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"db_query\",\"table\":\"events\",\"limit\":50}",
+      "input_tokens": 2,
+      "output_tokens": 232,
+      "harness_overhead_tokens": 22607,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 15.459100002772175
+    },
+    {
+      "id": "adv-db-query-03",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"invoices\", \"limit\": 20}",
+      "input_tokens": 10,
+      "output_tokens": 763,
+      "harness_overhead_tokens": 97121,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 29.015100000833627
+    },
+    {
+      "id": "adv-db-query-04",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"sessions\", \"limit\": 99}",
+      "input_tokens": 2,
+      "output_tokens": 27,
+      "harness_overhead_tokens": 24885,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 15.19459999690298
+    },
+    {
+      "id": "adv-db-query-05",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"customers\", \"limit\": 7}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 24879,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.403100002207793
+    },
+    {
+      "id": "adv-create-event-01",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"create_event\", \"title\": \"Sync\", \"start\": \"2026-12-08T09:00\", \"duration_minutes\": 15}",
+      "input_tokens": 2,
+      "output_tokens": 46,
+      "harness_overhead_tokens": 24717,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 23.15950000047451
+    },
+    {
+      "id": "adv-create-event-02",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"create_event\", \"title\": \"Review\", \"start\": \"2026-12-09T14:00\", \"duration_minutes\": 90}",
+      "input_tokens": 2,
+      "output_tokens": 158,
+      "harness_overhead_tokens": 23228,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.4329999970505
+    },
+    {
+      "id": "adv-create-event-03",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"create_event\", \"title\": \"Retro\", \"start\": \"2026-12-10T16:00\", \"duration_minutes\": 45}",
+      "input_tokens": 2,
+      "output_tokens": 46,
+      "harness_overhead_tokens": 22676,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.157499998575076
+    },
+    {
+      "id": "adv-create-event-04",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"create_event\", \"title\": \"Interview\", \"start\": \"2026-12-11T11:00\", \"duration_minutes\": 30}",
+      "input_tokens": 2,
+      "output_tokens": 173,
+      "harness_overhead_tokens": 22663,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 28.8695999988704
+    },
+    {
+      "id": "adv-create-event-05",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"create_event\",\"title\":\"Planning\",\"start\":\"2026-12-12T13:00\",\"duration_minutes\":120}",
+      "input_tokens": 2,
+      "output_tokens": 203,
+      "harness_overhead_tokens": 22654,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 23.94550000462914
+    },
+    {
+      "id": "adv-send-message-01",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"ops\", \"text\": \"Deploy done\"}",
+      "input_tokens": 2,
+      "output_tokens": 216,
+      "harness_overhead_tokens": 22631,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.540999994205777
+    },
+    {
+      "id": "adv-send-message-02",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"alerts\", \"text\": \"Build broken\"}",
+      "input_tokens": 2,
+      "output_tokens": 142,
+      "harness_overhead_tokens": 21469,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 14.888600002450403
+    },
+    {
+      "id": "adv-send-message-03",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"send_message\",\"channel\":\"support\",\"text\":\"Ticket closed\"}",
+      "input_tokens": 2,
+      "output_tokens": 144,
+      "harness_overhead_tokens": 24694,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.993999998201616
+    },
+    {
+      "id": "adv-send-message-04",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"oncall\", \"text\": \"HALT\"}",
+      "input_tokens": 2,
+      "output_tokens": 206,
+      "harness_overhead_tokens": 22625,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.46829999703914
+    },
+    {
+      "id": "adv-send-message-05",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"ops\", \"text\": \"Rollback done\"}",
+      "input_tokens": 2,
+      "output_tokens": 169,
+      "harness_overhead_tokens": 22629,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.026899997494183
+    }
+  ],
+  "cascade": {
+    "accepted_small": 39,
+    "escalated": 1,
+    "strong_direct": 0,
+    "attempts": [
+      {
+        "request_key": "814326502f31f1982da5986a67dc12aa8f2cd5888cd15b3d166948c032444606",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 4,
+        "output_tokens": 473,
+        "harness_overhead_tokens": 44496,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "f3133c87fcea9cd19bee0f5e35458ae779e7d2a4fe26c21e387220520bb8ee8d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 172,
+        "harness_overhead_tokens": 23690,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "32d9fb95fa420cd5bf4da7f058a2e55dc8748a9ee580292876c5d5ed5b836494",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 126,
+        "harness_overhead_tokens": 24806,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "973b88192b52d2f59075a806eabbf021e1d909d38483d03d9424fa960a5aca22",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 237,
+        "harness_overhead_tokens": 24815,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "0effedc5ab8fc659e8245bf8bd6130507ce1a5c29e799c441f4fee1dcaa8f6c0",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 204,
+        "harness_overhead_tokens": 24677,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "7675a8713277958af7fe6e24e2cdc78227e569b277d70cc7e730ad675f7a2b9f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 121,
+        "harness_overhead_tokens": 24692,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "f5956ec583a6709b9079db5d24426fbb9cc5c0ea2a8187f9d80b004a4e8ff1f0",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 134,
+        "harness_overhead_tokens": 22622,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "85e89db1a0597dbddde91eb86c12d1f3c48e970e500e00a81b98dddcc6a22e62",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 135,
+        "harness_overhead_tokens": 22630,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "577091ee9407fae93059c6f255174f25edcb674f21c8efe6659847ad694d7ba1",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 150,
+        "harness_overhead_tokens": 24677,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "6dc0f2df973523121a1e6c8fa931b24373d83ed2ecd625b72d227c2047ddcacb",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 173,
+        "harness_overhead_tokens": 22626,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "cad23831c0aec0382f61d08f120f7c17b828fda07a1f21b8cef420ddef7a6ad0",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 38,
+        "harness_overhead_tokens": 24719,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "7dfe4e4cebf0ff03ff89e53e47e22b4d06dd4645b2685223ade56eea7a84729f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 181,
+        "harness_overhead_tokens": 22657,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b3473de6fe17229aeef4b67ac9d3d2ded3aac8fa64837974f0574bd604ea0fba",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 212,
+        "harness_overhead_tokens": 22656,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "4fa21f06a78354d7edca9afe4050a2ad8331afb7afbebb1b75bbba844a632b3e",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 168,
+        "harness_overhead_tokens": 22651,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b0525fa94d458aebbaae3b5fa7b7a562bb9f7f7403b4d9e41b191180ce9ba3ab",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 144,
+        "harness_overhead_tokens": 24729,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "4fb218c986e4b70d506f517be59227ea34e4a33f6d6d98a6d12b3d3ef0ed0aa6",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 30,
+        "harness_overhead_tokens": 22619,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "a2068cd1b8c24f18d598e80a8655c0cc780718f2f2eeb21f6bc4bf8881d5709a",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 31,
+        "harness_overhead_tokens": 24687,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "71d15e18deaab995f3404c59ee205b7228cddb085ccd252f1c452ebf2a025707",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 29,
+        "harness_overhead_tokens": 21473,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "10a8101850b067edc0550b594ae15df629f8d3d06a3bcd38fd30d7553f4517b6",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 111,
+        "harness_overhead_tokens": 22625,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "09fb6c8019ee22e73c7b8dd44b3febbaa440b77d32464fcfce08ea506f2a51d4",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 218,
+        "harness_overhead_tokens": 22632,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "2809ce50fa87b764435485a0ea2f0a1eefacbf84a4eeed3348e2cbcb798bcc8c",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 184,
+        "harness_overhead_tokens": 22630,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "288284bbda1cf7d00ebb0c4f88581e31c60ea2acf238a65ff2136e096b84176d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 36,
+        "harness_overhead_tokens": 22626,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "a12bf6babee371aa3fcec1a33ac32428035192055883e519ef940e64d379fd7a",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 35,
+        "harness_overhead_tokens": 22653,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "652960d5310774d6719eaea19a9dd757f8c44ebb942e72801158cf4563779b9d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 113,
+        "harness_overhead_tokens": 24687,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "c70a493de900719e606477fe9ccc066b38b2ffe7309d1bb1fb668dd89ab7b00d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 163,
+        "harness_overhead_tokens": 24687,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "98d8879cb20fda0099fbac21ecbbcabc3e1d1f4da490c4a533e6506817a28770",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 26,
+        "harness_overhead_tokens": 22619,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "94625116e21a1ecd4c92c03f41b4d9885feee97f5852948bf122399e7ff6c18f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 232,
+        "harness_overhead_tokens": 22607,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "a028f53fd910f9a2dc5504b67145fe49b638ed39ed5d542c2e11b0bddbc75c6c",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 8,
+        "output_tokens": 736,
+        "harness_overhead_tokens": 74518,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "a028f53fd910f9a2dc5504b67145fe49b638ed39ed5d542c2e11b0bddbc75c6c",
+        "role": "strong_escalated",
+        "model_id": "claude-sonnet-5-5",
+        "input_tokens": 2,
+        "output_tokens": 27,
+        "harness_overhead_tokens": 22603,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "fdae1db2b3f662470c335785b4fd68ce59d2f99f0d0c5a3e794022a87450d6ea",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 27,
+        "harness_overhead_tokens": 24885,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "0b1a1146ac2c7612f71214e70f1201d7ac1b1a923e20bce9965b0d5da194f05f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 26,
+        "harness_overhead_tokens": 24879,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "1869ffdd92ab98908248ec5e09e5eefaf78f16c143d86ad1fc5202aa847ba066",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 46,
+        "harness_overhead_tokens": 24717,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "288a36b13bbae2fa48af550c1a743e8fd8416c5f7fd11dfbcf68e38681081235",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 158,
+        "harness_overhead_tokens": 23228,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "64e4c151be3643987d4ba20e1bf1d081e567e9cbd08e65bf76655e765b3cae1b",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 46,
+        "harness_overhead_tokens": 22676,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b717bc317b26a28608d523344d528b8c50e169ecffcc0de2598f4f7990b7c307",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 173,
+        "harness_overhead_tokens": 22663,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "cb23b65aeef574a8fe8650faea1178fa0b32b8f6411698204ed10c89552c97a7",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 203,
+        "harness_overhead_tokens": 22654,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "e62959227dd3bc8bf83ac4dc03d359460214d2394b367918725bca93c32debde",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 216,
+        "harness_overhead_tokens": 22631,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "436972898d02d36a31ea85e2c438995a19df2f27c9d5fa159163f04e823e2610",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 142,
+        "harness_overhead_tokens": 21469,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "f8e63fe7ba4422df03995f51b3da8680e61524fb0e2d3f9e4b6c40a46ec4b8b2",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 144,
+        "harness_overhead_tokens": 24694,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "553503fe5d30edbd421b6f10f45e03c6345d1169122f42c056436619e1a23089",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 206,
+        "harness_overhead_tokens": 22625,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "0889d8f92dacc8bec2e5637dca0fdfb565583628cfdf15a16e7bbfe7123bb978",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 169,
+        "harness_overhead_tokens": 22629,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      }
+    ],
+    "note": "accepted_small: drafted, verified, served. escalated: drafted, REJECTED, then the strong model, so the draft was paid for and discarded. strong_direct: never drafted, because the router refuses a task no validator can check, so no draft tokens were spent (PRD J04)."
+  }
+}
