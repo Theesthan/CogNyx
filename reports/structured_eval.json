@@ -7,10 +7,10 @@
   "failed": 0,
   "schema_compliant": 10,
   "non_compliant_ids": [],
-  "declared_response_format": {
-    "type": "json_object"
-  },
+  "declared_response_formats": [
+    "json_object"
+  ],
   "validator": "app.cache.guard.validate_output (the one the gateway runs)",
-  "scope": "Compliance is measured against the constraint the REQUEST declared, which here is json_object: valid JSON. It is NOT conformance to each item's richer per-item schema, which the request never sent, so this certifies the weaker of the two guarantees. Field correctness against the per-item schema is the eval score, reported separately.",
-  "generated_at": "2026-12-04T22:43:19Z"
+  "scope": "Compliance is measured per item, against the constraint THAT request declared. json_object certifies only that the answer is valid JSON; json_schema certifies conformance to the schema the model was actually given. declared_response_formats says which were in play. Field correctness is the eval score, reported separately.",
+  "generated_at": "2026-12-05T13:13:35Z"
 }
