@@ -97,7 +97,8 @@ def write_gate_evidence(
         )
         print(
             f"wrote G7 evidence: {g7['schema_compliant']}/{g7['successful']} served "
-            f"structured responses compliant with the declared json_object constraint"
+            f"structured responses compliant with what they declared "
+            f"({', '.join(g7['declared_response_formats'])})"
         )
 
 

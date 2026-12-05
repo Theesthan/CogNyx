@@ -460,3 +460,33 @@ def test_a_plain_task_still_sends_no_format() -> None:
         "max_output_tokens": 128,
     }
     assert provider_request_for(entry, "m", "rev").response_format is None
+
+
+async def test_a_row_records_the_format_the_request_declared() -> None:
+    """The report row is the evidence. Without the declared format on it, the G7 writer
+    could not tell a structured item from a free-text one and silently reported zero."""
+    from app.providers.base import CompletionResult, Timings
+    from app_eval.runner import run_one
+
+    class Stub:
+        async def generate(self, request, deadline):  # type: ignore[no-untyped-def]
+            return CompletionResult(
+                model_id=request.model_id, model_revision="rev", text='{"tool":"x"}',
+                finish_reason="stop", input_tokens=1, output_tokens=1,
+                harness_overhead_tokens=0, cost_usd=None, usage_source="provider",
+                execution_mode="live", timings=Timings(),
+            )
+
+    fmt = {"type": "json_schema", "json_schema": {"name": "x", "schema": {"type": "object"}}}
+    entry = {
+        "id": "t1", "task": "toolcall", "group": "g",
+        "messages": [{"role": "user", "content": "do it"}],
+        "max_output_tokens": 64, "response_format": fmt,
+        "check": {
+            "kind": "json_schema",
+            "schema": {"type": "object"},
+            "expected_fields": {"tool": "x"},
+        },
+    }
+    row = await run_one(entry, Stub(), "m", "rev", 30.0)
+    assert row["response_format"] == fmt
