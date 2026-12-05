@@ -22,6 +22,17 @@ from app.cache.guard import validate_output
 from app.cache.keys import canonical_json
 
 
+def _declared_format(
+    row: Mapping[str, Any], fallback: Mapping[str, Any]
+) -> Mapping[str, Any] | None:
+    """The format this item declared, or the fallback for the chat set's json task, which
+    declares none of its own. Anything else is not a structured task."""
+    declared = row.get("response_format")
+    if isinstance(declared, dict):
+        return declared
+    return fallback if str(row.get("task")) == "json" else None
+
+
 def structured_evidence(
     rows: Sequence[Mapping[str, Any]],
     declared: Mapping[str, Any],
@@ -33,16 +44,24 @@ def structured_evidence(
     successful  items that produced a response at all
     compliant   successful responses the shipped validator accepts
     """
-    structured = [r for r in rows if str(r.get("task")) == "json"]
-    spec = canonical_json(dict(declared))
+    # A structured task is one that DECLARED a response format, not one whose task happens
+    # to be named "json". Selecting on the name ignored 40 tool-call items that each
+    # declared a schema, so G7 reported the chat set's number next to another run's G4/G5.
+    structured = [r for r in rows if _declared_format(r, declared) is not None]
     successful: list[Mapping[str, Any]] = []
     non_compliant: list[str] = []
+    formats: set[str] = set()
     for row in structured:
+        row_format = _declared_format(row, declared)
+        assert row_format is not None  # noqa: S101 - guaranteed by the filter above
+        formats.add(str(row_format.get("type")))
         answer = row.get("answer")
         if str(row.get("status")) != "ok" or not isinstance(answer, str):
             continue
         successful.append(row)
-        if validate_output(answer, spec):
+        # Each item is checked against ITS OWN declared format: validating everything
+        # against one blanket format would certify something no request ever asked for.
+        if validate_output(answer, canonical_json(dict(row_format))):
             non_compliant.append(str(row["id"]))
     compliant = len(successful) - len(non_compliant)
     return {
@@ -54,14 +73,14 @@ def structured_evidence(
         "failed": len(structured) - len(successful),
         "schema_compliant": compliant,
         "non_compliant_ids": non_compliant,
-        "declared_response_format": dict(declared),
+        "declared_response_formats": sorted(formats),
         "validator": "app.cache.guard.validate_output (the one the gateway runs)",
         "scope": (
-            "Compliance is measured against the constraint the REQUEST declared, which here "
-            "is json_object: valid JSON. It is NOT conformance to each item's richer "
-            "per-item schema, which the request never sent, so this certifies the weaker of "
-            "the two guarantees. Field correctness against the per-item schema is the eval "
-            "score, reported separately."
+            "Compliance is measured per item, against the constraint THAT request declared. "
+            "json_object certifies only that the answer is valid JSON; json_schema "
+            "certifies conformance to the schema the model was actually given. "
+            "declared_response_formats says which were in play. Field correctness is the "
+            "eval score, reported separately."
         ),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

@@ -22,7 +22,7 @@ def test_valid_json_answers_are_compliant_and_the_scope_is_stated() -> None:
     assert doc["total"] == 2
     assert doc["successful"] == 2
     assert doc["schema_compliant"] == 2
-    assert doc["declared_response_format"] == {"type": "json_object"}
+    assert doc["declared_response_formats"] == ["json_object"]
     assert "json_object" in doc["scope"]
     assert doc["mode"] == "live"
 
@@ -53,3 +53,33 @@ def test_non_structured_rows_are_ignored() -> None:
         declared={"type": "json_object"},
     )
     assert doc["total"] == 1
+
+
+def test_a_structured_task_is_one_that_declared_a_format_not_one_named_json() -> None:
+    """Selecting on task=="json" silently ignored 40 tool-call items that each declared a
+    json_schema, so G7 reported 10/10 from the CHAT set while G4 and G5 came from the
+    tool-call run: two workloads in one table, which is exactly what must not happen."""
+    rows = [
+        {"id": "a", "task": "toolcall", "answer": '{"tool":"read_file","path":"x"}', "status": "ok",
+         "response_format": {"type": "json_schema", "json_schema": {"schema": {"type": "object"}}}},
+        {"id": "b", "task": "qa", "answer": "Paris", "status": "ok"},
+    ]
+    doc = structured_evidence(rows, declared={"type": "json_object"})
+    assert doc["total"] == 1, "the tool-call item is structured; the qa item is not"
+    assert doc["schema_compliant"] == 1
+
+
+def test_an_item_is_checked_against_its_own_declared_format() -> None:
+    """Each item carries its own schema. Validating all of them against one blanket format
+    would certify something no request ever asked for."""
+    strict = {"type": "object", "properties": {"tool": {"type": "string"}}, "required": ["tool"]}
+    rows = [
+        {"id": "good", "task": "toolcall", "answer": '{"tool":"read_file"}', "status": "ok",
+         "response_format": {"type": "json_schema", "json_schema": {"schema": strict}}},
+        {"id": "bad", "task": "toolcall", "answer": '{"nope":1}', "status": "ok",
+         "response_format": {"type": "json_schema", "json_schema": {"schema": strict}}},
+    ]
+    doc = structured_evidence(rows, declared={"type": "json_object"})
+    assert doc["total"] == 2
+    assert doc["schema_compliant"] == 1
+    assert doc["non_compliant_ids"] == ["bad"]

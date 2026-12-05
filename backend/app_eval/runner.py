@@ -126,6 +126,9 @@ async def run_one(
         "task": entry["task"],
         "group": entry["group"],
         "model_id": model_id,
+        # On the ROW, because the row is the evidence: the G7 writer has to tell a
+        # structured item from a free-text one, and the entry is not in the report.
+        "response_format": request.response_format,
     }
     try:
         result = await provider.generate(request, Deadline.after(deadline_s))
