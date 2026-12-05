@@ -86,14 +86,18 @@ def check_exact_match(answer: str, spec: dict[str, Any]) -> CheckResult:
     return CheckResult(0.0, f"{got!r} not in {sorted(accepted)!r}")
 
 
+# Deliberately small: this checker scores FIELD CORRECTNESS, not full JSON Schema validity.
+# Named so an eval set can assert it uses only keywords the gateway's validator also knows.
+SUPPORTED_SCHEMA_KEYWORDS = frozenset({"type", "required", "properties", "items", "enum"})
+
+
 def _validate_schema(instance: object, schema: dict[str, Any]) -> str | None:
     """A deliberately small JSON Schema subset: object, required, property types.
 
     Enough for the structured tasks in the eval set, and small enough to read. It
     rejects what it cannot check rather than passing it (the fail-closed rule).
     """
-    supported = {"type", "required", "properties", "items", "enum"}
-    unknown = set(schema) - supported
+    unknown = set(schema) - SUPPORTED_SCHEMA_KEYWORDS
     if unknown:
         return f"schema uses unsupported keywords {sorted(unknown)}"
     expected_type = schema.get("type")
