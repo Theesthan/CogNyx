@@ -20,25 +20,69 @@ be the only unrecoverable failure.
 ## Measured gates
 
 `make gates` regenerates this table. Source: [reports/self_evaluation.json](reports/self_evaluation.json).
+G4, G5 and G7 also need the arm ledgers that `scripts/run_eval.py --ledger` writes; this table
+was built with `--cognyx-ledger reports/arm_cascade_t2048.sqlite --baseline-ledger
+reports/arm_strong_t2048.sqlite` and the matching `--labels-*` files. The ledgers are
+git-ignored; `run_eval.py --limit 40 --thinking-allowance 2048 --ledger ...` rebuilds them.
 
 | Gate | Measured | Denominator | Mode | Target | Verdict |
 |---|---|---|---|---|---|
 | G1 contract | 52/52 tests | tests | replay | all contract fixtures pass | **PASS** |
 | G2 isolation | 40/40 tests | tests | replay | 0 cross-tenant hits | **PASS** |
 | G3 cache safety | 0 false hits; recall 0.61 | 244 negatives; 92 paraphrases | replay | 0 false hits, recall ≥ 70% | **FAIL** |
-| G4 quality | retention 0.998; loss 0.21 pp | 40 paired requests | live | ≥ 98%, loss ≤ 2 pp | **PASS** |
-| G5 cost | modeled 8.6% [3.6%, 17.2%] | 40 identical requests | live | ≥ 60% reduction | **FAIL** |
+| G4 quality | retention 1.021; loss -1.87 pp | 40 paired requests | live | ≥ 98%, loss ≤ 2 pp | **PASS** |
+| G5 cost | modeled 11.2% [4.9%, 20.9%] | 40 identical requests | live | ≥ 60% reduction | **FAIL** |
 | G6 router latency | p95 46.49 ms | 6000 predictions | replay | p95 ≤ 15 ms | **FAIL** |
 | G7 structured | 10/10 compliant | 10 structured tasks | live | 100% compliant | **PASS** |
 | G8 reliability | 0 errors, 0 isolation leaks, faults 28/28 | 1600 requests | replay | clean at 1/10/25/50 | **PASS** |
 | G9 P1 | NO DATA | - | - | judge, drift, Pareto, ONNX | **NO DATA** |
 
-G9 is P1 and out of scope for this build. NO DATA is reported as NO DATA, never as a pass.
+G4, G5 and G7 are the chat mix, live, with a 2048-token thinking allowance on every output cap
+(next section). G9 is P1 and out of scope for this build. NO DATA is reported as NO DATA, never
+as a pass.
 
-**G4, G5 and G7 above predate the fix for defect 5 below, and are not yet re-measured.** 6 of
-40 rows in each chat-mix arm spent more than their output cap and were scored on a spliced final
-turn. After the fix, strong-only's 0.900 is at most 0.750, and G5 moves by however many accepted
-drafts become escalations.
+### Two conditions: caps binding, and a thinking allowance
+
+The Claude CLI cannot be told not to think. `MAX_THINKING_TOKENS=0`, `--effort low`,
+`--setting-sources project` and `alwaysThinkingEnabled: false` were each tried and each ignored,
+and thinking counts against the item's output cap. At the eval items' own caps (64 to 256
+tokens) the cap binds on a model's thinking, not its answer. So every workload was measured
+twice, same items and arms: at the items' own caps, and with `--thinking-allowance 2048` added
+to every cap of every item in every arm. Each report records its `thinking_allowance_tokens`.
+
+| Workload, 40 items | Condition | small-only | strong-only | cascade | accepted / escalated / direct | G4 retention | G5 modeled [95% CI] |
+|---|---|---|---|---|---|---|---|
+| Chat mix | caps binding | 0.723 | 0.750 | 0.748 | 10 / 0 / 24, 6 typed errors | 0.997 | 16.4% [7.0, 30.3], n=34, **FAIL** |
+| Chat mix | +2048 | 0.912 | 0.894 | 0.912 | 10 / 0 / 30 | 1.021 | 11.2% [4.9, 20.9], **FAIL** |
+| Tool calls | caps binding | 1.000 | 1.000 | 1.000 | 40 / 0 / 0 | 1.000 | 84.4% [80.1, 88.1], **PASS** |
+| Tool calls | +2048 | 0.992 | 1.000 | 0.992 | 40 / 0 / 0 | 0.992 | 82.1% [77.2, 86.2], **PASS** |
+| Adversarial tool calls | caps binding | 0.950 | 0.994 | 1.000 | 38 / 2 / 0 | 1.006 | 73.7% [60.5, 82.9], **PASS** |
+| Adversarial tool calls | +2048 | 0.994 | 0.985 | 0.994 | 40 / 0 / 0 | 1.008 | 74.3% [70.7, 78.2], **PASS** |
+| Arithmetic tool calls | caps binding | 0.592 | 0.908 | 0.950 | 24 / 16 / 0, 1 typed error | 1.046 | 38.2% [19.2, 57.4], **FAIL** |
+| Arithmetic tool calls | +2048 | 0.983 | 0.908 | 0.983 | 40 / 0 / 0 | 1.083 | 88.5% [86.8, 90.0], **PASS** |
+
+small-only is claude-haiku-5-5, strong-only claude-sonnet-5-5. G7 passed in every row. The
+allowance run cost $16.16 as metered by the CLI (list price, harness preamble included).
+
+What the table says:
+
+- **Every escalation in every run was a truncation.** All 18 drafts the validators rejected had
+  hit their output cap (`finish_reason=length`). None was rejected for a wrong value. Once the
+  caps stop binding, the cascade accepted all 130 drafts it made and escalated none.
+- **A schema-valid wrong value is served.** With the allowance the cascade served two wrong
+  arithmetic results (`arith-run-command-05`, `arith-scale-service-01`) and one wrong field on
+  each of the plain and adversarial sets. The validators check shape, not truth. G4 counts
+  these losses.
+- **Retention above 1 is the small model being better here, not verification adding quality.**
+  With the allowance, haiku beat sonnet on three of four sets. On arithmetic sonnet returned
+  five wrong values (242 for a stock count of 338) and wrapped two correct answers in prose;
+  the cascade never asked it.
+- **The allowance turned arithmetic G5 from 38% to 89%** because nothing was escalated. It does
+  not help the chat mix, where 30 of 40 items are never drafted (below).
+- Both chat-mix arms lose the same points to two item defects, not to the models: the JSON
+  items hide their schema, so `"extension": "412"` against an integer field is a type the prompt
+  never states, and `Newton (N)` fails an exact match. They stay, so the set's hash stays
+  comparable across runs, and they cost every arm equally.
 
 ### Why G5 fails, and why that is a finding rather than a bug
 
@@ -48,18 +92,18 @@ JSON items, which are also the shortest. The achievable saving is therefore boun
 of a workload is machine-checkable *and* expensive, and on this task mix it is neither. Accepting
 unverifiable drafts would raise the number and break the project's first rule.
 
-### What the three arms measured
+### The chat mix by task
 
-40 items, live, claude-haiku-5-5 and claude-sonnet-5-5, identical items across arms:
+40 items, live, identical across arms, 2048-token allowance:
 
 | Arm | micro | code | json | math | qa |
 |---|---|---|---|---|---|
-| strong-only (baseline) | 0.900 | 1.000 | 0.700 | 1.000 | 0.900 |
-| CogNyx cascade | 0.898 | 1.000 | 0.692 | 1.000 | 0.900 |
-| small-only | 0.848 | 1.000 | 0.692 | 0.900 | 0.800 |
+| strong-only (baseline) | 0.894 | 1.000 | 0.675 | 1.000 | 0.900 |
+| CogNyx cascade | 0.912 | 1.000 | 0.750 | 1.000 | 0.900 |
+| small-only | 0.912 | 1.000 | 0.750 | 1.000 | 0.900 |
 
-The cascade keeps 99.8% of baseline quality. It accepted 10 drafts, escalated 0, and routed 30
-direct to strong.
+The cascade served haiku's 10 JSON drafts and sonnet's answers to the other 30. Its whole lead
+over the baseline is the JSON column.
 
 ## What these numbers are not
 
@@ -76,12 +120,16 @@ direct to strong.
   ([docs/adr/0001](docs/adr/0001-claude-cli-as-provider.md)).
 - The as-metered cost column reads n/a for the comparison because replayed calls were already
   paid for once; billing them again would double count. The modeled column is the comparison.
+- The CLI subprocess inherits the user-level Claude settings of the machine that runs it (here
+  `effortLevel: xhigh`). How much either model thinks may depend on that, so a run on another
+  machine is comparable only with its settings recorded.
 
-## Five defects the evaluation found in itself
+## Six defects the evaluation found in itself
 
 Each was found by running the harness, and each was fixed with a test that failed first. The
 first four were worth 0.20 of apparent model quality: haiku scored 0.648, then 0.773, then 0.848
-on the same answers. The fifth ran the other way and inflated scores.
+on the same answers. The fifth ran the other way and inflated scores. The sixth cost one arm
+0.25.
 
 1. JSON fixtures cannot express an int dict key, so a correct `invert_dict` was marked wrong.
 2. `exact_match` had no accent folding, so a correctly accented answer scored 0.
@@ -95,12 +143,18 @@ on the same answers. The fifth ran the other way and inflated scores.
    invoice). A continuation that happened to start at the JSON scored as a clean pass, so on the
    arithmetic tool-call set haiku read 0.858 instead of 0.592. An answer that spends more than
    its cap is now `finish_reason=length` with no text, which the cascade already rejects.
+   Re-scored, it also hit the chat mix (6 of 40 rows per arm) and the adversarial set (2 of
+   40), and not the plain tool-call set (0 of 40, not the 4 the commit that fixed it claimed).
+6. The code checker's 10 s sandbox timeout fired on ten correct answers while four CLI
+   processes were running, and scored them as code that hangs: sonnet's chat-mix arm read 0.644
+   instead of 0.894. Re-scored from the cached answers, each passed in 0.1 s. A timeout now
+   gets one retry; code that really hangs hangs twice and still scores 0.
 
 ## Run it
 
 ```bash
 uv sync --extra dev --extra cache     # from backend/
-make test                             # 791 passed, 1 skipped (an opt-in live call)
+make test                             # 794 passed, 1 skipped (an opt-in live call)
 make gates                            # regenerates the table above
 python -m app.cache.models            # fetch and verify the pinned ONNX weights
 ```
