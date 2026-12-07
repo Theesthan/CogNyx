@@ -159,7 +159,7 @@ make gates                            # regenerates the table above
 python -m app.cache.models            # fetch and verify the pinned ONNX weights
 ```
 
-Replay mode is the default, so a fresh clone and CI never call a paid provider.
+Replay mode is the default, so a fresh clone and the test suite never call a paid provider.
 
 ```bash
 COGNYX_API_KEYS=... COGNYX_ADMIN_API_KEYS=... COGNYX_CACHE=exact \

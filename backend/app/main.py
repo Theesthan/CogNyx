@@ -45,7 +45,7 @@ def build_provider(
 ) -> tuple[ProviderAdapter, str]:
     """Returns the strong provider and its name.
 
-    Replay is the default so a fresh clone and CI never touch a model. Live mode is
+    Replay is the default so a fresh clone and the tests never touch a model. Live mode is
     opt-in and labeled everywhere it appears.
     """
     if settings.execution_mode == "replay":

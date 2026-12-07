@@ -129,7 +129,7 @@ These come from the user's other repos (billos, accessflo, apod) and hold here t
   `dataviz` skill for the chart design. Do NOT add a charting library, a state manager or a
   component CLI.
 - **Models:** the pair is pinned on day 1 and recorded in `data/manifests/`. Local first
-  (Ollama, OpenAI-compatible) so the demo needs no cloud key. Replay adapter covers CI.
+  (Ollama, OpenAI-compatible) so the demo needs no cloud key. Replay adapter covers the test suite.
 - **Deploy:** Vercel for the frontend later. The gateway is long-lived and stateful (ledger,
   index, local models), so it does not belong in a serverless function: plan a separate host and
   keep the frontend talking to a configured base URL.
@@ -169,9 +169,9 @@ directives; post-edit runs `ruff` plus `pytest -q` on the backend.
   Commit at every green slice exit. Attribution lines are disabled globally.
 - Branches: `slice/<id>-<short-name>` (example `slice/j02-cache-guard`). One PR per slice, keep
   pushing to it; do not open a PR per commit.
-- CI is the definition of green: lint, types, unit, integration, SDK contract, security, plus a
-  benchmark smoke on deterministic fixtures. CI never calls a paid provider; live benchmarks are
-  explicit opt-in.
+- No CI (user decision, 2026-12-08). Local checks are the definition of green: `make lint types
+  test` (ruff, mypy, pytest) before every commit. The test suite never calls a paid provider;
+  live benchmarks are explicit opt-in.
 - `make demo` . `make test` . `make eval` . `make load`. Artifact prefetch is a separate step from
   runtime; startup in replay mode must not need the network.
 - Every report lands in `reports/` with its run manifest hash, sample count, mode and CI bounds.
