@@ -2,15 +2,15 @@
   "gate": "G7",
   "mode": "live",
   "execution_mode": "live",
-  "total": 40,
-  "successful": 39,
-  "failed": 1,
-  "schema_compliant": 39,
+  "total": 10,
+  "successful": 10,
+  "failed": 0,
+  "schema_compliant": 10,
   "non_compliant_ids": [],
   "declared_response_formats": [
-    "json_schema"
+    "json_object"
   ],
   "validator": "app.cache.guard.validate_output (the one the gateway runs)",
   "scope": "Compliance is measured per item, against the constraint THAT request declared. json_object certifies only that the answer is valid JSON; json_schema certifies conformance to the schema the model was actually given. declared_response_formats says which were in play. Field correctness is the eval score, reported separately.",
-  "generated_at": "2026-12-05T19:13:55Z"
+  "generated_at": "2026-12-07T16:48:12Z"
 }

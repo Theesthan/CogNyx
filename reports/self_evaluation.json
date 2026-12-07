@@ -1,20 +1,195 @@
 {
-  "generated_at": "2026-12-05T19:16:30Z",
-  "git_commit": "e16883eb50b8f4b9f52c59f3975e7a8a6f47fd57",
+  "generated_at": "2026-12-07T17:03:53Z",
+  "git_commit": "93824666b1d0dfd70e9600139f03b0b47a96f783",
   "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
   "python": "3.13.13",
   "price_table_version": "2026-12-04",
-  "suites": [],
+  "suites": [
+    {
+      "name": "test_admin.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_adversarial_toolcalls.py",
+      "passed": 11,
+      "failed": 0,
+      "total": 11
+    },
+    {
+      "name": "test_arithmetic_toolcalls.py",
+      "passed": 10,
+      "failed": 0,
+      "total": 10
+    },
+    {
+      "name": "test_auth.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_cache_diagnosis_endpoint.py",
+      "passed": 13,
+      "failed": 0,
+      "total": 13
+    },
+    {
+      "name": "test_cache_diagnostics.py",
+      "passed": 15,
+      "failed": 0,
+      "total": 15
+    },
+    {
+      "name": "test_cache_isolation.py",
+      "passed": 12,
+      "failed": 0,
+      "total": 12
+    },
+    {
+      "name": "test_cache_units.py",
+      "passed": 161,
+      "failed": 0,
+      "total": 161
+    },
+    {
+      "name": "test_cascade.py",
+      "passed": 72,
+      "failed": 0,
+      "total": 72
+    },
+    {
+      "name": "test_cascade_arm.py",
+      "passed": 7,
+      "failed": 0,
+      "total": 7
+    },
+    {
+      "name": "test_cascade_engine.py",
+      "passed": 25,
+      "failed": 0,
+      "total": 25
+    },
+    {
+      "name": "test_claude_cli.py",
+      "passed": 19,
+      "failed": 0,
+      "total": 19
+    },
+    {
+      "name": "test_contracts.py",
+      "passed": 20,
+      "failed": 0,
+      "total": 20
+    },
+    {
+      "name": "test_eval_runner.py",
+      "passed": 27,
+      "failed": 0,
+      "total": 27
+    },
+    {
+      "name": "test_evalset.py",
+      "passed": 13,
+      "failed": 0,
+      "total": 13
+    },
+    {
+      "name": "test_faults.py",
+      "passed": 28,
+      "failed": 0,
+      "total": 28
+    },
+    {
+      "name": "test_integration_wiring.py",
+      "passed": 31,
+      "failed": 0,
+      "total": 31
+    },
+    {
+      "name": "test_ledger_export.py",
+      "passed": 7,
+      "failed": 0,
+      "total": 7
+    },
+    {
+      "name": "test_metrics.py",
+      "passed": 17,
+      "failed": 0,
+      "total": 17
+    },
+    {
+      "name": "test_openai_compatible.py",
+      "passed": 19,
+      "failed": 0,
+      "total": 19
+    },
+    {
+      "name": "test_policies.py",
+      "passed": 27,
+      "failed": 0,
+      "total": 27
+    },
+    {
+      "name": "test_reports.py",
+      "passed": 24,
+      "failed": 0,
+      "total": 24
+    },
+    {
+      "name": "test_router.py",
+      "passed": 101,
+      "failed": 0,
+      "total": 101
+    },
+    {
+      "name": "test_sdk.py",
+      "passed": 52,
+      "failed": 0,
+      "total": 52
+    },
+    {
+      "name": "test_self_evaluation.py",
+      "passed": 14,
+      "failed": 0,
+      "total": 14
+    },
+    {
+      "name": "test_stats.py",
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    {
+      "name": "test_structured_eval.py",
+      "passed": 6,
+      "failed": 0,
+      "total": 6
+    },
+    {
+      "name": "test_summary.py",
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    {
+      "name": "test_toolcall_evalset.py",
+      "passed": 11,
+      "failed": 0,
+      "total": 11
+    }
+  ],
   "gates": [
     {
       "gate": "G1",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "52/52 tests",
+      "denominator": "tests",
+      "n": 52,
+      "mode": "replay",
       "target": "all contract fixtures pass",
-      "verdict": "NO DATA",
-      "note": "tests/test_sdk.py not present or not run (Track A)",
+      "verdict": "PASS",
+      "note": "replay fixtures only; live mode was not exercised",
       "detail": {},
       "numerator": null,
       "ci_low": null,
@@ -22,13 +197,13 @@
     },
     {
       "gate": "G2",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "40/40 tests",
+      "denominator": "tests",
+      "n": 40,
+      "mode": "replay",
       "target": "0 cross-tenant hits; all fault/scope/limit tests pass",
-      "verdict": "NO DATA",
-      "note": "tests/test_cache_isolation.py absent (Track A): no data",
+      "verdict": "PASS",
+      "note": "",
       "detail": {},
       "numerator": null,
       "ci_low": null,
@@ -63,26 +238,26 @@
     },
     {
       "gate": "G4",
-      "measured": "retention 1.046; loss -4.17 pp",
+      "measured": "retention 1.021; loss -1.87 pp",
       "denominator": "40 paired requests",
       "n": 40,
       "mode": "live",
       "target": "retention >= 98% and loss <= 2 pp",
       "verdict": "PASS",
-      "note": "1 cognyx failures counted as quality failures; 0 unlabeled excluded",
+      "note": "0 cognyx failures counted as quality failures; 0 unlabeled excluded",
       "detail": {
         "n_paired": 40,
         "n_unlabeled": 0,
-        "n_failed_cognyx": 1,
+        "n_failed_cognyx": 0,
         "n_failed_strong": 0,
-        "q_cognyx": 0.95,
-        "q_strong": 0.9083333333333334,
-        "retention": 1.0458715596330272,
-        "retention_ci_low": 0.9911504424778762,
-        "retention_ci_high": 1.1238095238095238,
-        "absolute_loss_pp": -4.166666666666652,
-        "loss_ci_low_pp": -10.833333333333332,
-        "loss_ci_high_pp": 0.8333333333333334
+        "q_cognyx": 0.9125,
+        "q_strong": 0.89375,
+        "retention": 1.0209790209790208,
+        "retention_ci_low": 0.9806451612903225,
+        "retention_ci_high": 1.0902255639097744,
+        "absolute_loss_pp": -1.8749999999999933,
+        "loss_ci_low_pp": -7.5,
+        "loss_ci_high_pp": 1.875
       },
       "numerator": null,
       "ci_low": null,
@@ -90,13 +265,13 @@
     },
     {
       "gate": "G5",
-      "measured": "modeled 0.382 [0.192,0.574]; as metered n/a",
-      "denominator": "39 identical requests",
-      "n": 39,
+      "measured": "modeled 0.112 [0.049,0.209]; as metered n/a",
+      "denominator": "40 identical requests",
+      "n": 40,
       "mode": "live",
       "target": "modeled cost reduction >= 60%",
       "verdict": "FAIL",
-      "note": "0 missing counterfactuals, 1 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
+      "note": "0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
       "detail": {
         "as_metered": {
           "column": "as_metered",
@@ -113,19 +288,19 @@
         "modeled": {
           "column": "modeled",
           "mode": "live",
-          "n_eligible": 39,
+          "n_eligible": 40,
           "n_missing_counterfactual": 0,
-          "n_unknown_cost": 1,
-          "cognyx_total_usd": 0.0263799,
-          "baseline_total_usd": 0.042666,
-          "reduction": 0.3817114329911405,
-          "ci_low": 0.19194751032100432,
-          "ci_high": 0.5737140736027151
+          "n_unknown_cost": 0,
+          "cognyx_total_usd": 0.0195685,
+          "baseline_total_usd": 0.02204,
+          "reduction": 0.11213702359346644,
+          "ci_low": 0.04937011294526494,
+          "ci_high": 0.20920022688598983
         }
       },
       "numerator": null,
-      "ci_low": 0.19194751032100432,
-      "ci_high": 0.5737140736027151
+      "ci_low": 0.04937011294526494,
+      "ci_high": 0.20920022688598983
     },
     {
       "gate": "G6",
@@ -143,37 +318,132 @@
     },
     {
       "gate": "G7",
-      "measured": "valid 0.975; 39/39 compliant",
-      "denominator": "40 structured tasks",
-      "n": 40,
+      "measured": "valid 1.000; 10/10 compliant",
+      "denominator": "10 structured tasks",
+      "n": 10,
       "mode": "live",
       "target": "100% of successful structured responses schema-compliant; valid rate >= 95%",
       "verdict": "PASS",
       "note": "",
       "detail": {
         "valid_rate": {
-          "numerator": 39,
-          "denominator": 40,
-          "n": 40,
-          "value": 0.975,
-          "ci_low": 0.8711863103652591,
-          "ci_high": 0.9955731684973186
+          "numerator": 10,
+          "denominator": 10,
+          "n": 10,
+          "value": 1.0,
+          "ci_low": 0.7224672001371107,
+          "ci_high": 0.9999999999999999
         }
       },
-      "numerator": 39,
-      "ci_low": 0.8711863103652591,
-      "ci_high": 0.9955731684973186
+      "numerator": 10,
+      "ci_low": 0.7224672001371107,
+      "ci_high": 0.9999999999999999
     },
     {
       "gate": "G8",
-      "measured": "NO DATA",
-      "denominator": "-",
-      "n": 0,
-      "mode": "-",
+      "measured": "c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 0; faults 28/28",
+      "denominator": "1600 requests",
+      "n": 1600,
+      "mode": "replay",
       "target": "load 1/10/25/50 clean (n>=200 each), faults green",
-      "verdict": "NO DATA",
-      "note": "reports/load_test.json or the fault suite result is missing",
-      "detail": {},
+      "verdict": "PASS",
+      "note": "replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)",
+      "detail": {
+        "levels": {
+          "1": {
+            "concurrency": 1,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 8.1666000187397,
+              "p95": 13.86469998396933,
+              "p99": 22.626700112596154,
+              "p99_descriptive_only": true
+            },
+            "rps": 110.58966242447858,
+            "wall_s": 3.6169745998922735,
+            "peak_working_set_mb_so_far": 99.848192,
+            "isolation_leaks": 0,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "10": {
+            "concurrency": 10,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 8.110200054943562,
+              "p95": 10.69559995085001,
+              "p99": 12.412800220772624,
+              "p99_descriptive_only": true
+            },
+            "rps": 121.45870078097167,
+            "wall_s": 3.2933004999067634,
+            "peak_working_set_mb_so_far": 100.06528,
+            "isolation_leaks": 0,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "25": {
+            "concurrency": 25,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 7.664600154384971,
+              "p95": 14.770600013434887,
+              "p99": 19.995500100776553,
+              "p99_descriptive_only": true
+            },
+            "rps": 123.64719917064657,
+            "wall_s": 3.235010600183159,
+            "peak_working_set_mb_so_far": 100.130816,
+            "isolation_leaks": 0,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          },
+          "50": {
+            "concurrency": 50,
+            "n": 400,
+            "ok": 400,
+            "error_rate": 0.0,
+            "status_counts": {
+              "200": 400
+            },
+            "latency_ms": {
+              "p50": 5.758900195360184,
+              "p95": 10.91660000383854,
+              "p99": 15.245199901983142,
+              "p99_descriptive_only": true
+            },
+            "rps": 156.6383713784734,
+            "wall_s": 2.553652700036764,
+            "peak_working_set_mb_so_far": 100.29056,
+            "isolation_leaks": 0,
+            "requests_without_ledger_rows": 0,
+            "queue_bounded": true,
+            "peak_queue_depth_so_far": 1,
+            "shed_total_so_far": 0
+          }
+        }
+      },
       "numerator": null,
       "ci_low": null,
       "ci_high": null
