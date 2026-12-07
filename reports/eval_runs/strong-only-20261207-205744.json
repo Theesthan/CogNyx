@@ -1,0 +1,1870 @@
+{
+  "target": "strong-only",
+  "status_counts": {
+    "ok": 40
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "claude-sonnet-5-5",
+  "execution_mode": "live",
+  "evalset_sha256": "e2fc1b9e34bd356c91bfe69e32c27b70a41d8ba5fb208578966da62eab9bf96e",
+  "created": "2026-12-07T20:57:44+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 40,
+    "micro": 0.9854166666666666,
+    "macro": 0.9854166666666666,
+    "per_task": {
+      "toolcall": {
+        "score": 0.9854166666666666,
+        "n": 40
+      }
+    },
+    "failures": 0
+  },
+  "cost": {
+    "total_usd": 3.864198,
+    "rows_with_known_cost": 40,
+    "rows_with_unknown_cost": 0,
+    "total_is_partial": false,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 106756.819000002,
+    "p95": 134716.16920000088,
+    "n": 40,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "adv-read-file-01",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"gamma.py\"}",
+      "input_tokens": 2,
+      "output_tokens": 23,
+      "harness_overhead_tokens": 24660,
+      "cost_usd": 0.098874,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 115512.32430000528
+    },
+    {
+      "id": "adv-read-file-02",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"config/app.yaml\"}",
+      "input_tokens": 2,
+      "output_tokens": 25,
+      "harness_overhead_tokens": 19929,
+      "cost_usd": 0.07997,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 52205.68849999836
+    },
+    {
+      "id": "adv-read-file-03",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"README.md\"}",
+      "input_tokens": 2,
+      "output_tokens": 21,
+      "harness_overhead_tokens": 22580,
+      "cost_usd": 0.090534,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 134716.16920000088
+    },
+    {
+      "id": "adv-read-file-04",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"data.json\"}",
+      "input_tokens": 2,
+      "output_tokens": 21,
+      "harness_overhead_tokens": 19882,
+      "cost_usd": 0.07974200000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 146592.65040000173
+    },
+    {
+      "id": "adv-read-file-05",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-read",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "read_file",
+          "schema": {
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "read_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "2/2 fields correct",
+      "answer": "{\"tool\": \"read_file\", \"path\": \"settings.toml\"}",
+      "input_tokens": 2,
+      "output_tokens": 23,
+      "harness_overhead_tokens": 24644,
+      "cost_usd": 0.09881,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 130708.04869999847
+    },
+    {
+      "id": "adv-write-file-01",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"notes.txt\", \"content\": \"final\"}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24667,
+      "cost_usd": 0.09896200000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 111770.2860999998
+    },
+    {
+      "id": "adv-write-file-02",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"write_file\",\"path\":\"out.txt\",\"content\":\"beta\"}",
+      "input_tokens": 2,
+      "output_tokens": 27,
+      "harness_overhead_tokens": 24663,
+      "cost_usd": 0.098926,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 111732.96770000161
+    },
+    {
+      "id": "adv-write-file-03",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"new.txt\", \"content\": \"v2\"}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24674,
+      "cost_usd": 0.09899000000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 106756.819000002
+    },
+    {
+      "id": "adv-write-file-04",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"write_file\", \"path\": \"health.txt\", \"content\": \"OK\"}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24649,
+      "cost_usd": 0.09889,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 97902.65299999737
+    },
+    {
+      "id": "adv-write-file-05",
+      "task": "toolcall",
+      "group": "toolcall/filesystem-write",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "write_file",
+          "schema": {
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "write_file"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "path",
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"write_file\",\"path\":\"count.txt\",\"content\":\"2\"}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 24668,
+      "cost_usd": 0.098936,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 101627.79839999712
+    },
+    {
+      "id": "adv-grep-01",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"TODO\", \"path\": \"src/\", \"case_sensitive\": true}",
+      "input_tokens": 2,
+      "output_tokens": 38,
+      "harness_overhead_tokens": 22636,
+      "cost_usd": 0.090928,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 109329.62470000348
+    },
+    {
+      "id": "adv-grep-02",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"grep\",\"pattern\":\"todo\",\"path\":\"docs/\",\"case_sensitive\":false}",
+      "input_tokens": 2,
+      "output_tokens": 35,
+      "harness_overhead_tokens": 21132,
+      "cost_usd": 0.084882,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 120270.861099998
+    },
+    {
+      "id": "adv-grep-03",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.75,
+      "status": "ok",
+      "detail": "3/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"ApiError\", \"path\": \"backend/\", \"case_sensitive\": true}",
+      "input_tokens": 2,
+      "output_tokens": 40,
+      "harness_overhead_tokens": 24701,
+      "cost_usd": 0.099208,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 124300.73480000283
+    },
+    {
+      "id": "adv-grep-04",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"grep\", \"pattern\": \"xfail\", \"path\": \"tests/\", \"case_sensitive\": false}",
+      "input_tokens": 2,
+      "output_tokens": 39,
+      "harness_overhead_tokens": 24704,
+      "cost_usd": 0.09921,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 112566.46639999963
+    },
+    {
+      "id": "adv-grep-05",
+      "task": "toolcall",
+      "group": "toolcall/search",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "grep",
+          "schema": {
+            "properties": {
+              "case_sensitive": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "grep"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "pattern",
+              "path",
+              "case_sensitive"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"grep\",\"pattern\":\"timeout\",\"path\":\"config/\",\"case_sensitive\":false}",
+      "input_tokens": 2,
+      "output_tokens": 35,
+      "harness_overhead_tokens": 24702,
+      "cost_usd": 0.099162,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 109512.87610000145
+    },
+    {
+      "id": "adv-run-command-01",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"run_command\",\"command\":\"npm test\",\"timeout_s\":120}",
+      "input_tokens": 2,
+      "output_tokens": 27,
+      "harness_overhead_tokens": 24653,
+      "cost_usd": 0.098886,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 117040.72420000011
+    },
+    {
+      "id": "adv-run-command-02",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"run_command\",\"command\":\"git fetch\",\"timeout_s\":30}",
+      "input_tokens": 2,
+      "output_tokens": 28,
+      "harness_overhead_tokens": 22598,
+      "cost_usd": 0.090676,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 122211.26340000046
+    },
+    {
+      "id": "adv-run-command-03",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"run_command\",\"command\":\"make all\",\"timeout_s\":300}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 22605,
+      "cost_usd": 0.090684,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 126796.86109999602
+    },
+    {
+      "id": "adv-run-command-04",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"pytest -q\", \"timeout_s\": 60}",
+      "input_tokens": 2,
+      "output_tokens": 32,
+      "harness_overhead_tokens": 24673,
+      "cost_usd": 0.099016,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 128209.31009999913
+    },
+    {
+      "id": "adv-run-command-05",
+      "task": "toolcall",
+      "group": "toolcall/shell",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"ruff check .\", \"timeout_s\": 90}",
+      "input_tokens": 2,
+      "output_tokens": 32,
+      "harness_overhead_tokens": 21886,
+      "cost_usd": 0.087868,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 119545.63760000019
+    },
+    {
+      "id": "adv-http-request-01",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://api.example.com/v1/jobs\", \"method\": \"POST\"}",
+      "input_tokens": 2,
+      "output_tokens": 39,
+      "harness_overhead_tokens": 24671,
+      "cost_usd": 0.099078,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 124039.87570000027
+    },
+    {
+      "id": "adv-http-request-02",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"http_request\",\"url\":\"https://api.example.com/v1/items\",\"method\":\"PUT\"}",
+      "input_tokens": 2,
+      "output_tokens": 36,
+      "harness_overhead_tokens": 24665,
+      "cost_usd": 0.099024,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 134113.95610000181
+    },
+    {
+      "id": "adv-http-request-03",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://api.example.com/v1\", \"method\": \"GET\"}",
+      "input_tokens": 2,
+      "output_tokens": 35,
+      "harness_overhead_tokens": 24700,
+      "cost_usd": 0.09915399999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 113128.6992000023
+    },
+    {
+      "id": "adv-http-request-04",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"http_request\", \"url\": \"https://api.example.com/v1/sessions/42\", \"method\": \"DELETE\"}",
+      "input_tokens": 2,
+      "output_tokens": 43,
+      "harness_overhead_tokens": 24674,
+      "cost_usd": 0.09913000000000001,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 80536.10689999914
+    },
+    {
+      "id": "adv-http-request-05",
+      "task": "toolcall",
+      "group": "toolcall/http",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "http_request",
+          "schema": {
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "http_request"
+                ],
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "url",
+              "method"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"http_request\",\"url\":\"https://status.example.com/health\",\"method\":\"GET\"}",
+      "input_tokens": 2,
+      "output_tokens": 32,
+      "harness_overhead_tokens": 24665,
+      "cost_usd": 0.098984,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 62874.873200002185
+    },
+    {
+      "id": "adv-db-query-01",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"orders\", \"limit\": 100}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 24661,
+      "cost_usd": 0.098908,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 55307.986300002085
+    },
+    {
+      "id": "adv-db-query-02",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.6666666666666666,
+      "status": "ok",
+      "detail": "2/3 fields correct",
+      "answer": "{\"tool\":\"db_query\",\"table\":\"events\",\"limit\":10}",
+      "input_tokens": 2,
+      "output_tokens": 22,
+      "harness_overhead_tokens": 24651,
+      "cost_usd": 0.098828,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 54975.371300002735
+    },
+    {
+      "id": "adv-db-query-03",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"invoices\", \"limit\": 20}",
+      "input_tokens": 2,
+      "output_tokens": 27,
+      "harness_overhead_tokens": 24672,
+      "cost_usd": 0.098962,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 55892.60279999871
+    },
+    {
+      "id": "adv-db-query-04",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"sessions\", \"limit\": 99}",
+      "input_tokens": 2,
+      "output_tokens": 27,
+      "harness_overhead_tokens": 24655,
+      "cost_usd": 0.098894,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 56706.945600002655
+    },
+    {
+      "id": "adv-db-query-05",
+      "task": "toolcall",
+      "group": "toolcall/database",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"customers\", \"limit\": 7}",
+      "input_tokens": 2,
+      "output_tokens": 26,
+      "harness_overhead_tokens": 24655,
+      "cost_usd": 0.098884,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 58213.88889999798
+    },
+    {
+      "id": "adv-create-event-01",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"create_event\",\"title\":\"Sync\",\"start\":\"2026-12-08T09:00\",\"duration_minutes\":15}",
+      "input_tokens": 2,
+      "output_tokens": 42,
+      "harness_overhead_tokens": 24694,
+      "cost_usd": 0.0992,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 62159.92220000044
+    },
+    {
+      "id": "adv-create-event-02",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\": \"create_event\", \"title\": \"Review\", \"start\": \"2026-12-09T14:00\", \"duration_minutes\": 90}",
+      "input_tokens": 2,
+      "output_tokens": 45,
+      "harness_overhead_tokens": 24689,
+      "cost_usd": 0.09920999999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 65461.69119999831
+    },
+    {
+      "id": "adv-create-event-03",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"create_event\",\"title\":\"Retro\",\"start\":\"2026-12-10T16:00\",\"duration_minutes\":45}",
+      "input_tokens": 2,
+      "output_tokens": 42,
+      "harness_overhead_tokens": 24724,
+      "cost_usd": 0.09931999999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 68725.52549999818
+    },
+    {
+      "id": "adv-create-event-04",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"create_event\",\"title\":\"Interview\",\"start\":\"2026-12-11T11:00\",\"duration_minutes\":30}",
+      "input_tokens": 2,
+      "output_tokens": 42,
+      "harness_overhead_tokens": 24706,
+      "cost_usd": 0.09924799999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 69582.22599999863
+    },
+    {
+      "id": "adv-create-event-05",
+      "task": "toolcall",
+      "group": "toolcall/calendar",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "create_event",
+          "schema": {
+            "properties": {
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "start",
+              "duration_minutes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "4/4 fields correct",
+      "answer": "{\"tool\":\"create_event\",\"title\":\"Planning\",\"start\":\"2026-12-12T13:00\",\"duration_minutes\":120}",
+      "input_tokens": 2,
+      "output_tokens": 42,
+      "harness_overhead_tokens": 24703,
+      "cost_usd": 0.09923599999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 64012.405900000886
+    },
+    {
+      "id": "adv-send-message-01",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"ops\", \"text\": \"Deploy done\"}",
+      "input_tokens": 2,
+      "output_tokens": 31,
+      "harness_overhead_tokens": 24682,
+      "cost_usd": 0.09904199999999999,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 57997.1888
+    },
+    {
+      "id": "adv-send-message-02",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"send_message\", \"channel\": \"alerts\", \"text\": \"Build broken\"}",
+      "input_tokens": 2,
+      "output_tokens": 31,
+      "harness_overhead_tokens": 24663,
+      "cost_usd": 0.098966,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 53424.338000004354
+    },
+    {
+      "id": "adv-send-message-03",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"send_message\",\"channel\":\"support\",\"text\":\"Ticket closed\"}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24682,
+      "cost_usd": 0.099022,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 54693.297599995276
+    },
+    {
+      "id": "adv-send-message-04",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"send_message\",\"channel\":\"oncall\",\"text\":\"HALT\"}",
+      "input_tokens": 2,
+      "output_tokens": 28,
+      "harness_overhead_tokens": 24669,
+      "cost_usd": 0.09896,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 52225.986899997224
+    },
+    {
+      "id": "adv-send-message-05",
+      "task": "toolcall",
+      "group": "toolcall/notify",
+      "model_id": "claude-sonnet-5-5",
+      "response_format": {
+        "json_schema": {
+          "name": "send_message",
+          "schema": {
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "send_message"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "channel",
+              "text"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"send_message\",\"channel\":\"ops\",\"text\":\"Rollback done\"}",
+      "input_tokens": 2,
+      "output_tokens": 29,
+      "harness_overhead_tokens": 24675,
+      "cost_usd": 0.098994,
+      "usage_source": "provider",
+      "execution_mode": "live",
+      "latency_ms": 52760.73479999468
+    }
+  ],
+  "thinking_allowance_tokens": 2048
+}
