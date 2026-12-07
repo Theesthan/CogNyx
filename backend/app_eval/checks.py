@@ -192,6 +192,23 @@ print("OK")
 '''
 
 
+def _run_sandboxed(program: str, timeout: float) -> subprocess.CompletedProcess[str] | None:
+    """One confined run; None when it outlived the timeout."""
+    with tempfile.TemporaryDirectory(prefix="cognyx-eval-") as cwd:
+        try:
+            return subprocess.run(  # noqa: S603
+                [sys.executable, "-I", "-c", program],
+                cwd=cwd,
+                env={"PATH": ""},
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return None
+
+
 def check_unit_test(answer: str, spec: dict[str, Any]) -> CheckResult:
     """Run the candidate against hidden tests in the authorized benchmark harness.
 
@@ -214,19 +231,11 @@ def check_unit_test(answer: str, spec: dict[str, Any]) -> CheckResult:
         entry=str(spec["entry_point"]),
     )
     timeout = float(spec.get("timeout_s", 10))
-    with tempfile.TemporaryDirectory(prefix="cognyx-eval-") as cwd:
-        try:
-            proc = subprocess.run(  # noqa: S603
-                [sys.executable, "-I", "-c", program],
-                cwd=cwd,
-                env={"PATH": ""},
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            return CheckResult(0.0, f"timeout after {timeout}s")
+    # ponytail: one retry. Under CPU load ten correct answers stalled past the timeout and
+    # then passed in 0.1 s each (measured 2026-12-07); code that really hangs hangs twice.
+    proc = _run_sandboxed(program, timeout) or _run_sandboxed(program, timeout)
+    if proc is None:
+        return CheckResult(0.0, f"timeout after {timeout}s, twice")
     out = (proc.stdout or "").strip().splitlines()
     tail = out[-1] if out else ""
     if proc.returncode == 0 and tail == "OK":

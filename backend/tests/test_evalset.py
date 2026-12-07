@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -136,11 +137,36 @@ def test_unit_test_checker_runs_in_an_isolated_subprocess() -> None:
 def test_unit_test_checker_survives_hostile_code() -> None:
     from app_eval.checks import check_unit_test
 
-    spec = {"entry_point": "f", "tests": [[[], 1]], "timeout_s": 10}
-    # An infinite loop must be killed by the timeout, not hang the evaluation.
+    spec = {"entry_point": "f", "tests": [[[], 1]], "timeout_s": 2}
+    # An infinite loop must be killed by the timeout, not hang the evaluation. It hangs on the
+    # retry too, so it still scores zero.
     result = check_unit_test("def f():\n    while True:\n        pass\n", spec)
     assert result.score == 0.0
     assert "timeout" in result.detail.lower()
+
+
+def test_one_sandbox_stall_is_retried_rather_than_scored_as_the_models_hang(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Measured 2026-12-07: under CPU load ten correct answers timed out mid-run and then
+    passed in 0.1 s each on a re-score. A stall the model did not cause must not score 0."""
+    import subprocess
+
+    from app_eval import checks
+
+    calls: list[int] = []
+
+    def stall_once(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(1)
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired(cmd="python", timeout=kwargs["timeout"])
+        return subprocess.CompletedProcess(args=[], returncode=0, stdout="OK\n", stderr="")
+
+    monkeypatch.setattr(checks.subprocess, "run", stall_once)
+    spec = {"entry_point": "add", "tests": [[[1, 2], 3]], "timeout_s": 10}
+    result = checks.check_unit_test("def add(a, b):\n    return a + b\n", spec)
+    assert result.score == 1.0
+    assert len(calls) == 2
 
 
 def test_paired_bootstrap_reports_an_interval() -> None:
