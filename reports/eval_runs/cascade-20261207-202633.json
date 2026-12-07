@@ -1,0 +1,2258 @@
+{
+  "target": "cascade",
+  "status_counts": {
+    "ok": 40
+  },
+  "caveats": [
+    "No items were killed by the deadline, so no timeout caveat applies.",
+    "Authored eval set: this measures the pair on these 24 groups and nothing wider (docs/DATA_NOTES.md)."
+  ],
+  "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+  "execution_mode": "live",
+  "evalset_sha256": "f9a6c7ed9f98be36e3b68e4a8464078937db2605dd4e8d2a0e9057a98847039a",
+  "created": "2026-12-07T20:26:33+0530",
+  "hardware": {
+    "cpu": "Intel Core i5-1235U, 10 cores / 12 threads",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA MX550 2GB, unused for inference",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13"
+  },
+  "summary": {
+    "n": 40,
+    "micro": 0.9833333333333334,
+    "macro": 0.9833333333333334,
+    "per_task": {
+      "toolcall": {
+        "score": 0.9833333333333334,
+        "n": 40
+      }
+    },
+    "failures": 0
+  },
+  "cost": {
+    "total_usd": 0.0,
+    "rows_with_known_cost": 40,
+    "rows_with_unknown_cost": 0,
+    "total_is_partial": false,
+    "basis": "CLI reported total_cost_usd, costBasis=list, harness preamble included",
+    "note": "Harness preamble is included here. The modeled per-token column with the preamble excluded lives in the cost report, per docs/adr/0001."
+  },
+  "latency_ms": {
+    "p50": 20.753000004333444,
+    "p95": 32.988200000545476,
+    "n": 40,
+    "note": "Live mode is dominated by CLI process boot and is not gateway latency (docs/adr/0001)."
+  },
+  "rows": [
+    {
+      "id": "arith-create-invoice-01",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"acme\", \"total_cents\": 17315}",
+      "input_tokens": 2,
+      "output_tokens": 165,
+      "harness_overhead_tokens": 21490,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 23.84370000072522
+    },
+    {
+      "id": "arith-create-invoice-02",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"globex\", \"total_cents\": 54731}",
+      "input_tokens": 2,
+      "output_tokens": 323,
+      "harness_overhead_tokens": 22662,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.054099997447338
+    },
+    {
+      "id": "arith-create-invoice-03",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"initech\", \"total_cents\": 98281}",
+      "input_tokens": 2,
+      "output_tokens": 317,
+      "harness_overhead_tokens": 21493,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.753000004333444
+    },
+    {
+      "id": "arith-create-invoice-04",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"umbrella\", \"total_cents\": 50431}",
+      "input_tokens": 2,
+      "output_tokens": 184,
+      "harness_overhead_tokens": 20022,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.328600002860185
+    },
+    {
+      "id": "arith-create-invoice-05",
+      "task": "toolcall",
+      "group": "arithmetic/invoice",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "create_invoice",
+          "schema": {
+            "properties": {
+              "customer": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "create_invoice"
+                ],
+                "type": "string"
+              },
+              "total_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tool",
+              "customer",
+              "total_cents"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"create_invoice\", \"customer\": \"hooli\", \"total_cents\": 107958}",
+      "input_tokens": 2,
+      "output_tokens": 203,
+      "harness_overhead_tokens": 20772,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.460699997784104
+    },
+    {
+      "id": "arith-set-stock-01",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"WID-204\", \"quantity\": 338}",
+      "input_tokens": 2,
+      "output_tokens": 195,
+      "harness_overhead_tokens": 21504,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 31.38559999933932
+    },
+    {
+      "id": "arith-set-stock-02",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"GAD-118\", \"quantity\": 1277}",
+      "input_tokens": 2,
+      "output_tokens": 267,
+      "harness_overhead_tokens": 23574,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 37.26479999750154
+    },
+    {
+      "id": "arith-set-stock-03",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"set_stock\",\"sku\":\"BOLT-9\",\"quantity\":3276}",
+      "input_tokens": 2,
+      "output_tokens": 228,
+      "harness_overhead_tokens": 21531,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.48300000024028
+    },
+    {
+      "id": "arith-set-stock-04",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_stock\", \"sku\": \"NUT-33\", \"quantity\": 677}",
+      "input_tokens": 2,
+      "output_tokens": 355,
+      "harness_overhead_tokens": 21182,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.352600000274833
+    },
+    {
+      "id": "arith-set-stock-05",
+      "task": "toolcall",
+      "group": "arithmetic/inventory",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_stock",
+          "schema": {
+            "properties": {
+              "quantity": {
+                "type": "integer"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_stock"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sku",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"set_stock\",\"sku\":\"CAB-7\",\"quantity\":1075}",
+      "input_tokens": 2,
+      "output_tokens": 248,
+      "harness_overhead_tokens": 20042,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.45320000575157
+    },
+    {
+      "id": "arith-run-command-01",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"make release\", \"timeout_s\": 4785}",
+      "input_tokens": 2,
+      "output_tokens": 127,
+      "harness_overhead_tokens": 21510,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 25.098799997067545
+    },
+    {
+      "id": "arith-run-command-02",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"pytest -x\", \"timeout_s\": 11546}",
+      "input_tokens": 2,
+      "output_tokens": 161,
+      "harness_overhead_tokens": 20785,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 29.852500003471505
+    },
+    {
+      "id": "arith-run-command-03",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"npm run build\", \"timeout_s\": 6075}",
+      "input_tokens": 2,
+      "output_tokens": 216,
+      "harness_overhead_tokens": 21512,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 21.486799996637274
+    },
+    {
+      "id": "arith-run-command-04",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"run_command\", \"command\": \"cargo test\", \"timeout_s\": 10651}",
+      "input_tokens": 2,
+      "output_tokens": 207,
+      "harness_overhead_tokens": 20037,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.32529999956023
+    },
+    {
+      "id": "arith-run-command-05",
+      "task": "toolcall",
+      "group": "arithmetic/duration",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "run_command",
+          "schema": {
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "timeout_s": {
+                "type": "integer"
+              },
+              "tool": {
+                "enum": [
+                  "run_command"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "command",
+              "timeout_s"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.6666666666666666,
+      "status": "ok",
+      "detail": "2/3 fields correct",
+      "answer": "{\"tool\":\"run_command\",\"command\":\"terraform apply\",\"timeout_s\":10080}",
+      "input_tokens": 2,
+      "output_tokens": 360,
+      "harness_overhead_tokens": 22693,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.920599999953993
+    },
+    {
+      "id": "arith-db-query-01",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"events\", \"limit\": 6537}",
+      "input_tokens": 2,
+      "output_tokens": 133,
+      "harness_overhead_tokens": 22643,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.48619999893708
+    },
+    {
+      "id": "arith-db-query-02",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"db_query\",\"table\":\"orders\",\"limit\":10991}",
+      "input_tokens": 2,
+      "output_tokens": 274,
+      "harness_overhead_tokens": 22673,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.31370000197785
+    },
+    {
+      "id": "arith-db-query-03",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"sessions\", \"limit\": 37448}",
+      "input_tokens": 2,
+      "output_tokens": 216,
+      "harness_overhead_tokens": 22641,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 21.11490000243066
+    },
+    {
+      "id": "arith-db-query-04",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"invoices\", \"limit\": 4142}",
+      "input_tokens": 2,
+      "output_tokens": 193,
+      "harness_overhead_tokens": 22678,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 22.936299996217713
+    },
+    {
+      "id": "arith-db-query-05",
+      "task": "toolcall",
+      "group": "arithmetic/lookup",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "db_query",
+          "schema": {
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "table": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "db_query"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "table",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"db_query\", \"table\": \"users\", \"limit\": 8106}",
+      "input_tokens": 2,
+      "output_tokens": 188,
+      "harness_overhead_tokens": 20435,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 29.74710000125924
+    },
+    {
+      "id": "arith-schedule-event-01",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Launch review\", \"date\": \"2027-01-05\"}",
+      "input_tokens": 2,
+      "output_tokens": 276,
+      "harness_overhead_tokens": 24701,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 22.51840000099037
+    },
+    {
+      "id": "arith-schedule-event-02",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"schedule_event\",\"title\":\"Audit\",\"date\":\"2027-03-13\"}",
+      "input_tokens": 2,
+      "output_tokens": 259,
+      "harness_overhead_tokens": 20001,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 16.221799996856134
+    },
+    {
+      "id": "arith-schedule-event-03",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"schedule_event\",\"title\":\"Renewal\",\"date\":\"2028-03-01\"}",
+      "input_tokens": 2,
+      "output_tokens": 299,
+      "harness_overhead_tokens": 22492,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.28730000165524
+    },
+    {
+      "id": "arith-schedule-event-04",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"schedule_event\",\"title\":\"Retro\",\"date\":\"2027-04-07\"}",
+      "input_tokens": 2,
+      "output_tokens": 388,
+      "harness_overhead_tokens": 22637,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.421000000671484
+    },
+    {
+      "id": "arith-schedule-event-05",
+      "task": "toolcall",
+      "group": "arithmetic/calendar",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "schedule_event",
+          "schema": {
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "schedule_event"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "title",
+              "date"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"schedule_event\", \"title\": \"Offsite\", \"date\": \"2027-10-01\"}",
+      "input_tokens": 2,
+      "output_tokens": 291,
+      "harness_overhead_tokens": 22647,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.280899999605026
+    },
+    {
+      "id": "arith-set-limit-01",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"upload\", \"bytes\": 3757891584}",
+      "input_tokens": 2,
+      "output_tokens": 265,
+      "harness_overhead_tokens": 21211,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 21.929199996520765
+    },
+    {
+      "id": "arith-set-limit-02",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"cache\", \"bytes\": 2015887360}",
+      "input_tokens": 2,
+      "output_tokens": 403,
+      "harness_overhead_tokens": 24760,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 25.993800001742784
+    },
+    {
+      "id": "arith-set-limit-03",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"heap\", \"bytes\": 6477053952}",
+      "input_tokens": 2,
+      "output_tokens": 287,
+      "harness_overhead_tokens": 24756,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.399200002430007
+    },
+    {
+      "id": "arith-set-limit-04",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"disk-quota\", \"bytes\": 13689867264}",
+      "input_tokens": 2,
+      "output_tokens": 346,
+      "harness_overhead_tokens": 24762,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 20.729399999254383
+    },
+    {
+      "id": "arith-set-limit-05",
+      "task": "toolcall",
+      "group": "arithmetic/units",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "set_limit",
+          "schema": {
+            "properties": {
+              "bytes": {
+                "type": "integer"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "set_limit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "resource",
+              "bytes"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"set_limit\", \"resource\": \"buffer\", \"bytes\": 2147484672}",
+      "input_tokens": 2,
+      "output_tokens": 207,
+      "harness_overhead_tokens": 24754,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 19.617500001913868
+    },
+    {
+      "id": "arith-transfer-budget-01",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"platform\", \"amount\": 33784}",
+      "input_tokens": 2,
+      "output_tokens": 204,
+      "harness_overhead_tokens": 24729,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 24.727200005145278
+    },
+    {
+      "id": "arith-transfer-budget-02",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"data\", \"amount\": 39582}",
+      "input_tokens": 2,
+      "output_tokens": 224,
+      "harness_overhead_tokens": 22672,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 17.150600004242733
+    },
+    {
+      "id": "arith-transfer-budget-03",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"security\", \"amount\": 20676}",
+      "input_tokens": 2,
+      "output_tokens": 263,
+      "harness_overhead_tokens": 22667,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.96649999980582
+    },
+    {
+      "id": "arith-transfer-budget-04",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"transfer_budget\",\"team\":\"mobile\",\"amount\":76664}",
+      "input_tokens": 2,
+      "output_tokens": 186,
+      "harness_overhead_tokens": 24735,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.648500001290813
+    },
+    {
+      "id": "arith-transfer-budget-05",
+      "task": "toolcall",
+      "group": "arithmetic/budget",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "transfer_budget",
+          "schema": {
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "team": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "transfer_budget"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "team",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"transfer_budget\", \"team\": \"growth\", \"amount\": 23482}",
+      "input_tokens": 2,
+      "output_tokens": 273,
+      "harness_overhead_tokens": 22667,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 32.988200000545476
+    },
+    {
+      "id": "arith-scale-service-01",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 0.6666666666666666,
+      "status": "ok",
+      "detail": "2/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"api\",\"replicas\":25}",
+      "input_tokens": 2,
+      "output_tokens": 24,
+      "harness_overhead_tokens": 22657,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 21.383600003900938
+    },
+    {
+      "id": "arith-scale-service-02",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"scale_service\", \"service\": \"worker\", \"replicas\": 43}",
+      "input_tokens": 2,
+      "output_tokens": 162,
+      "harness_overhead_tokens": 22633,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 18.496400000003632
+    },
+    {
+      "id": "arith-scale-service-03",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"gateway\",\"replicas\":24}",
+      "input_tokens": 2,
+      "output_tokens": 283,
+      "harness_overhead_tokens": 21516,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 22.983700000622775
+    },
+    {
+      "id": "arith-scale-service-04",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\": \"scale_service\", \"service\": \"search\", \"replicas\": 45}",
+      "input_tokens": 2,
+      "output_tokens": 163,
+      "harness_overhead_tokens": 21510,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 24.38350000011269
+    },
+    {
+      "id": "arith-scale-service-05",
+      "task": "toolcall",
+      "group": "arithmetic/capacity",
+      "model_id": "cascade[claude-haiku-5-5->claude-sonnet-5-5]",
+      "response_format": {
+        "json_schema": {
+          "name": "scale_service",
+          "schema": {
+            "properties": {
+              "replicas": {
+                "type": "integer"
+              },
+              "service": {
+                "type": "string"
+              },
+              "tool": {
+                "enum": [
+                  "scale_service"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "service",
+              "replicas"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "json_schema"
+      },
+      "score": 1.0,
+      "status": "ok",
+      "detail": "3/3 fields correct",
+      "answer": "{\"tool\":\"scale_service\",\"service\":\"ingest\",\"replicas\":34}",
+      "input_tokens": 2,
+      "output_tokens": 295,
+      "harness_overhead_tokens": 20027,
+      "cost_usd": 0.0,
+      "usage_source": "fixture",
+      "execution_mode": "live",
+      "latency_ms": 22.84769999823766
+    }
+  ],
+  "cascade": {
+    "accepted_small": 40,
+    "escalated": 0,
+    "strong_direct": 0,
+    "attempts": [
+      {
+        "request_key": "5c0e2fa513ce8f2e67fe0617b085ac7c39c1a523544c5daa04efe0b5271407f6",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 165,
+        "harness_overhead_tokens": 21490,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b8ffed90c7b379413a453ed2b766a5c857e031fddd3e89c11084b6b17c98f482",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 323,
+        "harness_overhead_tokens": 22662,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "846a7e502978b9d1b3d3254e84df1940b6848ad0e37443e718783e00a54c134a",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 317,
+        "harness_overhead_tokens": 21493,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "805d7059daacc99575d000f0338894dac03a68dfcac36bc359e1778aed544357",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 184,
+        "harness_overhead_tokens": 20022,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "8829183039817a062e2fae6bfbed80726aac9f0785c0aaa4bc34fd9f4ea0c9a5",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 203,
+        "harness_overhead_tokens": 20772,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "f9d80b40ed4f36d0fa6a177b71e99040762d6464669dd1b39c640c80239691bf",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 195,
+        "harness_overhead_tokens": 21504,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "98675106ae27ed239dd118ce750da08627e781767a6fc32ac1d272649ce168d6",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 267,
+        "harness_overhead_tokens": 23574,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "59ffa232716b746e15ca9c503f3eca460079ce302c97c8ca8b2b2aa7f6523804",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 228,
+        "harness_overhead_tokens": 21531,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "173fefcbd48a7f17ce0aef6f4ed070241eff277be6dd08af262dc20c5c540939",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 355,
+        "harness_overhead_tokens": 21182,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "544ad355fcb7a5b5614949149898d209dc69a5679090bebdf69a52d9bc34d9a2",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 248,
+        "harness_overhead_tokens": 20042,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "c6a8e56ff0663921c07f5d2981db2fa75192188a92762281b59ee0bf2ff67f87",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 127,
+        "harness_overhead_tokens": 21510,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "2ad7452bae5b6363c53f447f82bcdd986d427b98c5652619f04144b809e29844",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 161,
+        "harness_overhead_tokens": 20785,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "aaa70d3e6018f3a21ed4bee715bc62103f755466b2e588c65319ddf5df6f654f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 216,
+        "harness_overhead_tokens": 21512,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "34af1de24b1185e194d5a73b57771e3f254327793fcc75d5c8211d777b2421b4",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 207,
+        "harness_overhead_tokens": 20037,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "604b9a095f02486a5661a07c92503d50a43df8028c946e13698fe4b408406c35",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 360,
+        "harness_overhead_tokens": 22693,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "5046d3cf4c2edaa73e48735091fb3d80c60f4d6ce953f55d3d3754957d586589",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 133,
+        "harness_overhead_tokens": 22643,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "110450e1be9ee23eda7c3c74ab09476b64bd95912f247fc083490c4639f56e3f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 274,
+        "harness_overhead_tokens": 22673,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "12aabbca421e14e6ae03def12f2ccbdb7954f6b77c3d9f3516ace3c0f6047899",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 216,
+        "harness_overhead_tokens": 22641,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "ecca2788b58c9039f31144fba55133238d3f606c90de8444b69a3798a39929db",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 193,
+        "harness_overhead_tokens": 22678,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "5b69653263276affbac9a37d10bd6f51ff648edf809d64477cde5f32d96fe1be",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 188,
+        "harness_overhead_tokens": 20435,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "c2b25b181d5a161b3feba90ed8b5ae5430c58bc119046c0fe0b69bd8942f0c51",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 276,
+        "harness_overhead_tokens": 24701,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "9ca88ba7551445b896ef2903567386e2bcc6eedc81156de07c14b0a9df213e2f",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 259,
+        "harness_overhead_tokens": 20001,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "7781c5245eac298b25663a60261f74c1788906bb291fd8d74ec7d15e91315036",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 299,
+        "harness_overhead_tokens": 22492,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "88db2a6e86250b23e80b2db89597c4c1055dbf962c39e9a00913737e79935b01",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 388,
+        "harness_overhead_tokens": 22637,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "0305ecc56f068c1f914b3a5fb07a12647060069a08eab7b5a9be864bc59cd9eb",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 291,
+        "harness_overhead_tokens": 22647,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "85cad78d952d76daed576828b84858f3c5e346c208f56c8df48c245e65675618",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 265,
+        "harness_overhead_tokens": 21211,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "84906107418bcf2c65eb898288d15cde5bad2c28bb4169e9f76623a828155e98",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 403,
+        "harness_overhead_tokens": 24760,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "4f2b771e347b2581dc5611b9837ed183879edf0efd32c22b36794ccfd5d3999d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 287,
+        "harness_overhead_tokens": 24756,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "7167b5cc7bb9f5a181c042262f3d09da62ce989b4309ad8640b87211362e7c30",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 346,
+        "harness_overhead_tokens": 24762,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b0373265fe161a2bb710d8353aa576d4ec188ac86b6bd4628f6044d94f026fec",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 207,
+        "harness_overhead_tokens": 24754,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "17bb5ce24675b7b9d6565131f3ce38dce9fb87c90b79a06317823f595dd9d91d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 204,
+        "harness_overhead_tokens": 24729,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "933e94569784d7f263488fd0eb72c738cfeacd2ccf4e88a31c1640345668c941",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 224,
+        "harness_overhead_tokens": 22672,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "1821779939c947ee33a8a06c9adddc80962fa19ca30bc85c194df51d59e945d2",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 263,
+        "harness_overhead_tokens": 22667,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "2d27c33eeff4bbed0fbb23e650f8305d24fbf29720830755b71e549a109e494e",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 186,
+        "harness_overhead_tokens": 24735,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "441a8c53f6d380a523d4e7852b019fed77bd1ff7dc5c66e21ea9bcb551f5de4d",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 273,
+        "harness_overhead_tokens": 22667,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "d1faf8537cc1f8022132a455ee6dccf7df7960e4df548ce4084528c9f8118def",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 24,
+        "harness_overhead_tokens": 22657,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "5aa79ca03a9650a175dd85da0e6d012b722e84864afef1a5346aebdad5a234ce",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 162,
+        "harness_overhead_tokens": 22633,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "b909b2bf5adb386a3f255791f61ec67a5b0aa764100e12a5daa0b2ff4b5c9f8b",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 283,
+        "harness_overhead_tokens": 21516,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "fb51546aa08b52868b96a65654fcfefa59110de5c97ffacfa079f083b0d79f6e",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 163,
+        "harness_overhead_tokens": 21510,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      },
+      {
+        "request_key": "959ac8ff0a713796bfbb85285dbf926aeaaae856f1d3db492218b30e6f5773e9",
+        "role": "small_draft",
+        "model_id": "claude-haiku-5-5",
+        "input_tokens": 2,
+        "output_tokens": 295,
+        "harness_overhead_tokens": 20027,
+        "cost_usd_as_metered": 0.0,
+        "usage_source": "fixture"
+      }
+    ],
+    "note": "accepted_small: drafted, verified, served. escalated: drafted, REJECTED, then the strong model, so the draft was paid for and discarded. strong_direct: never drafted, because the router refuses a task no validator can check, so no draft tokens were spent (PRD J04)."
+  },
+  "thinking_allowance_tokens": 2048
+}
