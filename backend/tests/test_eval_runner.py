@@ -121,6 +121,25 @@ async def test_a_length_finish_is_named_so_it_is_not_read_as_a_wrong_value() -> 
     assert rows[0]["cost_usd"] == pytest.approx(0.0039)
 
 
+def test_a_thinking_allowance_raises_every_cap_and_leaves_the_items_alone() -> None:
+    """The CLI cannot switch thinking off (measured under five controls), and thinking
+    spends the same cap as the answer. The allowance is added to EVERY item for BOTH arms,
+    so it changes the condition, never one item's difficulty."""
+    from app_eval.runner import with_thinking_allowance
+
+    raised = with_thinking_allowance(ITEMS, 2048)
+    assert [e["max_output_tokens"] for e in raised] == [32 + 2048, 32 + 2048]
+    assert [e["max_output_tokens"] for e in ITEMS] == [32, 32], "the loaded items must not change"
+    assert with_thinking_allowance(ITEMS, 0) == ITEMS
+
+
+def test_a_negative_thinking_allowance_is_refused() -> None:
+    from app_eval.runner import with_thinking_allowance
+
+    with pytest.raises(ValueError, match="thinking allowance"):
+        with_thinking_allowance(ITEMS, -1)
+
+
 async def test_a_provider_failure_is_a_zero_and_keeps_its_cost_visible() -> None:
     from app_eval.runner import run_items
 

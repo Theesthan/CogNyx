@@ -39,6 +39,7 @@ from app_eval.runner import (  # noqa: E402
     provider_request_for,
     run_items,
     select_pilot,
+    with_thinking_allowance,
     write_report,
 )
 from app_eval.structured import structured_evidence  # noqa: E402
@@ -108,7 +109,7 @@ async def main_async(args: argparse.Namespace) -> int:
     if args.tasks:
         wanted = set(args.tasks.split(","))
         entries = [e for e in entries if e["task"] in wanted]
-    entries = select_pilot(entries, args.limit)
+    entries = with_thinking_allowance(select_pilot(entries, args.limit), args.thinking_allowance)
 
     model_id, mode = pick_model(args.target)
     arm = None
@@ -175,6 +176,8 @@ async def main_async(args: argparse.Namespace) -> int:
                 ),
             }
         }
+    # Recorded even at 0: a report that omits its budget condition cannot be compared.
+    extra = {**(extra or {}), "thinking_allowance_tokens": args.thinking_allowance}
     path = write_report(
         rows,
         target=args.target,
@@ -229,6 +232,12 @@ def main() -> int:
     parser.add_argument("--labels", default="", help="where to write {request_id: score}")
     parser.add_argument(
         "--evalset", default="", help="an alternate eval set (default: the chat-shaped one)"
+    )
+    parser.add_argument(
+        "--thinking-allowance",
+        type=int,
+        default=0,
+        help="extra output tokens on every item's cap, for thinking the CLI cannot disable",
     )
     return asyncio.run(main_async(parser.parse_args()))
 

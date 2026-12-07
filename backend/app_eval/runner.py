@@ -81,6 +81,23 @@ def select_pilot(entries: list[dict[str, Any]], limit: int) -> list[dict[str, An
     return picked
 
 
+def with_thinking_allowance(
+    entries: list[dict[str, Any]], tokens: int
+) -> list[dict[str, Any]]:
+    """The same items, each with `tokens` more output budget.
+
+    Item caps were written for the visible answer. The Claude CLI cannot switch thinking off
+    (measured 2026-12-06 under MAX_THINKING_TOKENS=0, --effort low, no user settings, and
+    alwaysThinkingEnabled=false), and thinking spends the same cap, so a binding cap measures
+    the harness rather than the model. Applied to every item and both arms alike, and
+    recorded in every report, so it changes the condition and never one item's difficulty.
+    """
+    if tokens < 0:
+        msg = f"thinking allowance must be >= 0 tokens, got {tokens}"
+        raise ValueError(msg)
+    return [{**e, "max_output_tokens": int(e["max_output_tokens"]) + tokens} for e in entries]
+
+
 def provider_request_for(
     entry: dict[str, Any], model_id: str, model_revision: str
 ) -> ProviderRequest:
