@@ -7,6 +7,38 @@ Every number below was measured by this build. Three of the nine release gates a
 FAILs. A measured FAIL published as a FAIL is the point of the project; a fabricated PASS would
 be the only unrecoverable failure.
 
+## How it works
+
+Every request rides one of four lines, and the dashboard draws them as a route map.
+
+1. **Cache.** With the cache on (`COGNYX_CACHE`), an exact match on the tenant's own earlier
+   request is served straight back. Nothing crosses tenants, ever.
+2. **Draft.** Otherwise a small model (haiku) writes a draft. The draft is held back, not
+   streamed, while hard validators (JSON Schema, required fields, length, syntax) and a judge
+   check it.
+3. **Accept or escalate.** A draft that passes is served. A draft that fails is thrown away and
+   the strong model (sonnet) answers instead. The thrown-away draft is still billed, and the
+   ledger says so.
+4. **Direct.** A task that no validator can check never gets a draft. It goes straight to the
+   strong model.
+
+Every attempt lands in an append-only ledger with its tokens and two cost columns: provider
+spend as metered, and modeled cost from published prices. The two are never added together. If
+nothing valid comes back, the client gets a typed error, never a guess.
+
+## Who uses it, and how
+
+- **An app team** points its existing OpenAI SDK at the gateway: change `base_url`, use a
+  CogNyx key, keep the code (the chat completions subset, streaming included). Their requests now get cached, drafted, checked and escalated
+  without them choosing a model per call.
+- **An operator** opens `/dashboard`, pastes an operator key, and reads the Live view: the
+  route map of the tenant's traffic, the four answers (is it saving money, where requests went,
+  what is failing, why one request went there), recent requests with each one's route, and the
+  two-column cost report. An admin key also sees the prompt-cache diagnosis.
+- **An evaluator** opens the same page with no key. The Results view shows the measured runs,
+  workload by workload, with every gate verdict, FAILs included, and the commit and manifest
+  they came from.
+
 ## What actually ships
 
 | Layer | State in this build |
@@ -166,8 +198,18 @@ COGNYX_API_KEYS=... COGNYX_ADMIN_API_KEYS=... COGNYX_CACHE=exact \
   uv run uvicorn app.main:app --port 8099
 ```
 
-The dashboard is at `/dashboard`. It renders an explicit empty state rather than a zero when a
-sample set is empty, and stamps `REPLAY MODE` on every panel in replay.
+The dashboard is a React + Vite app in `frontend/`. Build it once and the gateway serves it at
+`/dashboard`:
+
+```bash
+cd frontend && npm ci && npm test && npm run build    # unit tests, then frontend/dist
+npm run e2e                                            # Playwright in the installed Chrome
+npm run dev                                            # hot reload, API proxied to :8099
+```
+
+It renders an explicit empty state rather than a zero when a sample set is empty, and stamps
+the execution mode (`LIVE` or `REPLAY`) on every panel. The Results view is bundled from
+`reports/showcase.json`, which `scripts/build_showcase.py` derives from the run ledgers.
 
 ## Read next
 
