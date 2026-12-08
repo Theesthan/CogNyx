@@ -12,11 +12,13 @@ it is admin-only for the same reason. A tenant must never read another tenant's 
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+import app.main as app_main
 from app.analytics.cache_diagnostics import CacheObservation, CacheObservationStore
 from app.auth import KeyStore
 from app.config import Settings
@@ -164,13 +166,37 @@ def test_the_endpoint_states_what_it_retains(reveal: str) -> None:
     assert "bounded" in doc["retention"].lower()
 
 
-def test_the_dashboard_is_served_revalidating_so_an_edit_is_never_stale() -> None:
-    """Measured in a browser: StaticFiles sent only an ETag, so the browser cached the ES
-    modules heuristically and kept running an old charts.js across a hard reload AND a
-    fresh tab. A fix that is live on disk but invisible in the page is a debugging trap.
-    no-cache still allows a 304; it only forbids using the copy without asking."""
+def test_the_dashboard_is_served_revalidating_so_an_edit_is_never_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Measured in a browser: StaticFiles sent only an ETag, so the browser cached modules
+    heuristically and kept running an old one across a hard reload AND a fresh tab. So the
+    entry page is no-cache (a 304 is still allowed, a silent reuse is not). Vite's bundles
+    under assets/ carry a content hash in their name, so a changed bundle is a new URL and
+    the old one may be cached forever. Independent of whether a real build exists."""
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>t</title>", encoding="utf-8")
+    (dist / "assets" / "index-abc123.js").write_text("export {};", encoding="utf-8")
+    (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    monkeypatch.setattr(app_main, "FRONTEND_DIR", dist)
     _, client = wired()
-    for path in ("/dashboard/", "/dashboard/js/charts.js"):
+    for path in ("/dashboard/", "/dashboard/favicon.svg"):
         resp = client.get(path)
         assert resp.status_code == 200, path
         assert resp.headers.get("cache-control") == "no-cache", path
+    asset = client.get("/dashboard/assets/index-abc123.js")
+    assert asset.status_code == 200
+    assert asset.headers.get("cache-control") == "public, max-age=31536000, immutable"
+
+
+def test_the_dashboard_serves_the_vite_build_output() -> None:
+    assert Path("frontend", "dist").parts[-2:] == app_main.FRONTEND_DIR.parts[-2:]
+
+
+def test_without_a_build_the_dashboard_is_not_mounted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_main, "FRONTEND_DIR", tmp_path / "missing")
+    _, client = wired()
+    assert client.get("/dashboard/").status_code == 404
