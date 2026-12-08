@@ -115,6 +115,74 @@ def test_recent_requests_are_tenant_scoped(app_and_client: Any) -> None:
     assert [x["request_id"] for x in r["requests"]] == ["req_beta_1"]
 
 
+def _recent(client: TestClient, key: str, query: str = "") -> dict[str, dict[str, Any]]:
+    body = client.get(f"/api/requests/recent{query}", headers=auth(key)).json()
+    return {x["request_id"]: x for x in body["requests"]}
+
+
+def test_recent_requests_carry_the_route_attempt_count_and_duration(app_and_client: Any) -> None:
+    """A rejected draft then an ok escalation is ONE request, served by the strong model."""
+    app, client, _ = app_and_client
+    ledger = app.state.ledger
+    ledger.write_attempt(
+        row(
+            "tenant:acme",
+            aid="d1",
+            rid="req_esc",
+            role="small_draft",
+            model_id="claude-haiku-5-5",
+            status="rejected",
+            started=200.0,
+            finished=200.5,
+        )
+    )
+    ledger.write_attempt(
+        row(
+            "tenant:acme",
+            aid="s1",
+            rid="req_esc",
+            role="strong_escalated",
+            started=200.6,
+            finished=201.25,
+        )
+    )
+    ledger.write_attempt(row("tenant:acme", aid="a1", rid="req_direct"))
+    got = _recent(client, ACME)
+    esc = got["req_esc"]
+    assert esc["route"] == "strong_escalated" and esc["n_attempts"] == 2
+    assert esc["duration_ms"] == pytest.approx(1250.0)
+    assert esc["last_status"] == "ok" and esc["finished"] == 201.25 and esc["mode"] == "replay"
+    direct = got["req_direct"]
+    assert direct["route"] == "strong_direct" and direct["n_attempts"] == 1
+    assert direct["duration_ms"] == pytest.approx(400.0)
+
+
+def test_recent_route_facts_are_scoped_and_unserved_is_named(app_and_client: Any) -> None:
+    """Another tenant's attempt under the same request id is neither counted nor timed."""
+    app, client, _ = app_and_client
+    ledger = app.state.ledger
+    ledger.write_attempt(
+        row("tenant:acme", aid="x1", rid="req_shared", status="error", started=10.0, finished=11.0)
+    )
+    ledger.write_attempt(row("tenant:beta", aid="x2", rid="req_shared", started=5.0, finished=30.0))
+    acme = _recent(client, ACME)["req_shared"]
+    assert acme["route"] == "unserved" and acme["n_attempts"] == 1
+    assert acme["duration_ms"] == pytest.approx(1000.0)
+    beta = _recent(client, BETA)["req_shared"]
+    assert beta["route"] == "strong_direct" and beta["n_attempts"] == 1
+
+
+def test_recent_requests_with_facts_are_still_bounded_by_limit(app_and_client: Any) -> None:
+    app, client, _ = app_and_client
+    for i in range(5):
+        app.state.ledger.write_attempt(
+            row("tenant:acme", aid=f"l{i}", rid=f"req_{i}", started=i, finished=i + 0.5)
+        )
+    got = _recent(client, ACME, "?limit=2")
+    assert list(got) == ["req_4", "req_3"]
+    assert all({"route", "n_attempts", "duration_ms"} <= set(x) for x in got.values())
+
+
 # --- summary content ---------------------------------------------------------
 
 
