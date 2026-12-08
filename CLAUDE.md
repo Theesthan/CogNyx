@@ -58,7 +58,7 @@ Layout (PRD section 7):
 |- data/      manifests/ fixtures/ splits/
 |- artifacts/ router/ judge/ embedding/      (hashes here; weights external, revisions pinned)
 |- reports/   manifest . metrics . ablation . pareto . failure_analysis
-|- frontend/  Next.js: cascade inspector, metrics, threshold and cluster views
+|- frontend/  React + Vite + TS: route map, live operator view, measured results view
 ```
 
 ## 2. Build workflow: the umbrella method
@@ -122,12 +122,13 @@ These come from the user's other repos (billos, accessflo, apod) and hold here t
   a pinned cross-encoder NLI model, SQLite for the append-only ledger, OpenTelemetry plus a
   Prometheus-compatible exporter. Vector search: in-memory exact cosine for the MVP; local
   Qdrant only once recall is actually compared against brute force.
-- **Frontend:** a **static single page**, no `node_modules`, no framework, no build step: plain
-  HTML plus ES modules plus hand-rolled SVG, served by FastAPI in dev and deployable to Vercel as
-  static files. This is a disk decision (3.7 GB free across four worktrees) and a cold-start
-  decision: a dashboard that reads three JSON endpoints does not need a framework. Use the
-  `dataviz` skill for the chart design. Do NOT add a charting library, a state manager or a
-  component CLI.
+- **Frontend:** **React + Vite + TypeScript** in `frontend/` (user decision, 2026-12-08, replacing
+  the earlier no-build static page). `npm run build` writes `frontend/dist/`, which FastAPI mounts
+  at `/dashboard` and which deploys to Vercel as static files; `VITE_API_BASE` sets the gateway
+  URL at build time, never from the page URL. Charts stay hand-rolled SVG (the route map is the
+  design's signature, see `DESIGN.md` and `.impeccable/`). Do NOT add a charting library, a state
+  manager or a component kit. Tests: Vitest + Testing Library (`npm test`), Playwright in the
+  installed Chrome (`npm run e2e`).
 - **Models:** the pair is pinned on day 1 and recorded in `data/manifests/`. Local first
   (Ollama, OpenAI-compatible) so the demo needs no cloud key. Replay adapter covers the test suite.
 - **Deploy:** Vercel for the frontend later. The gateway is long-lived and stateful (ledger,

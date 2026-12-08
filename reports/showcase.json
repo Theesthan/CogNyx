@@ -1,0 +1,506 @@
+{
+  "generated_at": "2026-12-08T04:15:03Z",
+  "self_evaluation": {
+    "generated_at": "2026-12-07T17:03:53Z",
+    "git_commit": "93824666b1d0dfd70e9600139f03b0b47a96f783",
+    "manifest_sha256": "16729d348d5e8bee6cc1cdac01ac8354dec5a6c4f94386e5ba53af613836ae67",
+    "price_table_version": "2026-12-04"
+  },
+  "gates": [
+    {
+      "gate": "G1",
+      "measured": "52/52 tests",
+      "denominator": "tests",
+      "n": 52,
+      "mode": "replay",
+      "target": "all contract fixtures pass",
+      "verdict": "PASS",
+      "note": "replay fixtures only; live mode was not exercised",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G2",
+      "measured": "40/40 tests",
+      "denominator": "tests",
+      "n": 40,
+      "mode": "replay",
+      "target": "0 cross-tenant hits; all fault/scope/limit tests pass",
+      "verdict": "PASS",
+      "note": "",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G3",
+      "measured": "0 false hits; recall 0.61",
+      "denominator": "244 negatives; 92 paraphrases",
+      "n": 244,
+      "mode": "replay",
+      "target": ">=100 negatives, 0 false hits, recall >= 70%",
+      "verdict": "FAIL",
+      "note": "Zero observed false hits is not proof of zero risk.",
+      "numerator": 0,
+      "ci_low": 0.0,
+      "ci_high": 0.015499661916827669
+    },
+    {
+      "gate": "G4",
+      "measured": "retention 1.021; loss -1.87 pp",
+      "denominator": "40 paired requests",
+      "n": 40,
+      "mode": "live",
+      "target": "retention >= 98% and loss <= 2 pp",
+      "verdict": "PASS",
+      "note": "0 cognyx failures counted as quality failures; 0 unlabeled excluded",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G5",
+      "measured": "modeled 0.112 [0.049,0.209]; as metered n/a",
+      "denominator": "40 identical requests",
+      "n": 40,
+      "mode": "live",
+      "target": "modeled cost reduction >= 60%",
+      "verdict": "FAIL",
+      "note": "0 missing counterfactuals, 0 unknown-cost requests excluded. The columns are never blended. Cold/unique-only results need a prompt identity the ledger does not carry: not computed.",
+      "numerator": null,
+      "ci_low": 0.04937011294526494,
+      "ci_high": 0.20920022688598983
+    },
+    {
+      "gate": "G6",
+      "measured": "p95 46.49 ms",
+      "denominator": "6000 predictions",
+      "n": 6000,
+      "mode": "replay",
+      "target": "p95 <= 15 ms (features + predict)",
+      "verdict": "FAIL",
+      "note": "measured on: production-sized LightGBM, SYNTHETIC weights (latency only). SYNTHETIC weights: a latency measurement only, not the trained router.",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G7",
+      "measured": "valid 1.000; 10/10 compliant",
+      "denominator": "10 structured tasks",
+      "n": 10,
+      "mode": "live",
+      "target": "100% of successful structured responses schema-compliant; valid rate >= 95%",
+      "verdict": "PASS",
+      "note": "",
+      "numerator": 10,
+      "ci_low": 0.7224672001371107,
+      "ci_high": 0.9999999999999999
+    },
+    {
+      "gate": "G8",
+      "measured": "c1 err 0.000; c10 err 0.000; c25 err 0.000; c50 err 0.000; isolation leaks 0; faults 28/28",
+      "denominator": "1600 requests",
+      "n": 1600,
+      "mode": "replay",
+      "target": "load 1/10/25/50 clean (n>=200 each), faults green",
+      "verdict": "PASS",
+      "note": "replay load measures gateway overhead only; live latency is CLI-bound (ADR 0001)",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    {
+      "gate": "G9",
+      "measured": "NO DATA",
+      "denominator": "-",
+      "n": 0,
+      "mode": "-",
+      "target": "P1 judge, drift, Pareto, ONNX",
+      "verdict": "NO DATA",
+      "note": "P1 is out of scope for this build",
+      "numerator": null,
+      "ci_low": null,
+      "ci_high": null
+    }
+  ],
+  "workloads": [
+    {
+      "id": "chat-caps",
+      "workload": "Chat mix",
+      "condition": "caps binding",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": null,
+        "strong_only": 0.75,
+        "cascade": 0.7479166666666667
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 10,
+        "escalated": 0,
+        "direct": 24,
+        "unserved": 6
+      },
+      "g4": {
+        "retention": 0.9972222222222222,
+        "loss_pp": 0.2083333333333326,
+        "measured": "retention 0.997; loss 0.21 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.16359217938804826,
+        "ci_low": 0.06989985323318659,
+        "ci_high": 0.3026928343222274,
+        "n": 34,
+        "measured": "modeled 0.164 [0.070,0.303]; as metered n/a",
+        "verdict": "FAIL"
+      },
+      "evidence": {
+        "cascade": "arm_cascade.sqlite",
+        "strong": "arm_strong-only.sqlite",
+        "small": null,
+        "sha256": {
+          "arm_cascade.sqlite": "a632102fda90f2999b1464db4b4f10dddb69cac79eed3e237910547abd861c6f",
+          "arm_cascade.labels.json": "b7e6b98d99198427631b9b55cf1f44d90f09e50dd9f68ccda04a747103482075",
+          "arm_strong-only.sqlite": "c237aa71290979f7a49f54ce562647a3853ead0f068967e3cd10badada333ecd",
+          "arm_strong-only.labels.json": "80160f29726d67fa26aadf70250f2069f8f4476ea3781438ebff4f6a44d73b78"
+        }
+      },
+      "missing": [
+        "No small-only ledger exists for this condition, so small-only quality is not reported."
+      ]
+    },
+    {
+      "id": "chat-t2048",
+      "workload": "Chat mix",
+      "condition": "+2048 thinking",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.9125,
+        "strong_only": 0.89375,
+        "cascade": 0.9125
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 10,
+        "escalated": 0,
+        "direct": 30,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 1.0209790209790208,
+        "loss_pp": -1.8749999999999933,
+        "measured": "retention 1.021; loss -1.87 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.11213702359346644,
+        "ci_low": 0.04937011294526494,
+        "ci_high": 0.20920022688598983,
+        "n": 40,
+        "measured": "modeled 0.112 [0.049,0.209]; as metered n/a",
+        "verdict": "FAIL"
+      },
+      "evidence": {
+        "cascade": "arm_cascade_t2048.sqlite",
+        "strong": "arm_strong_t2048.sqlite",
+        "small": "arm_small_t2048.sqlite",
+        "sha256": {
+          "arm_cascade_t2048.sqlite": "598e50eba6d464ff08d785b55088dde1062aa8ac8f1173e26097ce3bddbba5e4",
+          "arm_cascade_t2048.labels.json": "b1d2f0688bbe9f6ffe0b5196721d5a314d1977f0704b8e8e575309fc05f3f5bf",
+          "arm_strong_t2048.sqlite": "60caa9dd56bb643d7eb99f17f4a6ca45354b05d19fe84f769d111fcd0d28b5e7",
+          "arm_strong_t2048.labels.json": "0e4240ab8cf4a6d68a41aa2a366538e678fc90aa3637d397bd65ebc5971512b2",
+          "arm_small_t2048.sqlite": "a9f41d82e5ac4c013010101135ab7afc3d61de81c2f27aaa4cd202aea5131fe5",
+          "arm_small_t2048.labels.json": "b1d2f0688bbe9f6ffe0b5196721d5a314d1977f0704b8e8e575309fc05f3f5bf"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "tool-caps",
+      "workload": "Tool calls",
+      "condition": "caps binding",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 1.0,
+        "strong_only": 1.0,
+        "cascade": 1.0
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 40,
+        "escalated": 0,
+        "direct": 0,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 1.0,
+        "loss_pp": 0.0,
+        "measured": "retention 1.000; loss 0.00 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.8439577039274925,
+        "ci_low": 0.80096,
+        "ci_high": 0.8806184012066365,
+        "n": 40,
+        "measured": "modeled 0.844 [0.801,0.881]; as metered n/a",
+        "verdict": "PASS"
+      },
+      "evidence": {
+        "cascade": "tool_cascade.sqlite",
+        "strong": "tool_strong.sqlite",
+        "small": "tool_small.sqlite",
+        "sha256": {
+          "tool_cascade.sqlite": "3a2f14d9d0fb9f7dce79d55c7d3cab0f16de30c6c792a343c6ec8cac647714fb",
+          "tool_cascade.labels.json": "467f1c1265f91645c4c5ecb411e07c13af6896ea9b11c6c0f607bd2c94f86f95",
+          "tool_strong.sqlite": "f79cba907d4e3ce78e26442c03e66418ad9d936d567359ef7070def44bca9fd0",
+          "tool_strong.labels.json": "467f1c1265f91645c4c5ecb411e07c13af6896ea9b11c6c0f607bd2c94f86f95",
+          "tool_small.sqlite": "c7e23af5d8d4a0a8953f9ec2f94037481f98a9b10a65b6996bbcd12e7b85e962",
+          "tool_small.labels.json": "467f1c1265f91645c4c5ecb411e07c13af6896ea9b11c6c0f607bd2c94f86f95"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "tool-t2048",
+      "workload": "Tool calls",
+      "condition": "+2048 thinking",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.9916666666666666,
+        "strong_only": 1.0,
+        "cascade": 0.9916666666666666
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 40,
+        "escalated": 0,
+        "direct": 0,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 0.9916666666666666,
+        "loss_pp": 0.8333333333333415,
+        "measured": "retention 0.992; loss 0.83 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.8209311127933384,
+        "ci_low": 0.7722134387351779,
+        "ci_high": 0.8618656716417911,
+        "n": 40,
+        "measured": "modeled 0.821 [0.772,0.862]; as metered n/a",
+        "verdict": "PASS"
+      },
+      "evidence": {
+        "cascade": "tool_cascade_t2048.sqlite",
+        "strong": "tool_strong_t2048.sqlite",
+        "small": "tool_small_t2048.sqlite",
+        "sha256": {
+          "tool_cascade_t2048.sqlite": "8b680868754b33548603756701ed82fa9daac829db3384ed1dc1325005ccc929",
+          "tool_cascade_t2048.labels.json": "43aacef6672bdc45b9b0939d2c76753c98da8f04ae925d8b85baccd39bd22165",
+          "tool_strong_t2048.sqlite": "c8dff6658cbe8a453ddf7e20ca5453b691c9bde94a75229f02fc0dc0b2720273",
+          "tool_strong_t2048.labels.json": "467f1c1265f91645c4c5ecb411e07c13af6896ea9b11c6c0f607bd2c94f86f95",
+          "tool_small_t2048.sqlite": "3dd53cab756f0cd89741f6fc8f3c93b432df48749614704d07af948b76925500",
+          "tool_small_t2048.labels.json": "43aacef6672bdc45b9b0939d2c76753c98da8f04ae925d8b85baccd39bd22165"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "adv-caps",
+      "workload": "Adversarial tool calls",
+      "condition": "caps binding",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.95,
+        "strong_only": 0.99375,
+        "cascade": 1.0
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 38,
+        "escalated": 2,
+        "direct": 0,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 1.0062893081761006,
+        "loss_pp": -0.6249999999999978,
+        "measured": "retention 1.006; loss -0.62 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.7365910753474763,
+        "ci_low": 0.605214446952596,
+        "ci_high": 0.8293192035966602,
+        "n": 40,
+        "measured": "modeled 0.737 [0.605,0.829]; as metered n/a",
+        "verdict": "PASS"
+      },
+      "evidence": {
+        "cascade": "adv_cascade.sqlite",
+        "strong": "adv_strong.sqlite",
+        "small": "adv_small.sqlite",
+        "sha256": {
+          "adv_cascade.sqlite": "ae8bade8b8aa4ddfd174bb8de34efcb23542f994bd8f338cd1adea7aeb7ae596",
+          "adv_cascade.labels.json": "68531a6d1e7c9d392c44fae8afe0413618077b0aac417cbd7365f97e4631a702",
+          "adv_strong.sqlite": "0c6a4300169eb852f2b727571a6fe643c39b7d039bbd59d1b8f512ac00811992",
+          "adv_strong.labels.json": "85bc822c2fabfd95f88760775fc8ccb63a6e1ede7601b90fd97e1442d39ccd4f",
+          "adv_small.sqlite": "0fb86de6391cdb1fc2fce6b1eab2d4a91a4f43c7f4207e51a1613992c21632cf",
+          "adv_small.labels.json": "26e5029c7d2eae79c23f097d56f04d246c7a7b0b6050ac4db2cddb7d05e3eee3"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "adv-t2048",
+      "workload": "Adversarial tool calls",
+      "condition": "+2048 thinking",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.99375,
+        "strong_only": 0.9854166666666666,
+        "cascade": 0.99375
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 40,
+        "escalated": 0,
+        "direct": 0,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 1.0084566596194504,
+        "loss_pp": -0.8333333333333415,
+        "measured": "retention 1.008; loss -0.83 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.7432941176470589,
+        "ci_low": 0.706853203568532,
+        "ci_high": 0.7824595219737857,
+        "n": 40,
+        "measured": "modeled 0.743 [0.707,0.782]; as metered n/a",
+        "verdict": "PASS"
+      },
+      "evidence": {
+        "cascade": "adv_cascade_t2048.sqlite",
+        "strong": "adv_strong_t2048.sqlite",
+        "small": "adv_small_t2048.sqlite",
+        "sha256": {
+          "adv_cascade_t2048.sqlite": "853de06e40bf12a54620a0e487c1b0064442f1684d7f9e942daa0fc419a822d4",
+          "adv_cascade_t2048.labels.json": "85bc822c2fabfd95f88760775fc8ccb63a6e1ede7601b90fd97e1442d39ccd4f",
+          "adv_strong_t2048.sqlite": "e6ce69ba3bee7dcff3ea0ccd11816c98fdf46df62d3b2fe5bde9dd9d29aa3ccd",
+          "adv_strong_t2048.labels.json": "13974493fdfc4000333c5647e18010d9d5272a6f2bfc986fbf504f69318a6361",
+          "adv_small_t2048.sqlite": "58973ed58923fed7be9afbcb9c7129720aa3f30941814a580e442856c117973a",
+          "adv_small_t2048.labels.json": "85bc822c2fabfd95f88760775fc8ccb63a6e1ede7601b90fd97e1442d39ccd4f"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "arith-caps",
+      "workload": "Arithmetic tool calls",
+      "condition": "caps binding",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.5916666666666667,
+        "strong_only": 0.9083333333333334,
+        "cascade": 0.95
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 24,
+        "escalated": 15,
+        "direct": 0,
+        "unserved": 1
+      },
+      "g4": {
+        "retention": 1.0458715596330272,
+        "loss_pp": -4.166666666666652,
+        "measured": "retention 1.046; loss -4.17 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.3817114329911405,
+        "ci_low": 0.19194751032100432,
+        "ci_high": 0.5737140736027151,
+        "n": 39,
+        "measured": "modeled 0.382 [0.192,0.574]; as metered n/a",
+        "verdict": "FAIL"
+      },
+      "evidence": {
+        "cascade": "arith_cascade.sqlite",
+        "strong": "arith_strong.sqlite",
+        "small": "arith_small.sqlite",
+        "sha256": {
+          "arith_cascade.sqlite": "bf97459ec5bab323a6e0c375ecffe130493c36b65f38f56907a1a94e05401513",
+          "arith_cascade.labels.json": "1f224eefaa5f8cee278242ede5b156fbb6b36856561d2ffeadc1d250f398f476",
+          "arith_strong.sqlite": "29fef95c25360ac0d45cbccef1ca4e3d37bd4787195e1a949ef1303a310dd0f6",
+          "arith_strong.labels.json": "4590209dc4a45bd97818667429d23cc183f90649f649d3830ee5063679def68e",
+          "arith_small.sqlite": "090dadf610568dbca48293c016bf03f3331f75aeaabc38a9e43dfe9ea2b42403",
+          "arith_small.labels.json": "f3a7f5fb83cee36fe8d5df423e291b763fa8b94295a3eb1e539ae9e60e130010"
+        }
+      },
+      "missing": []
+    },
+    {
+      "id": "arith-t2048",
+      "workload": "Arithmetic tool calls",
+      "condition": "+2048 thinking",
+      "mode": "live",
+      "n_requests": 40,
+      "quality": {
+        "small_only": 0.9833333333333334,
+        "strong_only": 0.9083333333333334,
+        "cascade": 0.9833333333333334
+      },
+      "routes": {
+        "cache": 0,
+        "accepted": 40,
+        "escalated": 0,
+        "direct": 0,
+        "unserved": 0
+      },
+      "g4": {
+        "retention": 1.0825688073394495,
+        "loss_pp": -7.499999999999996,
+        "measured": "retention 1.083; loss -7.50 pp",
+        "verdict": "PASS"
+      },
+      "g5": {
+        "reduction": 0.8852703984819734,
+        "ci_low": 0.8677112092766428,
+        "ci_high": 0.8995028409090909,
+        "n": 40,
+        "measured": "modeled 0.885 [0.868,0.900]; as metered n/a",
+        "verdict": "PASS"
+      },
+      "evidence": {
+        "cascade": "arith_cascade_t2048.sqlite",
+        "strong": "arith_strong_t2048.sqlite",
+        "small": "arith_small_t2048.sqlite",
+        "sha256": {
+          "arith_cascade_t2048.sqlite": "2408cf2b59dce992c9df7e5263a9f22967d3b0b98d8b9eba67ebd7e73d72074a",
+          "arith_cascade_t2048.labels.json": "72047f6924b6b2eb6b2c00bc5dc5dcb91fbc9c447ca959676d3dfa12118f6d01",
+          "arith_strong_t2048.sqlite": "ca1f9efe91f68e64b6977bcfc0c2a473438ca82eb00b5858eb9b3d78adb26103",
+          "arith_strong_t2048.labels.json": "7970dc9aef3e9879e14d9de9a6f6ecf06964ac4c70f52faec5e6b2a182f793bc",
+          "arith_small_t2048.sqlite": "8a74859591d7c120ed8b05e641539a4af53b47d2bdf0f4e9d6cea22f61334894",
+          "arith_small_t2048.labels.json": "72047f6924b6b2eb6b2c00bc5dc5dcb91fbc9c447ca959676d3dfa12118f6d01"
+        }
+      },
+      "missing": []
+    }
+  ]
+}

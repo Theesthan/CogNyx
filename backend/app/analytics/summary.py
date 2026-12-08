@@ -30,7 +30,8 @@ def _group(rows: Iterable[AttemptRecord]) -> dict[str, list[AttemptRecord]]:
     return out
 
 
-def _served_by(attempts: Sequence[AttemptRecord]) -> str:
+def served_by(attempts: Sequence[AttemptRecord]) -> str:
+    """One request's served-by label from its attempts: the one derivation every view uses."""
     ok = [a for a in attempts if a.status == "ok"]
     for a in ok:
         if a.role in CACHE_ROLES:
@@ -52,7 +53,7 @@ def _quality(
     labeled = failed = unlabeled = 0
     total = 0.0
     for rid, attempts in groups.items():
-        if _served_by(attempts) == "unserved":
+        if served_by(attempts) == "unserved":
             failed += 1
         elif rid in labels:
             labeled += 1
@@ -88,7 +89,7 @@ def summarize_ledger(
         mode = next(iter(present), None)
     chosen = [r for r in windowed if r.mode == mode]
     groups = _group(chosen)
-    served = {rid: _served_by(a) for rid, a in groups.items()}
+    served = {rid: served_by(a) for rid, a in groups.items()}
     with_draft = [rid for rid, a in groups.items() if any(x.role == "small_draft" for x in a)]
     escalated = [
         rid for rid in with_draft if any(x.role == "strong_escalated" for x in groups[rid])

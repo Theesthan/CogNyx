@@ -8,12 +8,14 @@ logic: it only builds dependencies and includes routers.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
+from starlette.types import Scope
 
 from app.analytics.cache_diagnostics import CacheObservation, CacheObservationStore
 from app.analytics.ledger import Ledger
@@ -31,7 +33,10 @@ from app.reliability import AdmissionController, CircuitBreaker, GuardedProvider
 from app.router.policy import PolicyConfig, RoutingPolicy
 
 FIXTURE_DIR = REPO_ROOT / "data" / "fixtures"
-FRONTEND_DIR = REPO_ROOT / "frontend"
+# The dashboard is the Vite build output; without a build there is no /dashboard mount.
+FRONTEND_DIR = REPO_ROOT / "frontend" / "dist"
+HASHED_ASSET_DIR = "assets"
+IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
 
 # One provider, guarded. No fallback provider: a provider outage must never demote a request
 # to an unverified weaker model (PRD section 4), so the breaker opens and the client gets a
@@ -84,18 +89,26 @@ def _openai_provider(
     )
 
 
-class _RevalidatingStatic(StaticFiles):
-    """Serve the dashboard with `Cache-Control: no-cache`.
+class _DashboardStatic(StaticFiles):
+    """Serve the Vite build: `assets/` is immutable, everything else is `no-cache`.
 
-    With only an ETag and no Cache-Control, a browser caches ES modules heuristically and
-    may never revalidate: measured here, an edited chart module stayed stale across a hard
-    reload and a fresh tab, so a fix that was live on disk was invisible in the page.
-    `no-cache` still allows a 304; it only forbids using the copy without asking.
+    With only an ETag and no Cache-Control, a browser caches modules heuristically and may
+    never revalidate: measured here, an edited module stayed stale across a hard reload and
+    a fresh tab. So index.html and every other file are `no-cache` (a 304 is still allowed,
+    a silent reuse is not). Vite names each bundle under `assets/` by its content hash, so a
+    changed bundle is a new URL and the old one may be cached for a year.
     """
 
-    def file_response(self, *args: object, **kwargs: object) -> Response:
-        response = super().file_response(*args, **kwargs)  # type: ignore[arg-type]
-        response.headers["cache-control"] = "no-cache"
+    def file_response(
+        self,
+        full_path: str | os.PathLike[str],
+        stat_result: os.stat_result,
+        scope: Scope,
+        status_code: int = 200,
+    ) -> Response:
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        hashed = Path(self.get_path(scope)).parts[:1] == (HASHED_ASSET_DIR,)
+        response.headers["cache-control"] = IMMUTABLE_CACHE if hashed else "no-cache"
         return response
 
 
@@ -190,7 +203,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin.router)
     if FRONTEND_DIR.is_dir():
         app.mount(
-            "/dashboard", _RevalidatingStatic(directory=FRONTEND_DIR, html=True), name="dashboard"
+            "/dashboard", _DashboardStatic(directory=FRONTEND_DIR, html=True), name="dashboard"
         )
 
     @app.get("/v1/models")

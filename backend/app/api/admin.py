@@ -13,6 +13,7 @@ Auth comes from app.auth, not chat.py, so this file survives Track A rewriting c
 from __future__ import annotations
 
 import time
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Any
@@ -23,7 +24,7 @@ from fastapi.responses import JSONResponse, Response
 from app.analytics.cache_diagnostics import cache_report, find_invalidators
 from app.analytics.metrics import Metrics
 from app.analytics.reports import cost_reports_by_mode
-from app.analytics.summary import inspect_request, summarize_ledger
+from app.analytics.summary import inspect_request, served_by, summarize_ledger
 from app.auth import (
     SCOPE_ADMIN,
     SCOPE_METRICS,
@@ -127,25 +128,27 @@ async def recent_requests(request: Request) -> JSONResponse:
             "invalid_request", "limit must be an integer", param="limit"
         ).to_response()
     limit = max(1, min(limit, _RECENT_MAX))
-    latest: dict[str, AttemptRecord] = {}
+    groups: dict[str, list[AttemptRecord]] = defaultdict(list)
     for r in _rows_for(request, principal, all_tenants=False):
-        prev = latest.get(r.request_id)
-        if prev is None or r.finished > prev.finished:
-            latest[r.request_id] = r
-    ordered = sorted(latest.values(), key=lambda r: r.finished, reverse=True)[:limit]
-    return JSONResponse(
-        content={
-            "requests": [
-                {
-                    "request_id": r.request_id,
-                    "mode": r.mode,
-                    "last_status": r.status,
-                    "finished": r.finished,
-                }
-                for r in ordered
-            ]
-        }
-    )
+        groups[r.request_id].append(r)
+    latest = [max(attempts, key=lambda r: r.finished) for attempts in groups.values()]
+    ordered = sorted(latest, key=lambda r: r.finished, reverse=True)[:limit]
+    items = [_recent_item(r, groups[r.request_id]) for r in ordered]
+    return JSONResponse(content={"requests": items})
+
+
+def _recent_item(last: AttemptRecord, attempts: Sequence[AttemptRecord]) -> dict[str, Any]:
+    """One inspector-list row. Every fact comes from the caller's visible attempts only."""
+    ordered = sorted(attempts, key=lambda a: a.started)
+    return {
+        "request_id": last.request_id,
+        "mode": last.mode,
+        "last_status": last.status,
+        "finished": last.finished,
+        "route": served_by(ordered),
+        "n_attempts": len(ordered),
+        "duration_ms": (max(a.finished for a in ordered) - ordered[0].started) * 1000.0,
+    }
 
 
 @router.get("/api/metrics/summary")

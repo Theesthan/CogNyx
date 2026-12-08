@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T08:57:05Z",
+  "title": "Design System: CogNyx",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Enamel Paper",
+        "canonical": "#f3f1ec",
+        "tonalRamp": [
+          "oklch(15% 0.002 89)",
+          "oklch(26% 0.007 89)",
+          "oklch(37% 0.007 89)",
+          "oklch(48% 0.007 89)",
+          "oklch(59% 0.007 89)",
+          "oklch(70% 0.007 89)",
+          "oklch(82% 0.007 89)",
+          "oklch(95% 0.002 89)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Shaded Enamel",
+        "canonical": "#e9e5dc",
+        "tonalRamp": [
+          "oklch(15% 0.004 87)",
+          "oklch(26% 0.013 87)",
+          "oklch(37% 0.013 87)",
+          "oklch(48% 0.013 87)",
+          "oklch(59% 0.013 87)",
+          "oklch(70% 0.013 87)",
+          "oklch(82% 0.013 87)",
+          "oklch(95% 0.004 87)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Station Ink",
+        "canonical": "#1b1b1b",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(48% 0.000 90)",
+          "oklch(59% 0.000 90)",
+          "oklch(70% 0.000 90)",
+          "oklch(82% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Worn Ink",
+        "canonical": "#3d3c39",
+        "tonalRamp": [
+          "oklch(15% 0.002 92)",
+          "oklch(26% 0.005 92)",
+          "oklch(37% 0.005 92)",
+          "oklch(48% 0.005 92)",
+          "oklch(59% 0.005 92)",
+          "oklch(70% 0.005 92)",
+          "oklch(82% 0.005 92)",
+          "oklch(95% 0.002 92)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#5c5a54",
+        "tonalRamp": [
+          "oklch(15% 0.003 92)",
+          "oklch(26% 0.010 92)",
+          "oklch(37% 0.010 92)",
+          "oklch(48% 0.010 92)",
+          "oklch(59% 0.010 92)",
+          "oklch(70% 0.010 92)",
+          "oklch(82% 0.010 92)",
+          "oklch(95% 0.003 92)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "#cfccc3",
+        "tonalRamp": [
+          "oklch(15% 0.004 92)",
+          "oklch(26% 0.013 92)",
+          "oklch(37% 0.013 92)",
+          "oklch(48% 0.013 92)",
+          "oklch(59% 0.013 92)",
+          "oklch(70% 0.013 92)",
+          "oklch(82% 0.013 92)",
+          "oklch(95% 0.004 92)"
+        ]
+      },
+      "cache": {
+        "role": "secondary",
+        "displayName": "Cache Green",
+        "canonical": "#2e9b57",
+        "tonalRamp": [
+          "oklch(15% 0.049 152)",
+          "oklch(26% 0.096 152)",
+          "oklch(37% 0.110 152)",
+          "oklch(48% 0.124 152)",
+          "oklch(59% 0.138 152)",
+          "oklch(70% 0.130 152)",
+          "oklch(82% 0.115 152)",
+          "oklch(95% 0.049 152)"
+        ]
+      },
+      "draft": {
+        "role": "secondary",
+        "displayName": "Draft Amber",
+        "canonical": "#f0b400",
+        "tonalRamp": [
+          "oklch(15% 0.058 84)",
+          "oklch(26% 0.084 84)",
+          "oklch(37% 0.101 84)",
+          "oklch(48% 0.117 84)",
+          "oklch(59% 0.133 84)",
+          "oklch(70% 0.149 84)",
+          "oklch(82% 0.162 84)",
+          "oklch(95% 0.058 84)"
+        ]
+      },
+      "esc": {
+        "role": "secondary",
+        "displayName": "Escalation Red",
+        "canonical": "#e2422a",
+        "tonalRamp": [
+          "oklch(15% 0.070 32)",
+          "oklch(26% 0.137 32)",
+          "oklch(37% 0.157 32)",
+          "oklch(48% 0.177 32)",
+          "oklch(59% 0.197 32)",
+          "oklch(70% 0.184 32)",
+          "oklch(82% 0.163 32)",
+          "oklch(95% 0.070 32)"
+        ]
+      },
+      "direct": {
+        "role": "secondary",
+        "displayName": "Direct Blue",
+        "canonical": "#1f6fb2",
+        "tonalRamp": [
+          "oklch(15% 0.045 249)",
+          "oklch(26% 0.098 249)",
+          "oklch(37% 0.111 249)",
+          "oklch(48% 0.123 249)",
+          "oklch(59% 0.122 249)",
+          "oklch(70% 0.109 249)",
+          "oklch(82% 0.095 249)",
+          "oklch(95% 0.045 249)"
+        ]
+      },
+      "cache-ink": {
+        "role": "secondary",
+        "displayName": "Cache Green, text twin",
+        "canonical": "#1d7341",
+        "tonalRamp": [
+          "oklch(15% 0.040 153)",
+          "oklch(26% 0.089 153)",
+          "oklch(37% 0.100 153)",
+          "oklch(48% 0.112 153)",
+          "oklch(59% 0.103 153)",
+          "oklch(70% 0.092 153)",
+          "oklch(82% 0.080 153)",
+          "oklch(95% 0.040 153)"
+        ]
+      },
+      "draft-ink": {
+        "role": "secondary",
+        "displayName": "Draft Amber, text twin",
+        "canonical": "#7d5c00",
+        "tonalRamp": [
+          "oklch(15% 0.036 84)",
+          "oklch(26% 0.080 84)",
+          "oklch(37% 0.090 84)",
+          "oklch(48% 0.100 84)",
+          "oklch(59% 0.093 84)",
+          "oklch(70% 0.083 84)",
+          "oklch(82% 0.072 84)",
+          "oklch(95% 0.036 84)"
+        ]
+      },
+      "esc-ink": {
+        "role": "secondary",
+        "displayName": "Escalation Red, text twin",
+        "canonical": "#b0301b",
+        "tonalRamp": [
+          "oklch(15% 0.059 32)",
+          "oklch(26% 0.131 32)",
+          "oklch(37% 0.148 32)",
+          "oklch(48% 0.164 32)",
+          "oklch(59% 0.155 32)",
+          "oklch(70% 0.138 32)",
+          "oklch(82% 0.120 32)",
+          "oklch(95% 0.059 32)"
+        ]
+      },
+      "direct-ink": {
+        "role": "secondary",
+        "displayName": "Direct Blue, text twin",
+        "canonical": "#1a5c94",
+        "tonalRamp": [
+          "oklch(15% 0.039 249)",
+          "oklch(26% 0.091 249)",
+          "oklch(37% 0.102 249)",
+          "oklch(48% 0.110 249)",
+          "oklch(59% 0.099 249)",
+          "oklch(70% 0.088 249)",
+          "oklch(82% 0.076 249)",
+          "oklch(95% 0.039 249)"
+        ]
+      },
+      "pass-tint": {
+        "role": "tertiary",
+        "displayName": "Pass Wash",
+        "canonical": "#dcefe2",
+        "tonalRamp": [
+          "oklch(15% 0.008 156)",
+          "oklch(26% 0.010 156)",
+          "oklch(37% 0.013 156)",
+          "oklch(48% 0.016 156)",
+          "oklch(59% 0.018 156)",
+          "oklch(70% 0.021 156)",
+          "oklch(82% 0.024 156)",
+          "oklch(95% 0.009 156)"
+        ]
+      },
+      "fail-tint": {
+        "role": "tertiary",
+        "displayName": "Fail Wash",
+        "canonical": "#f8ddd7",
+        "tonalRamp": [
+          "oklch(15% 0.010 33)",
+          "oklch(26% 0.013 33)",
+          "oklch(37% 0.016 33)",
+          "oklch(48% 0.019 33)",
+          "oklch(59% 0.022 33)",
+          "oklch(70% 0.025 33)",
+          "oklch(82% 0.028 33)",
+          "oklch(95% 0.011 33)"
+        ]
+      },
+      "bar-muted": {
+        "role": "neutral",
+        "displayName": "Bar Dim",
+        "canonical": "#c9c5bb",
+        "tonalRamp": [
+          "oklch(15% 0.005 89)",
+          "oklch(26% 0.014 89)",
+          "oklch(37% 0.014 89)",
+          "oklch(48% 0.014 89)",
+          "oklch(59% 0.014 89)",
+          "oklch(70% 0.014 89)",
+          "oklch(82% 0.014 89)",
+          "oklch(95% 0.005 89)"
+        ]
+      },
+      "bar-rule": {
+        "role": "neutral",
+        "displayName": "Bar Rule",
+        "canonical": "#77746c",
+        "tonalRamp": [
+          "oklch(15% 0.004 90)",
+          "oklch(26% 0.013 90)",
+          "oklch(37% 0.013 90)",
+          "oklch(48% 0.013 90)",
+          "oklch(59% 0.013 90)",
+          "oklch(70% 0.013 90)",
+          "oklch(82% 0.013 90)",
+          "oklch(95% 0.004 90)"
+        ]
+      },
+      "row-selected": {
+        "role": "neutral",
+        "displayName": "Selected Row",
+        "canonical": "#e2ddd1",
+        "tonalRamp": [
+          "oklch(15% 0.006 88)",
+          "oklch(26% 0.017 88)",
+          "oklch(37% 0.017 88)",
+          "oklch(48% 0.017 88)",
+          "oklch(59% 0.017 88)",
+          "oklch(70% 0.017 88)",
+          "oklch(82% 0.017 88)",
+          "oklch(95% 0.006 88)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The four answers: one heavy figure per question. 36px at 760px and below."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Station counts on the route map (SVG units) and cost totals."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; tabular numerals are switched on here for the whole product."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Table cells, selects and the key field."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Captions, provenance and price-table notes, in Faded Ink."
+      },
+      "station": {
+        "displayName": "Station",
+        "purpose": "Uppercase station names on the map; route labels use 0.05em in the line's text twin."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase answer questions and cost column heads."
+      },
+      "label-sm": {
+        "displayName": "Label small",
+        "purpose": "Uppercase table heads and definition terms."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Mode stamps and verdict chips."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button text."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Request ids and code only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing curve: the line draw and every state transition."
+      },
+      {
+        "name": "line-draw",
+        "value": "stroke-dashoffset 1 to 0, 900ms ease-out, forwards, on paths with pathLength 1; delays 0ms trunk, 120ms cache, draft and direct, 260ms accepted and escalation",
+        "purpose": "The one authored motion: route lines draw themselves along their path when data lands. Zero-traffic hairlines do not draw."
+      },
+      {
+        "name": "state-transition",
+        "value": "color, background and border-color 160ms ease-out",
+        "purpose": "Tab, button and control hover and selection."
+      },
+      {
+        "name": "loading-shimmer",
+        "value": "background-position -200% over 1.4s linear infinite",
+        "purpose": "Skeleton rows while a panel loads; not an authored motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "The map renders finished (no draw) and transitions are off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1100px",
+        "purpose": "Working rows stack to one column; the answer strip becomes two by two."
+      },
+      {
+        "name": "strip",
+        "value": "760px",
+        "purpose": "Top bar leaves sticky positioning; the strip map replaces the full map; answers stack; tables become labelled grid rows."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "The ink header of a station sign: mark, wordmark, Live and Results tabs, then mode stamp and controls at the right. Sticky on wide screens, in the flow at 760px and below.",
+      "html": "<header class=\"ds-topbar\"><div class=\"ds-brand\"><span class=\"ds-brand-lines\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span>CogNyx</div><div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Views\"><button type=\"button\" class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Live</button><button type=\"button\" class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Results</button></div><div class=\"ds-controls\"><span class=\"ds-stamp ds-stamp-replay\">REPLAY</span><select class=\"ds-select\" aria-label=\"Time window\"><option>Last 24 h</option><option>Last 7 days</option></select><button type=\"button\" class=\"ds-btn ds-btn-ghost\">Refresh</button><button type=\"button\" class=\"ds-btn\">Disconnect</button></div></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-height: 60px; padding: 0 24px; background: var(--ink, #1b1b1b); color: var(--paper, #f3f1ec); font-family: var(--font, \"Hanken Grotesk\", system-ui, sans-serif); } .ds-brand { display: flex; align-items: center; gap: 14px; font-weight: 900; font-size: 22px; letter-spacing: 0.01em; } .ds-brand-lines { display: flex; gap: 5px; } .ds-brand-lines i { display: block; width: 6px; height: 24px; } .ds-brand-lines i:nth-child(1) { background: var(--esc, #e2422a); } .ds-brand-lines i:nth-child(2) { background: var(--direct, #1f6fb2); } .ds-brand-lines i:nth-child(3) { background: var(--draft, #f0b400); } .ds-brand-lines i:nth-child(4) { background: var(--cache, #2e9b57); } .ds-tabs { display: flex; align-self: stretch; } .ds-tab { font: 700 15px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); color: #c9c5bb; background: none; border: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; padding: 0 16px; cursor: pointer; transition: color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:hover { color: var(--paper, #f3f1ec); } .ds-tab[aria-selected=\"true\"] { color: var(--paper, #f3f1ec); border-bottom-color: var(--draft, #f0b400); } .ds-tab:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: -3px; } .ds-controls { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; } .ds-select { font: 500 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; padding: 0 10px; color: var(--paper, #f3f1ec); background: var(--ink, #1b1b1b); border: 2px solid #77746c; border-radius: 2px; } .ds-select:hover { border-color: var(--paper, #f3f1ec); } .ds-select:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: 2px; } .ds-stamp { display: inline-block; font: 900 11px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.08em; padding: 1px 5px; border: 1.5px solid var(--paper, #f3f1ec); border-radius: 2px; white-space: nowrap; } .ds-stamp-replay { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-stamp-mixed { border-style: double; border-width: 3px; padding: 0 4px; } .ds-stamp-none { border-style: dashed; border-color: var(--muted, #5c5a54); color: var(--muted, #5c5a54); font-weight: 700; } .ds-btn { font: 800 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; padding: 0 16px; cursor: pointer; color: var(--ink, #1b1b1b); background: var(--paper, #f3f1ec); border: 2px solid var(--paper, #f3f1ec); border-radius: 2px; transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover:not(:disabled) { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-btn:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-ghost { background: transparent; color: var(--paper, #f3f1ec); border-color: #77746c; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Enamel Paper on the ink bar; hover fills amber with ink text; disabled at 45% opacity.",
+      "html": "<div class=\"ds-onink\"><button type=\"button\" class=\"ds-btn\">Disconnect</button><button type=\"button\" class=\"ds-btn\" disabled>Connect</button></div>",
+      "css": ".ds-onink { display: flex; gap: 10px; padding: 12px; background: var(--ink, #1b1b1b); } .ds-btn { font: 800 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; padding: 0 16px; cursor: pointer; color: var(--ink, #1b1b1b); background: var(--paper, #f3f1ec); border: 2px solid var(--paper, #f3f1ec); border-radius: 2px; transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover:not(:disabled) { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-btn:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-ghost { background: transparent; color: var(--paper, #f3f1ec); border-color: #77746c; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Ink fill with paper text: the one button that sits on paper (the connect prompt).",
+      "html": "<button type=\"button\" class=\"ds-btn-line\">See the measured results instead</button>",
+      "css": ".ds-btn-line { font: 800 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; padding: 0 16px; cursor: pointer; color: var(--paper, #f3f1ec); background: var(--ink, #1b1b1b); border: 2px solid var(--ink, #1b1b1b); border-radius: 2px; transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-btn-line:focus-visible { outline: 3px solid var(--direct, #1f6fb2); outline-offset: 2px; }"
+    },
+    {
+      "name": "Key Input",
+      "kind": "input",
+      "refersTo": "input-key",
+      "description": "The operator key field on the ink bar: password type, never read from the URL, amber focus.",
+      "html": "<form class=\"ds-keyform\"><label><span class=\"ds-sr\">API key</span><input class=\"ds-input-key\" type=\"password\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Operator API key\"></label><button type=\"button\" class=\"ds-btn\">Connect</button></form>",
+      "css": ".ds-keyform { display: flex; gap: 8px; padding: 12px; background: var(--ink, #1b1b1b); } .ds-input-key { font: 500 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; width: 210px; padding: 0 10px; color: var(--paper, #f3f1ec); background: var(--ink, #1b1b1b); border: 2px solid #77746c; border-radius: 2px; } .ds-input-key::placeholder { color: #aaa69c; } .ds-input-key:hover { border-color: var(--paper, #f3f1ec); } .ds-input-key:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: 2px; } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ds-btn { font: 800 14px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); height: 36px; padding: 0 16px; cursor: pointer; color: var(--ink, #1b1b1b); background: var(--paper, #f3f1ec); border: 2px solid var(--paper, #f3f1ec); border-radius: 2px; transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover:not(:disabled) { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-btn:focus-visible { outline: 3px solid var(--draft, #f0b400); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; } .ds-btn-ghost { background: transparent; color: var(--paper, #f3f1ec); border-color: #77746c; }"
+    },
+    {
+      "name": "Mode Stamp",
+      "kind": "chip",
+      "refersTo": "mode-stamp-live",
+      "description": "Execution-mode provenance on every panel, answer and data row: LIVE, REPLAY, a mix, or no mode.",
+      "html": "<div class=\"ds-stamps\"><span class=\"ds-stamp\">LIVE</span><span class=\"ds-stamp ds-stamp-replay\">REPLAY</span><span class=\"ds-stamp ds-stamp-mixed\">REPLAY + LIVE</span><span class=\"ds-stamp ds-stamp-none\">no mode</span></div>",
+      "css": ".ds-stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; background: var(--paper, #f3f1ec); } .ds-stamp { display: inline-block; font: 900 11px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.08em; padding: 1px 5px; border: 1.5px solid var(--ink, #1b1b1b); border-radius: 2px; white-space: nowrap; color: var(--ink, #1b1b1b); } .ds-stamp-replay { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-stamp-mixed { border-style: double; border-width: 3px; padding: 0 4px; } .ds-stamp-none { border-style: dashed; border-color: var(--muted, #5c5a54); color: var(--muted, #5c5a54); font-weight: 700; }"
+    },
+    {
+      "name": "Verdict Tag",
+      "kind": "chip",
+      "refersTo": "verdict-pass",
+      "description": "Gate and workload verdicts. FAIL is set exactly like PASS; NO DATA is a dashed outline.",
+      "html": "<div class=\"ds-verdicts\"><span class=\"ds-verdict ds-verdict-pass\">PASS</span><span class=\"ds-verdict ds-verdict-fail\">FAIL</span><span class=\"ds-verdict ds-verdict-nodata\">NO DATA</span></div>",
+      "css": ".ds-verdicts { display: flex; gap: 10px; padding: 12px; background: var(--paper, #f3f1ec); } .ds-verdict { display: inline-block; white-space: nowrap; font: 900 11px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.06em; padding: 2px 6px; border: 2px solid; border-radius: 2px; } .ds-verdict-pass { color: var(--cache-ink, #1d7341); border-color: var(--cache, #2e9b57); background: var(--pass-tint, #dcefe2); } .ds-verdict-fail { color: var(--esc-ink, #b0301b); border-color: var(--esc, #e2422a); background: var(--fail-tint, #f8ddd7); } .ds-verdict-nodata { color: var(--ink-2, #3d3c39); border-style: dashed; border-color: var(--ink-2, #3d3c39); }"
+    },
+    {
+      "name": "Line Badge",
+      "kind": "chip",
+      "description": "A route as on a station sign: a short stroke of the line's hue ending in a ring, then its name. Unserved is thin dashed ink; an unknown route prints n/a.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\"><svg width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M1 6H21\" class=\"ds-lb-stroke ds-lb-cache\"/><circle cx=\"17\" cy=\"6\" r=\"4\" class=\"ds-lb-ring\"/></svg>Cache</span><span class=\"ds-badge\"><svg width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M1 6H21\" class=\"ds-lb-stroke ds-lb-draft\"/><circle cx=\"17\" cy=\"6\" r=\"4\" class=\"ds-lb-ring\"/></svg>Draft accepted</span><span class=\"ds-badge\"><svg width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M1 6H21\" class=\"ds-lb-stroke ds-lb-esc\"/><circle cx=\"17\" cy=\"6\" r=\"4\" class=\"ds-lb-ring\"/></svg>Escalated</span><span class=\"ds-badge\"><svg width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M1 6H21\" class=\"ds-lb-stroke ds-lb-direct\"/><circle cx=\"17\" cy=\"6\" r=\"4\" class=\"ds-lb-ring\"/></svg>Direct</span><span class=\"ds-badge\"><svg width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M1 6H21\" class=\"ds-lb-stroke ds-lb-unserved\"/><circle cx=\"17\" cy=\"6\" r=\"4\" class=\"ds-lb-ring\"/></svg>Unserved</span><span class=\"ds-badge\">n/a</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 12px; background: var(--paper, #f3f1ec); } .ds-badge { display: inline-flex; align-items: center; gap: 6px; font: 800 13px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); color: var(--ink, #1b1b1b); } .ds-lb-stroke { fill: none; stroke-width: 5; } .ds-lb-cache { stroke: var(--cache, #2e9b57); } .ds-lb-draft { stroke: var(--draft, #f0b400); } .ds-lb-esc { stroke: var(--esc, #e2422a); } .ds-lb-direct { stroke: var(--direct, #1f6fb2); } .ds-lb-unserved { stroke: var(--ink, #1b1b1b); stroke-width: 2; stroke-dasharray: 5 6; opacity: 0.55; } .ds-lb-ring { fill: var(--paper, #f3f1ec); stroke: var(--ink, #1b1b1b); stroke-width: 2.5; }"
+    },
+    {
+      "name": "Answer Strip",
+      "kind": "custom",
+      "description": "The first-screen strip of four questions, each with its mode stamp, one heavy figure and a detail line with the denominator. Two of four columns shown; values copied from the Results view at documentation time.",
+      "html": "<section class=\"ds-answers\" aria-label=\"Four answers\"><div class=\"ds-answer\"><h2 class=\"ds-answer-q\"><span>Is it saving money?</span><span class=\"ds-stamp\">LIVE</span></h2><div class=\"ds-answer-a\">11.2% to 88.5%</div><div class=\"ds-answer-d\">Lower modeled cost than strong-only, by workload. 5 of 8 runs reach the 60% target.</div></div><div class=\"ds-answer\"><h2 class=\"ds-answer-q\"><span>What is failing?</span><span class=\"ds-stamp ds-stamp-mixed\">REPLAY + LIVE</span></h2><div class=\"ds-answer-a ds-answer-alarm\">3 of 8 gates</div><div class=\"ds-answer-d\">G3, G5 and G6 miss their targets. 1 with no data (G9), not counted.</div></div></section>",
+      "css": ".ds-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 4px solid var(--ink, #1b1b1b); background: var(--paper, #f3f1ec); color: var(--ink, #1b1b1b); font-family: var(--font, \"Hanken Grotesk\", system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-answer { padding: 14px 24px 8px 0; display: grid; align-content: start; gap: 4px; } .ds-answer + .ds-answer { padding-left: 24px; border-left: 1px solid var(--ink, #1b1b1b); } .ds-answer-q { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; } .ds-answer-a { font-size: 44px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; } .ds-answer-alarm { color: var(--esc-ink, #b0301b); } .ds-answer-d { font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--ink-2, #3d3c39); max-width: 46ch; } .ds-stamp { display: inline-block; font: 900 11px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.08em; padding: 1px 5px; border: 1.5px solid var(--ink, #1b1b1b); border-radius: 2px; white-space: nowrap; color: var(--ink, #1b1b1b); } .ds-stamp-replay { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-stamp-mixed { border-style: double; border-width: 3px; padding: 0 4px; } .ds-stamp-none { border-style: dashed; border-color: var(--muted, #5c5a54); color: var(--muted, #5c5a54); font-weight: 700; }"
+    },
+    {
+      "name": "Route Map",
+      "kind": "custom",
+      "description": "The signature, scaled down: trunk, 45 degree branches, ring stations, double-ring interchange, capsule terminals, a dashed zero-traffic cache line, a scale key, and the line draw. Values are the pooled measured runs shown in the Results view at documentation time.",
+      "html": "<figure class=\"ds-routemap\"><svg viewBox=\"0 0 560 210\" role=\"img\" aria-label=\"Route map excerpt, LIVE: 320 requests. 0 cache, 242 drafts accepted, 17 escalated, 54 direct. 313 served, 7 unserved.\"><path class=\"ds-l ds-l-trunk ds-draw\" d=\"M50 110H160\" stroke-width=\"22\" pathLength=\"1\"/><path class=\"ds-l ds-l-cache ds-l-zero\" d=\"M160 110L240 30H480\"/><path class=\"ds-l ds-l-draft ds-draw\" d=\"M160 110H340\" stroke-width=\"17.8\" pathLength=\"1\" style=\"animation-delay:120ms\"/><path class=\"ds-l ds-l-direct ds-draw\" d=\"M160 110L230 180H480\" stroke-width=\"3.7\" pathLength=\"1\" style=\"animation-delay:120ms\"/><path class=\"ds-l ds-l-draft ds-draw\" d=\"M340 110H480\" stroke-width=\"16.6\" pathLength=\"1\" style=\"animation-delay:260ms\"/><path class=\"ds-l ds-l-esc ds-draw\" d=\"M340 110L380 150H480\" stroke-width=\"3\" pathLength=\"1\" style=\"animation-delay:260ms\"/><circle class=\"ds-st\" cx=\"50\" cy=\"110\" r=\"16\"/><circle class=\"ds-st\" cx=\"160\" cy=\"110\" r=\"16\"/><circle class=\"ds-st\" cx=\"250\" cy=\"110\" r=\"10\"/><circle class=\"ds-st ds-st-x\" cx=\"340\" cy=\"110\" r=\"18\"/><circle class=\"ds-st-core\" cx=\"340\" cy=\"110\" r=\"9\"/><rect class=\"ds-st\" x=\"413\" y=\"136\" width=\"14\" height=\"58\" rx=\"7\"/><rect class=\"ds-st\" x=\"473\" y=\"18\" width=\"14\" height=\"176\" rx=\"7\"/><text class=\"ds-st-name\" x=\"50\" y=\"58\" text-anchor=\"middle\">REQUEST IN</text><text class=\"ds-st-count\" x=\"50\" y=\"84\" text-anchor=\"middle\">320</text><text class=\"ds-st-name\" x=\"340\" y=\"58\" text-anchor=\"middle\">VALIDATORS + JUDGE</text><text class=\"ds-st-count\" x=\"340\" y=\"84\" text-anchor=\"middle\">259</text><text class=\"ds-st-name\" x=\"496\" y=\"96\">SERVED</text><text class=\"ds-st-count\" x=\"496\" y=\"120\">313</text><text class=\"ds-st-name\" x=\"496\" y=\"170\">UNSERVED</text><text class=\"ds-st-count ds-st-alarm\" x=\"496\" y=\"194\">7</text><text class=\"ds-rt ds-rt-cache\" x=\"250\" y=\"22\">CACHE · 0 · 0.0%</text><text class=\"ds-rt ds-rt-direct\" x=\"240\" y=\"202\">DIRECT · 54 · 16.9%</text><path class=\"ds-l ds-l-trunk\" d=\"M20 200H56\" stroke-width=\"6.9\"/><text class=\"ds-key\" x=\"64\" y=\"204\">= 100 requests</text></svg><figcaption><span class=\"ds-stamp\">LIVE</span> All 8 measured runs pooled, 320 requests. Line weight is requests.</figcaption></figure>",
+      "css": ".ds-routemap { margin: 0; max-width: 640px; background: var(--paper, #f3f1ec); border-bottom: 4px solid var(--ink, #1b1b1b); padding-bottom: 8px; font-family: var(--font, \"Hanken Grotesk\", system-ui, sans-serif); } .ds-routemap svg { display: block; width: 100%; height: auto; } .ds-l { fill: none; stroke-linejoin: round; } .ds-l-trunk { stroke: var(--ink, #1b1b1b); } .ds-l-cache { stroke: var(--cache, #2e9b57); } .ds-l-draft { stroke: var(--draft, #f0b400); } .ds-l-esc { stroke: var(--esc, #e2422a); } .ds-l-direct { stroke: var(--direct, #1f6fb2); } .ds-l-zero { stroke-width: 1.5; stroke-dasharray: 5 6; opacity: 0.55; } .ds-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards; } @keyframes ds-draw { to { stroke-dashoffset: 0; } } .ds-st { fill: var(--paper, #f3f1ec); stroke: var(--ink, #1b1b1b); stroke-width: 4.5; } .ds-st-x { stroke-width: 5; } .ds-st-core { fill: var(--paper, #f3f1ec); stroke: var(--ink, #1b1b1b); stroke-width: 2; } .ds-st-name { font: 900 10px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.08em; fill: var(--ink, #1b1b1b); } .ds-st-count { font: 900 22px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); fill: var(--ink, #1b1b1b); } .ds-st-alarm { fill: var(--esc-ink, #b0301b); } .ds-rt { font: 900 10px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.05em; } .ds-rt-cache { fill: var(--cache-ink, #1d7341); } .ds-rt-direct { fill: var(--direct-ink, #1a5c94); } .ds-key { font: 700 10px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); fill: var(--ink-2, #3d3c39); } .ds-routemap figcaption { font-size: 13px; color: var(--muted, #5c5a54); padding-top: 6px; } .ds-routemap figcaption .ds-stamp { margin-right: 6px; } .ds-stamp { display: inline-block; font: 900 11px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); letter-spacing: 0.08em; padding: 1px 5px; border: 1.5px solid var(--ink, #1b1b1b); border-radius: 2px; white-space: nowrap; color: var(--ink, #1b1b1b); } .ds-stamp-replay { background: var(--draft, #f0b400); border-color: var(--draft, #f0b400); color: var(--ink, #1b1b1b); } .ds-stamp-mixed { border-style: double; border-width: 3px; padding: 0 4px; } .ds-stamp-none { border-style: dashed; border-color: var(--muted, #5c5a54); color: var(--muted, #5c5a54); font-weight: 700; } @media (prefers-reduced-motion: reduce) { .ds-draw { animation: none; stroke-dashoffset: 0; } * { transition: none !important; } }"
+    },
+    {
+      "name": "Strip Map",
+      "kind": "custom",
+      "description": "The route map at strip size: one trunk and five lanes fanned at 45 degrees, counts at lane ends. Used in each workload row and as the map on narrow screens. Values from the Chat mix, caps binding run.",
+      "html": "<svg class=\"ds-minimap\" viewBox=\"0 0 360 128\" role=\"img\" aria-label=\"40 requests: 0 cache, 10 accepted, 0 escalated, 24 direct, 6 unserved.\"><path class=\"ds-l ds-l-cache ds-l-zero\" d=\"M60 64L104 20H250\"/><text class=\"ds-mm-label ds-mm-zero\" x=\"262\" y=\"25\"><tspan class=\"ds-mm-n\">0</tspan> cache</text><path class=\"ds-l ds-l-draft\" d=\"M60 64L82 42H250\" stroke-width=\"3.5\"/><text class=\"ds-mm-label\" x=\"262\" y=\"47\"><tspan class=\"ds-mm-n\">10</tspan> accepted</text><path class=\"ds-l ds-l-esc ds-l-zero\" d=\"M60 64L60 64H250\"/><text class=\"ds-mm-label ds-mm-zero\" x=\"262\" y=\"69\"><tspan class=\"ds-mm-n\">0</tspan> escalated</text><path class=\"ds-l ds-l-direct\" d=\"M60 64L82 86H250\" stroke-width=\"8.4\"/><text class=\"ds-mm-label\" x=\"262\" y=\"91\"><tspan class=\"ds-mm-n\">24</tspan> direct</text><path class=\"ds-l ds-l-unserved\" d=\"M60 64L104 108H250\" stroke-width=\"3\"/><text class=\"ds-mm-label\" x=\"262\" y=\"113\"><tspan class=\"ds-mm-n\">6</tspan> unserved</text><path class=\"ds-l ds-l-trunk\" d=\"M16 64H60\" stroke-width=\"14\"/><circle class=\"ds-st\" cx=\"16\" cy=\"64\" r=\"9\"/><circle class=\"ds-st\" cx=\"60\" cy=\"64\" r=\"7\"/></svg>",
+      "css": ".ds-minimap { display: block; width: 100%; max-width: 360px; height: auto; background: var(--paper, #f3f1ec); } .ds-l { fill: none; stroke-linejoin: round; } .ds-l-trunk, .ds-l-unserved { stroke: var(--ink, #1b1b1b); } .ds-l-cache { stroke: var(--cache, #2e9b57); } .ds-l-draft { stroke: var(--draft, #f0b400); } .ds-l-esc { stroke: var(--esc, #e2422a); } .ds-l-direct { stroke: var(--direct, #1f6fb2); } .ds-l-zero { stroke-width: 1.5; stroke-dasharray: 5 6; opacity: 0.55; } .ds-st { fill: var(--paper, #f3f1ec); stroke: var(--ink, #1b1b1b); stroke-width: 4; } .ds-mm-label { font: 600 13px var(--font, \"Hanken Grotesk\", system-ui, sans-serif); fill: var(--ink-2, #3d3c39); } .ds-mm-n { font-weight: 900; fill: var(--ink, #1b1b1b); } .ds-mm-zero { fill: var(--muted, #5c5a54); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Enamel Network Map",
+    "overview": "The dashboard is a transit authority's network diagram printed on warm enamel. Every request rides exactly one line out of REQUEST IN (cache, draft, escalation or direct), and verification happens at the interchange where the draft line meets VALIDATORS + JUDGE. The map opens every view at full width, before a word of prose, and line weight is traffic: an operator sees where requests went and which line is failing before reading anything.\n\nDensity is operator-grade and the voice is a station sign: heavy grotesk counts, uppercase station names, tabular numerals in every cell, an ink top bar as the sign's header. Panels are separated by ink rules, never boxed. The world refuses the category default of a dark card grid with KPI tiles and stacked area charts.\n\nHonesty is a visual material. Every panel carries an execution-mode stamp, a missing value prints as a word, a route with no traffic stays on the map as a dashed hairline, an empty window draws a ghost network instead of a zero, and FAIL is set exactly like PASS.",
+    "keyCharacteristics": [
+      "Warm enamel ground, ink structure, four saturated route hues as the only chroma.",
+      "One signature, the route map, in a full form and a strip form.",
+      "Flat: no shadows, no cards; depth comes from 4px, 2px and 1px rules.",
+      "45 degree line geometry, ring stations, capsule terminals.",
+      "Hanken Grotesk from 500 to 900, tabular numerals everywhere.",
+      "One authored motion: the lines draw themselves along their route."
+    ],
+    "rules": [
+      {
+        "name": "The Line Means Route Rule",
+        "body": "On the map, in line badges and in the trip inspector, each hue is the identity of one route and nothing else. Unserved has no hue: it is ink, thin and dashed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text Twin Rule",
+        "body": "A raw line hue never sets type (amber is 1.66:1 on paper). Text that speaks for a route uses its twin, each 5.2:1 or better on paper and 4.8:1 or better on its wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Closed Duties Rule",
+        "body": "Outside route identity the hues carry exactly these duties: red for FAIL, alarm figures, bad statuses and errors; green for PASS; amber for the REPLAY stamp and the active, hover, text-selection and on-bar focus signal; blue for the focus ring on paper and links; all four together in the brand mark. A new duty is a system change.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Figure Rule",
+        "body": "A figure that answers a question is set at 900 with tabular numerals. Weight, not colour or size alone, says \"this is the number\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Sign Label Rule",
+        "body": "Uppercase with positive tracking is reserved for station names, column heads, question labels and stamps. Sentences are never uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Map First Rule",
+        "body": "Every view opens with the network at full width, then the four answers. Panels come after the map, never beside or above it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Enamel Rule",
+        "body": "Nothing floats. A panel is a rule and a heading, never a raised or outlined box.",
+        "section": "elevation"
+      },
+      {
+        "name": "The 45 Degree Rule",
+        "body": "A line leaves the horizontal only at 45 degrees (equal rise and run) and returns to it. No curves, no other angles.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Ring Station Rule",
+        "body": "Circles belong to stations and stops, capsules to terminals. Everything else stays square.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do open every view with the route map at full width, then the four-answer strip.",
+      "Do size every line by its share of the trunk (floor 3) and draw the scale key with every map.",
+      "Do stamp every panel, answer and data row with its mode: LIVE, REPLAY, a mix, or \"no mode\".",
+      "Do print a missing value as n/a or unknown, and show an empty sample as an explicit empty state or the ghost network.",
+      "Do keep a zero-traffic route on the map as a dashed hairline.",
+      "Do set provider spend and modeled cost as two side-by-side columns of equal weight.",
+      "Do use a route's text twin for any type in that route's colour.",
+      "Do set FAIL at the same size, weight and position as PASS.",
+      "Do honour reduced motion: the map renders finished and the loading shimmer holds still."
+    ],
+    "donts": [
+      "Don't build a dark card grid with KPI tiles or stacked area charts.",
+      "Don't add a shadow, a card, or a rounded panel; separation is a rule.",
+      "Don't give a route hue a duty outside the closed list.",
+      "Don't set type in a raw line hue.",
+      "Don't render a missing value as 0, or draw a line or gauge for an empty sample.",
+      "Don't add provider spend and modeled cost into one figure.",
+      "Don't add a charting library or a component kit; the maps, badges and stops are hand-built SVG and CSS.",
+      "Don't add authored motion beyond the line draw; state changes are 160ms colour transitions.",
+      "Don't curve a line or turn it at any angle other than 45 degrees."
+    ]
+  }
+}
