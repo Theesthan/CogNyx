@@ -1,7 +1,7 @@
 """Serve the static dashboard next to the real gateway app for local development.
 
-The maintainer mounts `frontend/` into the app at merge time; this script does the same thing
-in a throwaway process so the dashboard can be developed and checked on its own.
+The app mounts the Vite build `frontend/dist/` at /dashboard itself; this script runs that app
+in a throwaway replay process, optionally seeded, so the dashboard can be checked on its own.
 
 --seed real       send real requests through the replay gateway so the ledger holds genuine
                   rows with measured gateway durations (execution_mode=replay).
@@ -24,7 +24,6 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
 
 import uvicorn  # noqa: E402
-from fastapi.staticfiles import StaticFiles  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.analytics.reports import DEFAULT_PRICE_TABLE  # noqa: E402
@@ -35,7 +34,9 @@ from app.schemas import AttemptRecord  # noqa: E402
 
 
 def seed_real(app: object, count: int) -> int:
-    provider = app.state.strong_provider  # type: ignore[attr-defined]
+    # The app wraps its provider in a GuardedProvider; replay entries are recorded on the
+    # adapter underneath, and the request still goes through the guard.
+    provider = app.state.strong_provider._inner  # type: ignore[attr-defined]
     revision = app.state.model_revision  # type: ignore[attr-defined]
     strong = app.state.settings.strong_model  # type: ignore[attr-defined]
     client = TestClient(app)
@@ -126,7 +127,6 @@ def main() -> None:
     args = p.parse_args()
 
     app = create_app(Settings(execution_mode="replay"))
-    app.mount("/dashboard", StaticFiles(directory=REPO / "frontend", html=True), name="dashboard")
     if args.seed in ("real", "synthetic"):
         print(f"seeded {seed_real(app, 10)} real replay requests (gateway path, no model)")
     if args.seed == "synthetic":
